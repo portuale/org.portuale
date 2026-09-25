@@ -1,0 +1,9 @@
+# Files that stay local: pass to rsync with --exclude-from=rsync-exclude.txt
+.git*
+graft/
+.graft*
+.ignore
+README.md
+tools/
+Makefile
+rsync-exclude.txt

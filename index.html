@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>portuale — a Rust reimplementation of Portage</title>
+  <meta name="description" content="portuale is a drop-in Rust reimplementation of Gentoo's Portage package manager: same behaviour, a single static binary, verified against the Python original by a shared black-box test suite.">
+  <link rel="canonical" href="https://portuale.org/">
+  <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+  <meta property="og:title" content="portuale — a Rust reimplementation of Portage">
+  <meta property="og:description" content="Same behaviour as Portage (and then some), as one static musl binary.">
+  <meta property="og:url" content="https://portuale.org/">
+  <meta property="og:type" content="website">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/" aria-current="page">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="https://github.com/vivo75/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container">
+        <div>
+          <span class="eyebrow">Gentoo package manager · Rust</span>
+          <h1>Portage, rebuilt in Rust. <span>Same behaviour.</span></h1>
+          <p class="lead">
+            portuale is a drop-in Rust reimplementation of Gentoo's package manager.
+            It is developed as a <strong>friendly fork</strong>: a separate, cooperating
+            codebase, checked against the Python original by a shared, black-box
+            test suite that both sides own.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/vivo75/portuale">Get the source</a>
+            <a class="btn btn-ghost" href="/compare.html">Compare with Portage →</a>
+          </div>
+          <p class="repo-live" data-repo-live hidden></p>
+        </div>
+        <img class="hero-logo" src="/assets/img/logo.svg" alt="portuale logo: a harbour crane lifting a container" width="320" height="320">
+      </div>
+    </section>
+
+    <section class="alt" id="goals">
+      <div class="container">
+        <span class="eyebrow">Design goals</span>
+        <h2>Four goals it will not bend on</h2>
+        <div class="grid grid-4">
+          <div class="card">
+            <div class="num">1</div>
+            <h3>Portability of change</h3>
+            <p>A behaviour change on either side ships with test cases that the other side then has to pass. The goal is matching behaviour, not copying the Python code line by line.</p>
+          </div>
+          <div class="card">
+            <div class="num">2</div>
+            <h3>Measurably faster</h3>
+            <p>Speed has to be shown, not taken for granted because it is Rust. A CI benchmark gate catches regressions.</p>
+          </div>
+          <div class="card">
+            <div class="num">3</div>
+            <h3>Minimal Linux</h3>
+            <p>One statically linked musl binary with no dynamic runtime dependencies. It does not need glibc or Python on the host.</p>
+          </div>
+          <div class="card">
+            <div class="num">4</div>
+            <h3>Neutral tests</h3>
+            <p>Tests are written in Python and drive both implementations the same way: from the outside, through the CLI.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="status">
+      <div class="container">
+        <span class="eyebrow">Status</span>
+        <h2>It builds, merges and unmerges real packages</h2>
+        <p class="lead">
+          The core <code>emerge</code> / <code>ebuild</code> loop works on real systems today.
+          It has built, merged and unmerged <code>app-arch/unzip</code>, <code>sys-fs/fuse</code>
+          and <code>app-arch/xz-utils</code> end to end against an actual Gentoo tree.
+        </p>
+
+        <div class="stats">
+          <div class="stat"><div class="value">1</div><div class="label">static binary: <code>emerge</code> + <code>ebuild</code> in one multicall executable</div></div>
+          <div class="stat"><div class="value">0</div><div class="label">dynamic runtime dependencies (musl)</div></div>
+          <div class="stat"><div class="value">~2&nbsp;s</div><div class="label">for <code>emerge -puD --getbinpkg</code> on a real tree, vs ~4.5–5.1&nbsp;s for Portage</div></div>
+          <div class="stat"><div class="value">EAPI 5+</div><div class="label">the EAPIs Gentoo uses today</div></div>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="card">
+            <h3>Dependency resolution</h3>
+            <p>Full <code>emerge --pretend</code>: atoms, slots, sub-slots, USE deps, blockers, slot conflicts, <code>USE_EXPAND</code>, <code>REQUIRED_USE</code>, read-only autounmask, overlays. The output matches Portage's layout, colours included.</p>
+          </div>
+          <div class="card">
+            <h3>Real ebuild phases</h3>
+            <p>Runs Portage's own unmodified <code>bin/*.sh</code> phase scripts under <code>bash</code>, or under an embedded Rust-native bash (<a href="https://github.com/reubeno/brush">brush</a>). Also handles real <code>SRC_URI</code> fetching with Manifest digests and mirrors.</p>
+          </div>
+          <div class="card">
+            <h3>Filesystem merge</h3>
+            <p>Merge and unmerge with <code>CONFIG_PROTECT</code>, collision-protect, preserve-libs and <code>env_update</code>. Supports xpak and gpkg binary packages and <code>--getbinpkg</code>.</p>
+          </div>
+        </div>
+
+        <div class="note warn">
+          <strong>Not a complete replacement yet.</strong> Most of the remaining gap is resolver
+          depth on large real-world graphs, plus a short tail of scheduler, sandbox/<code>FEATURES</code>
+          and binhost items. The <a href="/compare.html">comparison page</a> lists what is missing.
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="try">
+      <div class="container">
+        <span class="eyebrow">Try it</span>
+        <h2>Build and run</h2>
+        <div class="grid grid-2">
+          <div>
+            <h3>Build</h3>
+<pre><code><span class="prompt">$ </span>git clone https://github.com/vivo75/portuale
+<span class="prompt">$ </span>cd portuale/rust &amp;&amp; cargo build --release
+<span class="comment"># produces rust/target/release/portuale;
+# symlink it as `emerge` / `ebuild` for multicall dispatch</span></code></pre>
+          </div>
+          <div>
+            <h3>Run (read-only)</h3>
+<pre><code><span class="prompt">$ </span>portuale emerge --pretend sys-apps/portage
+<span class="prompt">$ </span>portuale emerge --pretend --json @world
+<span class="prompt">$ </span>portuale --help   <span class="comment"># list the applets</span></code></pre>
+          </div>
+        </div>
+        <p>The test suite lives in the sibling <code>pmtest</code> repository. It tests portuale as one of several package managers.</p>
+      </div>
+    </section>
+
+    <section id="name">
+      <div class="container">
+        <span class="eyebrow">The name</span>
+        <h2>Why “portuale”?</h2>
+        <p class="lead">
+          In Italian, a <em>portuale</em> is a dock worker: the person who loads and unloads
+          the containers passing through a <em>porto</em>. That is also the job this program does for Portage.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/vivo75/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>
