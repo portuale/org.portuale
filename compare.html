@@ -22,6 +22,7 @@
           <ul>
             <li><a href="/">Home</a></li>
             <li><a href="/compare.html" aria-current="page">vs Portage</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
             <li><a href="/docs.html">Docs</a></li>
             <li><a href="https://github.com/vivo75/portuale">GitHub</a></li>
           </ul>
@@ -163,11 +164,62 @@
     <section>
       <div class="container">
         <h2>How parity is checked</h2>
-        <div class="grid grid-3">
-          <div class="card"><h3>Contract suite</h3><p>Python tests, owned by both projects, that run each implementation through its CLI. Neither side's internals are visible to them.</p></div>
-          <div class="card"><h3>Differential beds</h3><p>Container beds that run portuale and real <code>emerge</code> on the same trees and compare the output.</p></div>
-          <div class="card"><h3>Cited sources</h3><p>Every shipped slice is recorded with the upstream Portage source it reproduces, in <a href="https://github.com/vivo75/portuale/blob/main/docs/what-this-proves.md">what-this-proves.md</a>.</p></div>
+        <p>
+          Neither implementation checks itself. The same tests run against both, and the results
+          are compared. A behaviour change on either side ships with new tests, which the other side must then pass.
+        </p>
+        <figure class="figure">
+          <div class="svg-wrap">
+            <svg class="w-parity" viewBox="0 0 760 390" role="img" aria-labelledby="par-t par-d">
+              <title id="par-t">How parity is checked</title>
+              <desc id="par-d">The pmtest suite runs the same commands on the same fixtures against Portage and against portuale. Their output, exit codes, files and vdb are compared; every difference must be zero or explained. A behaviour change on either side adds new tests to pmtest.</desc>
+              <defs>
+                <marker id="par-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker>
+                <marker id="par-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+              </defs>
+
+              <rect class="d-box-alt" x="200" y="16" width="360" height="90" rx="10"/>
+              <text class="d-title" x="380" y="44" text-anchor="middle">pmtest</text>
+              <text class="d-text" x="380" y="66" text-anchor="middle">contract suite + differential test beds</text>
+              <text class="d-mono" x="380" y="88" text-anchor="middle">Python · black-box · owned by both</text>
+
+              <path class="d-line" d="M320,106 V138 H165 V164" marker-end="url(#par-a)"/>
+              <path class="d-line" d="M440,106 V138 H595 V164" marker-end="url(#par-a)"/>
+              <text class="d-muted" x="380" y="158" text-anchor="middle">same commands, same fixtures</text>
+
+              <rect class="d-box" x="30" y="170" width="270" height="70" rx="10"/>
+              <text class="d-title" x="165" y="200" text-anchor="middle">Portage</text>
+              <text class="d-muted" x="165" y="222" text-anchor="middle">Python · the reference</text>
+
+              <rect class="d-box-hl" x="460" y="170" width="270" height="70" rx="10"/>
+              <text class="d-title" x="595" y="200" text-anchor="middle">portuale</text>
+              <text class="d-muted" x="595" y="222" text-anchor="middle">Rust · one static binary</text>
+
+              <path class="d-line" d="M165,240 V272 H320 V294" marker-end="url(#par-a)"/>
+              <path class="d-line" d="M595,240 V272 H440 V294" marker-end="url(#par-a)"/>
+              <text class="d-muted" x="380" y="266" text-anchor="middle">output · exit code · files · vdb</text>
+
+              <rect class="d-box-alt" x="200" y="300" width="360" height="70" rx="10"/>
+              <text class="d-title" x="380" y="330" text-anchor="middle">compare</text>
+              <text class="d-muted" x="380" y="352" text-anchor="middle">every difference: zero, or explained and recorded</text>
+
+              <path class="d-line-hl d-dash" d="M30,205 H12 V61 H194" marker-end="url(#par-ah)"/>
+              <path class="d-line-hl d-dash" d="M730,205 H748 V61 H566" marker-end="url(#par-ah)"/>
+              <text class="d-label" transform="translate(30 116) rotate(-90)" text-anchor="middle" style="fill:var(--accent)">+ tests</text>
+              <text class="d-label" transform="translate(730 116) rotate(90)" text-anchor="middle" style="fill:var(--accent)">+ tests</text>
+            </svg>
+          </div>
+          <figcaption>The dashed arrows show that a change on either side lands together with the tests that pin it.</figcaption>
+        </figure>
+
+        <div class="grid grid-4">
+          <div class="card"><h3>Contract suite</h3><p>pytest cases on synthetic fixture trees, run through the CLI. The same suite runs against either program; a registry picks which one.</p></div>
+          <div class="card"><h3>Resolver on a real tree</h3><p>Containers compare the merge lists that portuale and real <code>emerge</code> produce for the same targets on a real Gentoo tree.</p></div>
+          <div class="card"><h3>Merge and build</h3><p>Binary merges and source builds are compared on the resulting files and vdb entries.</p></div>
+          <div class="card"><h3>Cross-install</h3><p>Real Portage installs packages built by portuale in a fresh container. The result is diffed against Portage's own build.</p></div>
         </div>
+        <p style="margin-top:1.5rem">Every shipped feature is also recorded with the upstream Portage source it reproduces, in
+          <a href="https://github.com/vivo75/portuale/blob/main/docs/what-this-proves.md">what-this-proves.md</a>.</p>
         <p style="margin-top:1.5rem">The authoritative, regularly updated list is
           <a href="https://github.com/vivo75/portuale/blob/main/docs/scope-backlog.md">docs/scope-backlog.md</a>.
           If this page and that file disagree, the file is correct.</p>

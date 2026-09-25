@@ -6,7 +6,8 @@ No server-side programs: the server only serves static files.
 
 ```
 index.html          home: pitch, goals, status, quick start
-compare.html        feature-by-feature comparison with Portage
+compare.html        feature-by-feature comparison with Portage, parity diagram
+architecture.html   "How it works": stack, emerge flow, ebuild phases, mrg diagrams
 docs.html           pointers into the repository's docs/
 404.html            not-found page (configure it as the server's error page)
 robots.txt, sitemap.xml

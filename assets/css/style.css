@@ -332,3 +332,87 @@ table:has(td.st) th:nth-child(2) { width: 8.5rem; }
 .search-results a { font-weight: 600; }
 .search-results .where { display: block; color: var(--text-muted); font-size: 0.85rem; }
 .search-results mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; border-radius: 3px; }
+
+/* ---------- diagrams ---------- */
+
+.figure { margin: 1.5rem 0 2rem; }
+.figure figcaption { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.75rem; max-width: 48rem; }
+
+/* inline SVG diagrams: drawn with the theme tokens so they follow light/dark */
+.svg-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.svg-wrap svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.svg-wrap svg.w-parity { min-width: 36rem; max-width: 50rem; }
+.svg-wrap svg.w-mrg { min-width: 38rem; max-width: 52rem; }
+.d-box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+.d-box-alt { fill: var(--bg-alt); stroke: var(--border); stroke-width: 1.5; }
+.d-box-hl { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); stroke: var(--accent); stroke-width: 1.5; }
+.d-box-loop { fill: none; stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.d-title { fill: var(--heading); font: 700 15px var(--font-sans); }
+.d-text { fill: var(--text); font: 13px var(--font-sans); }
+.d-muted { fill: var(--text-muted); font: 12px var(--font-sans); }
+.d-mono { fill: var(--text-muted); font: 11.5px var(--font-mono); }
+.d-label { fill: var(--text-muted); font: 600 11px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.d-line { fill: none; stroke: var(--text-muted); stroke-width: 1.6; }
+.d-line-hl { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.d-dash { stroke-dasharray: 6 5; }
+.d-life { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.d-head { fill: var(--text-muted); }
+.d-head-hl { fill: var(--accent); }
+
+/* layered stack: portage vs portuale side by side */
+.stack { display: grid; grid-template-columns: 8rem 1fr 1fr; gap: 0.5rem; align-items: stretch; }
+.stack .col-head { font-weight: 700; color: var(--heading); padding: 0 0.25rem 0.25rem; }
+.stack .row-label { color: var(--text-muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; align-self: center; }
+.layer { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.92rem; }
+.layer small { display: block; color: var(--text-muted); font-size: 0.82rem; margin-top: 0.15rem; }
+.layer.same { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 8%, var(--surface)); }
+.layer.none { border-style: dashed; background: transparent; color: var(--text-muted); }
+.layer.hl { border-color: var(--accent); }
+@media (max-width: 640px) {
+  .stack { grid-template-columns: 1fr 1fr; }
+  .stack .row-label { grid-column: 1 / -1; margin-top: 0.5rem; }
+  .stack .corner { display: none; }
+}
+
+/* step-by-step flow with one column per implementation */
+.flow { display: grid; grid-template-columns: 2.2rem 9rem 1fr 1fr; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.flow > div { padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+.flow .fh { background: var(--bg-alt); font-weight: 700; color: var(--heading); }
+.flow .n { color: var(--accent); font-weight: 800; text-align: center; padding-left: 0.4rem; padding-right: 0; }
+.flow .s { font-weight: 700; color: var(--heading); }
+.flow .stop {
+  grid-column: 1 / -1; background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--text); font-size: 0.88rem; text-align: center; border-block: 1px dashed var(--accent);
+}
+.flow > div:nth-last-child(-n+4) { border-bottom: 0; }
+@media (max-width: 720px) {
+  .flow { grid-template-columns: 2rem 1fr; }
+  .flow .fh { display: none; }
+  .flow .n { grid-row: span 3; border-bottom: 1px solid var(--border); }
+  .flow .impl { border-bottom-style: dotted; }
+  .flow .impl::before { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+  .flow .impl.p::before { content: "portuale"; }
+  .flow .impl.r::before { content: "Portage"; }
+}
+
+/* phase chain */
+.phases { display: grid; gap: 1rem; }
+@media (min-width: 900px) { .phases { grid-template-columns: 1fr 2.2fr 1.3fr; } }
+.phase-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1rem; }
+.phase-group.hl { border-color: var(--accent); }
+.phase-group h3 { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.6rem; }
+.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0.2rem; align-items: center; }
+.chain li { display: inline-flex; align-items: center; gap: 0.2rem; }
+.chain li + li::before { content: "→"; color: var(--text-muted); margin-right: 0.2rem; }
+.chain code { font-size: 0.85rem; padding: 0.2em 0.5em; }
+.chain .step code { background: none; border: 1px dashed var(--border); color: var(--text-muted); }
+.chain .opt code { opacity: 0.8; }
+.phase-group p { font-size: 0.85rem; color: var(--text-muted); margin: 0.6rem 0 0; }
+
+/* phones: nav gets its own row, the theme button moves up beside the logo */
+@media (max-width: 480px) {
+  .site-header .container { position: relative; }
+  .site-nav ul { gap: 0.2rem 0.8rem; }
+  .site-nav a { font-size: 0.95rem; }
+  .theme-toggle { position: absolute; top: 0.7rem; right: 16px; }
+}

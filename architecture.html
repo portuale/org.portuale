@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How portuale works</title>
+  <meta name="description" content="How portuale is built, side by side with Portage: the software stack, what happens during emerge, the ebuild phase chain and remote merge with mrg.">
+  <link rel="canonical" href="https://portuale.org/architecture.html">
+  <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/architecture.html" aria-current="page">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="https://github.com/vivo75/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container" style="display:block">
+        <span class="eyebrow">How it works</span>
+        <h1>How portuale works</h1>
+        <p class="lead">
+          portuale was written from scratch in Rust, but it reads and writes the same files as
+          Portage and runs the same phase scripts. These diagrams show where the two
+          implementations differ and where they share code.
+        </p>
+      </div>
+    </section>
+
+    <!-- 1. Stack -->
+    <section class="alt" id="stack">
+      <div class="container">
+        <h2>The software stack</h2>
+        <p>Both columns end in the same place: the same phase scripts, the same installed-package database, the same world file. That is why a system can switch between them.</p>
+        <figure class="figure">
+          <div class="stack" role="table" aria-label="Portage and portuale software stacks, layer by layer">
+            <div class="corner"></div>
+            <div class="col-head">Portage</div>
+            <div class="col-head">portuale</div>
+
+            <div class="row-label">Commands</div>
+            <div class="layer"><code>emerge</code>, <code>ebuild</code>, <code>portageq</code>, …<small>separate Python entry scripts</small></div>
+            <div class="layer hl"><code>emerge</code>, <code>ebuild</code>, <code>mrg</code><small>one binary, chosen by the name it is called with (<code>argv[0]</code>)</small></div>
+
+            <div class="row-label">Logic</div>
+            <div class="layer"><code>_emerge</code> and <code>portage</code> Python packages<small>depgraph, Scheduler, dbapi, …</small></div>
+            <div class="layer hl">Rust crates<small>portage-versions · portage-dep · portage-use-reduce · portage-required-use · portage-profile · portage-repo · portage-fetch</small></div>
+
+            <div class="row-label">Runtime</div>
+            <div class="layer">Python 3 interpreter and modules<small>must be installed on the host</small></div>
+            <div class="layer none">Nothing<small>statically linked with musl, no dynamic libraries</small></div>
+
+            <div class="row-label">Phase scripts</div>
+            <div class="layer same">Portage's <code>bin/*.sh</code> under bash</div>
+            <div class="layer same">The same <code>bin/*.sh</code>, unmodified, under bash or the embedded <a href="https://github.com/reubeno/brush">brush</a></div>
+
+            <div class="row-label">On disk</div>
+            <div class="layer same">vdb (<code>/var/db/pkg</code>), world file, xpak and gpkg binary packages</div>
+            <div class="layer same">The same vdb, world file and binary package formats</div>
+          </div>
+          <figcaption>Blue boxes are shared by both programs. Orange boxes are portuale's own code.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. emerge flow -->
+    <section id="flow">
+      <div class="container">
+        <h2>What happens during <code>emerge &lt;atom&gt;</code></h2>
+        <p>The two programs follow the same steps. Each row shows where the step lives in each codebase.</p>
+        <figure class="figure">
+          <div class="flow">
+            <div class="fh"></div><div class="fh">Step</div><div class="fh">portuale</div><div class="fh">Portage</div>
+
+            <div class="n">1</div><div class="s">Dispatch</div>
+            <div class="impl p"><code>main.rs</code>: pick the applet from <code>argv[0]</code></div>
+            <div class="impl r"><code>emerge</code> script → <code>_emerge/main.py</code></div>
+
+            <div class="n">2</div><div class="s">Configuration</div>
+            <div class="impl p"><code>resolve_config()</code>, <code>find_repos()</code>: profile chain, <code>make.conf</code>, <code>package.*</code>, repos</div>
+            <div class="impl r"><code>portage/package/ebuild/config.py</code></div>
+
+            <div class="n">3</div><div class="s">Options</div>
+            <div class="impl p"><code>emerge_options.rs</code>: reproduces argparse's quirks and error messages</div>
+            <div class="impl r">argparse in <code>_emerge/main.py</code></div>
+
+            <div class="n">4</div><div class="s">Resolve</div>
+            <div class="impl p"><code>resolve_pretend_graph()</code> in the portage-repo crate</div>
+            <div class="impl r"><code>_emerge/depgraph.py</code></div>
+
+            <div class="n">5</div><div class="s">Merge list</div>
+            <div class="impl p"><code>print_entry_line()</code> in <code>pretend.rs</code></div>
+            <div class="impl r"><code>_emerge/resolver/output.py</code></div>
+
+            <div class="stop"><code>--pretend</code> stops here and changes nothing.</div>
+
+            <div class="n">6</div><div class="s">Fetch</div>
+            <div class="impl p"><code>fetch_src_uri()</code> in <code>fetch.rs</code></div>
+            <div class="impl r"><code>portage/package/ebuild/fetch.py</code></div>
+
+            <div class="n">7</div><div class="s">Build</div>
+            <div class="impl p"><code>run_source_merge()</code> → <code>run_commands()</code> in <code>ebuild_phases.rs</code></div>
+            <div class="impl r"><code>_emerge/Scheduler.py</code> → <code>doebuild.py</code></div>
+
+            <div class="n">8</div><div class="s">Merge</div>
+            <div class="impl p"><code>ebuild_merge.rs</code>: image to <code>ROOT</code>, write vdb</div>
+            <div class="impl r"><code>dblink.merge()</code> in <code>portage/dbapi/vartree.py</code></div>
+          </div>
+          <figcaption>
+            Binary packages (<code>--getbinpkg</code>, <code>-k</code>) skip steps 6–7 and merge through
+            <code>run_merge_plan()</code>. Step-by-step diagrams for four real invocations are in
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/diagrams/operation-diagrams.md">docs/diagrams</a>.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3. Ebuild phases -->
+    <section class="alt" id="phases">
+      <div class="container">
+        <h2>The ebuild phases, in order</h2>
+        <p>Building a package from source runs the same phase functions in the same order in both programs. The functions come from the ebuild and its eclasses; the shell code that calls them is Portage's own <code>bin/*.sh</code>.</p>
+        <figure class="figure">
+          <div class="phases">
+            <div class="phase-group">
+              <h3>Before building</h3>
+              <ol class="chain">
+                <li><code>pkg_pretend</code></li>
+                <li><code>pkg_setup</code></li>
+              </ol>
+              <p>Checks that can stop the install early, then setup that the build needs.</p>
+            </div>
+            <div class="phase-group hl">
+              <h3>Build, in a temporary directory</h3>
+              <ol class="chain">
+                <li><code>src_unpack</code></li>
+                <li><code>src_prepare</code></li>
+                <li><code>src_configure</code></li>
+                <li><code>src_compile</code></li>
+                <li class="opt"><code>src_test</code></li>
+                <li><code>src_install</code></li>
+              </ol>
+              <p>Runs inside the build sandbox when <code>FEATURES</code> enable it. <code>src_test</code> only runs with <code>FEATURES=test</code>. <code>src_install</code> writes to an image directory, not the live system.</p>
+            </div>
+            <div class="phase-group">
+              <h3>Install to the live system</h3>
+              <ol class="chain">
+                <li><code>pkg_preinst</code></li>
+                <li class="step"><code>merge</code></li>
+                <li><code>pkg_postinst</code></li>
+              </ol>
+              <p>The dashed step is the package manager's own code: copy the image to <code>ROOT</code> and record it in the vdb.</p>
+            </div>
+          </div>
+          <figcaption>
+            Replacing an installed version also runs its <code>pkg_prerm</code> and <code>pkg_postrm</code>.
+            Installing a binary package skips the build group entirely.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. mrg -->
+    <section id="mrg">
+      <div class="container">
+        <h2>Remote merge with <code>mrg</code></h2>
+        <p>
+          <code>mrg</code> is a portuale-only command. It installs binary packages on another
+          machine over SSH. The client needs only bash, a few POSIX tools and an SSH server:
+          no Portage, no portuale, no Python, and no internet access.
+        </p>
+        <figure class="figure">
+          <div class="svg-wrap">
+            <svg class="w-mrg" viewBox="0 0 760 510" role="img" aria-labelledby="mrg-t mrg-d">
+              <title id="mrg-t">Remote merge sequence</title>
+              <desc id="mrg-d">The server resolves a binary-only merge list and builds a verified bundle. For each package, it sends a driver script and the gpkg over one SSH connection. The client runs pkg_pretend, pkg_setup and pkg_preinst, copies the files and writes the vdb, runs pkg_postinst, and returns an exit code.</desc>
+              <defs>
+                <marker id="mrg-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker>
+                <marker id="mrg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+              </defs>
+
+              <!-- lifeline heads -->
+              <rect class="d-box-hl" x="40" y="16" width="220" height="62" rx="8"/>
+              <text class="d-title" x="150" y="42" text-anchor="middle">Server</text>
+              <text class="d-mono" x="150" y="62" text-anchor="middle">portuale mrg · repos · $PKGDIR</text>
+
+              <rect class="d-box" x="500" y="16" width="220" height="62" rx="8"/>
+              <text class="d-title" x="610" y="42" text-anchor="middle">Client</text>
+              <text class="d-mono" x="610" y="62" text-anchor="middle">bash ≥ 5.3 · POSIX tools · sshd</text>
+
+              <line class="d-life" x1="150" y1="78" x2="150" y2="498"/>
+              <line class="d-life" x1="610" y1="78" x2="610" y2="498"/>
+
+              <!-- server-side preparation -->
+              <rect class="d-box" x="40" y="98" width="220" height="44" rx="6"/>
+              <text class="d-text" x="150" y="117" text-anchor="middle">resolve a binary-only merge list</text>
+              <text class="d-mono" x="150" y="134" text-anchor="middle">--getbinpkgonly</text>
+
+              <rect class="d-box" x="40" y="156" width="220" height="44" rx="6"/>
+              <text class="d-text" x="150" y="175" text-anchor="middle">build the bundle</text>
+              <text class="d-mono" x="150" y="192" text-anchor="middle">verify gpkg .sig here</text>
+
+              <!-- per-package loop -->
+              <rect class="d-box-loop" x="10" y="222" width="740" height="264" rx="8"/>
+              <text class="d-label" x="24" y="242">for each package, in merge order</text>
+
+              <line class="d-line-hl" x1="150" y1="276" x2="604" y2="276" marker-end="url(#mrg-ah)"/>
+              <text class="d-text" x="380" y="266" text-anchor="middle">driver script + gpkg, streamed over one <tspan class="d-mono">ssh bash -s</tspan></text>
+
+              <rect class="d-box" x="465" y="294" width="290" height="38" rx="6"/>
+              <text class="d-mono" x="610" y="318" text-anchor="middle">pkg_pretend → pkg_setup → pkg_preinst</text>
+              <rect class="d-box-hl" x="465" y="342" width="290" height="38" rx="6"/>
+              <text class="d-text" x="610" y="366" text-anchor="middle">copy files to ROOT, write the vdb</text>
+              <rect class="d-box" x="465" y="390" width="290" height="38" rx="6"/>
+              <text class="d-mono" x="610" y="414" text-anchor="middle">pkg_postinst</text>
+
+              <line class="d-line d-dash" x1="604" y1="452" x2="156" y2="452" marker-end="url(#mrg-a)"/>
+              <text class="d-text" x="380" y="444" text-anchor="middle">exit code</text>
+              <text class="d-muted" x="380" y="468" text-anchor="middle">255 = client unreachable, stop · other non-zero = this package failed</text>
+            </svg>
+          </div>
+          <figcaption>
+            Resolution never leaves the server; the client never builds anything. Details in
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/remote-merge.md">docs/remote-merge.md</a>.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/vivo75/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>
