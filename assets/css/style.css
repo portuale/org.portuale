@@ -416,3 +416,6 @@ table:has(td.st) th:nth-child(2) { width: 8.5rem; }
   .site-nav a { font-size: 0.95rem; }
   .theme-toggle { position: absolute; top: 0.7rem; right: 16px; }
 }
+
+td.num { text-align: right; white-space: nowrap; }
+td.num small, td small { color: var(--text-muted); }

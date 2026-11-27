@@ -13,7 +13,7 @@ from pathlib import Path
 REPO = Path(sys.argv[1] if len(sys.argv) > 1 else "../portuale")
 REF = sys.argv[2] if len(sys.argv) > 2 else "main"
 OUT = Path(__file__).resolve().parent.parent / "assets/data/docs-index.json"
-BLOB = "https://github.com/vivo75/portuale/blob/main/"
+BLOB = "https://github.com/portuale/portuale/blob/main/"
 
 
 def git(*args):

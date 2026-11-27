@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const REPO = "vivo75/portuale";
+  const REPO = "portuale/portuale";
 
   // localStorage can be missing or throw (private mode, blocked storage).
   const store = {

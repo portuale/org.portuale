@@ -26,9 +26,10 @@
           <ul>
             <li><a href="/" aria-current="page">Home</a></li>
             <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
             <li><a href="/architecture.html">How it works</a></li>
             <li><a href="/docs.html">Docs</a></li>
-            <li><a href="https://github.com/vivo75/portuale">GitHub</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
           </ul>
         </nav>
         <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
@@ -47,10 +48,10 @@
             <code>ebuild</code>. It keeps their options and their intent, and adds
             <code>mrg</code>, a second front end for remote merges. Its main goal is a
             <strong>healthy installation</strong>, defined and checked by a
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/charter.md">charter</a>.
+            <a href="https://github.com/portuale/portuale/blob/main/docs/charter.md">charter</a>.
           </p>
           <div class="actions">
-            <a class="btn btn-primary" href="https://github.com/vivo75/portuale">Get the source</a>
+            <a class="btn btn-primary" href="https://github.com/portuale/portuale">Get the source</a>
             <a class="btn btn-ghost" href="/compare.html">Compared with Portage →</a>
           </div>
           <p class="repo-live" data-repo-live hidden></p>
@@ -61,43 +62,44 @@
 
     <section class="alt" id="goals">
       <div class="container">
-        <span class="eyebrow">What counts as correct</span>
-        <h2>Five properties of a healthy installation</h2>
+        <span class="eyebrow">Correctness</span>
+        <h2>Five invariants of a healthy installation</h2>
         <p class="lead">
-          Portage is a teacher, no longer the oracle. Behaviour comes from the PMS, the EAPIs and
-          the Devmanual; where they are silent, the owner decides. A plan or a finished merge
-          must satisfy these properties, and each one is meant to be checked by a program.
+          portuale does not define “correct” as “prints what Portage prints”. Behaviour comes from the
+          PMS, the EAPIs and the Devmanual, and a plan or a finished merge must satisfy five invariants.
+          The <code>pmtest</code> health checker verifies the first four on every plan it is given;
+          the fifth has no checker yet.
         </p>
         <div class="grid grid-3">
           <div class="card">
             <div class="num">1</div>
-            <h3>Dependencies hold</h3>
-            <p>Every package that stays installed has its runtime and post-merge dependencies met. No blocker is violated, no <code>REQUIRED_USE</code> is broken, no slot holds two packages.</p>
+            <h3>Dependency closure</h3>
+            <p>After the merge, every package that stays installed has its <code>RDEPEND</code> and <code>PDEPEND</code> satisfied. No blocker is violated, no <code>REQUIRED_USE</code> expression fails, no slot holds two packages.</p>
           </div>
           <div class="card">
             <div class="num">2</div>
-            <h3>Order is legal</h3>
-            <p>Build-time dependencies are installed before the package that needs them. A dependency cycle that no order satisfies is reported, not papered over.</p>
+            <h3>Legal build order</h3>
+            <p>Every <code>DEPEND</code> and <code>BDEPEND</code> is installed before the package it builds; <code>RDEPEND</code> need only be present at the end. A cycle no order satisfies is reported, never hidden by building a package twice with an identical environment.</p>
           </div>
           <div class="card">
             <div class="num">3</div>
-            <h3>Packages are as new as possible</h3>
-            <p>Each package ends at the best visible version that fits the constraints of all the others.</p>
+            <h3>Version maximality</h3>
+            <p>Each package ends at the highest visible version that is consistent with the constraints of every other package in the plan.</p>
           </div>
           <div class="card">
             <div class="num">4</div>
-            <h3>Removal does not break running programs</h3>
-            <p>You may remove a package even when it leaves unmet dependencies; portuale warns. It keeps the shared libraries that remaining programs still link against.</p>
+            <h3>Link-safe removal</h3>
+            <p>Unmerging may leave dependencies unsatisfied (portuale warns), but it never removes a shared object that an installed binary is still linked against: those libraries are preserved until the dependents are rebuilt.</p>
           </div>
           <div class="card">
             <div class="num">5</div>
-            <h3>Messages help</h3>
-            <p>Every error names the cause (which package, which atom, which flag) and says at least one thing you can do about it.</p>
+            <h3>Actionable diagnostics</h3>
+            <p>Every error names the package, the atom and the flag at fault, and states at least one corrective action.</p>
           </div>
           <div class="card">
             <div class="num">+</div>
-            <h3>Small, fast, readable</h3>
-            <p>One statically linked musl binary with no dynamic runtime dependencies. Speed is measured, not assumed. Code is in plain English and small functions, so humans can review it.</p>
+            <h3>Engineering constraints</h3>
+            <p>One statically linked musl binary with no dynamic runtime dependencies. Performance is measured against a <a href="/benchmarks.html">repeatable benchmark</a>. Code is documented in English, in small functions with a defined behaviour.</p>
           </div>
         </div>
       </div>
@@ -116,8 +118,9 @@
         <div class="stats">
           <div class="stat"><div class="value">1</div><div class="label">static binary: <code>emerge</code>, <code>ebuild</code>, <code>mrg</code>, <code>vdb</code> and <code>portageq</code> as one multicall executable</div></div>
           <div class="stat"><div class="value">0</div><div class="label">dynamic runtime dependencies (musl)</div></div>
-          <div class="stat"><div class="value">~2&nbsp;s</div><div class="label">for <code>emerge -puD --getbinpkg</code> on a real tree, down from ~77&nbsp;s at first (<a href="/compare.html#performance">details</a>)</div></div>
-          <div class="stat"><div class="value">EAPI 5+</div><div class="label">the EAPIs Gentoo uses today</div></div>
+          <div class="stat"><div class="value">9×</div><div class="label">faster for <code>emerge -puD @world</code> on one real system: 5&nbsp;s against 45&nbsp;s for Portage (<a href="/benchmarks.html">benchmark and method</a>)</div></div>
+          <div class="stat"><div class="value">5,000+</div><div class="label">black-box contract tests in <code>pmtest</code>, plus 3,400+ Rust unit tests that every change has to pass</div></div>
+          <div class="stat"><div class="value">EAPI 7+</div><div class="label">for ebuilds, which is what the Gentoo tree uses today; profiles use EAPI 5</div></div>
         </div>
 
         <div class="grid grid-3">
@@ -135,12 +138,13 @@
           </div>
         </div>
 
-        <div class="note warn">
-          <strong>Not everything Portage does is ported.</strong> portuale is not a fork and does
-          not try to replace Portage; we hope Portage stays well maintained. Some Portage
-          behaviour is kept only because no check yet shows that dropping it is as good, and
-          it is removed gradually. The <a href="/compare.html">comparison page</a> lists what
-          differs, and <a href="/architecture.html">How it works</a> shows how the pieces fit together.
+        <div class="note">
+          <strong>Where portuale differs from Portage.</strong> portuale is an independent package
+          manager, not a fork. It keeps the options of <code>emerge</code> and their meaning, but
+          it makes its own choices about build order and messages, and a few Portage features are
+          outside its scope (repository syncing, for one). The <a href="/compare.html">comparison
+          page</a> lists every difference so you know what to expect, and
+          <a href="/architecture.html">How it works</a> shows how the pieces fit together.
         </div>
       </div>
     </section>
@@ -152,7 +156,7 @@
         <div class="grid grid-2">
           <div>
             <h3>Build</h3>
-<pre><code><span class="prompt">$ </span>git clone https://github.com/vivo75/portuale
+<pre><code><span class="prompt">$ </span>git clone https://github.com/portuale/portuale
 <span class="prompt">$ </span>cd portuale &amp;&amp; cargo build --release
 <span class="comment"># produces target/release/portuale; symlink it as
 # `emerge`, `ebuild` or `mrg` next to it for multicall dispatch</span></code></pre>
@@ -184,7 +188,7 @@
   <footer class="site-footer">
     <div class="container">
       <p>portuale · MIT License · © 2026 Francesco Riosa</p>
-      <p><a href="https://github.com/vivo75/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
     </div>
   </footer>
 </body>

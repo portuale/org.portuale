@@ -22,9 +22,10 @@
           <ul>
             <li><a href="/">Home</a></li>
             <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
             <li><a href="/architecture.html">How it works</a></li>
             <li><a href="/docs.html" aria-current="page">Docs</a></li>
-            <li><a href="https://github.com/vivo75/portuale">GitHub</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
           </ul>
         </nav>
         <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
@@ -38,7 +39,7 @@
         <span class="eyebrow">Documentation</span>
         <h1>Docs</h1>
         <p class="lead">The documentation lives with the source, in the repository's
-          <a href="https://github.com/vivo75/portuale/tree/main/docs"><code>docs/</code></a> directory.
+          <a href="https://github.com/portuale/portuale/tree/main/docs"><code>docs/</code></a> directory.
           These are the places to start.</p>
       </div>
     </section>
@@ -53,55 +54,55 @@
         <h2>Start here</h2>
         <ul class="doc-list">
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/README.md">README</a>
+            <a href="https://github.com/portuale/portuale/blob/main/README.md">README</a>
             <p>Overview, status, repository layout, and how to build, test and run.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/charter.md">Charter</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/charter.md">Charter</a>
             <p>Read first. What portuale is, its relation to Portage, the five health properties that define “correct”, and how the code must look.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/architecture.md">Architecture</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/architecture.md">Architecture</a>
             <p>The crate map, the <code>mrg</code> front end and the data flow of one <code>emerge</code> run.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/CONTRIBUTING.md">Contributing</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/CONTRIBUTING.md">Contributing</a>
             <p>How to build, test and contribute; comment and commit rules; version numbers.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/diagrams/operation-diagrams.md">Operation diagrams</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/diagrams/operation-diagrams.md">Operation diagrams</a>
             <p>Block diagrams that follow four typical <code>emerge</code> invocations through the code.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/state-machines.md">State machines</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/state-machines.md">State machines</a>
             <p>Six lifecycles the code implements without naming them, each traced with <code>file:line</code> references.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/on-disk-caches.md">On-disk caches</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/on-disk-caches.md">On-disk caches</a>
             <p>Every cache and database (<code>/var/db/pkg</code>, <code>/var/cache/edb</code>, <code>$PKGDIR</code>, logs) and which alternative backends are worth it.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/world-check-and-plan.md">World check and plan</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/world-check-and-plan.md">World check and plan</a>
             <p><code>mrg --check-world</code> and <code>--plan-world</code>: what they list and what they do not check.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/remote-merge.md">Remote merge (<code>mrg</code>)</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/remote-merge.md">Remote merge (<code>mrg</code>)</a>
             <p>Installing gpkg binary packages on a client over SSH, with no package manager on the client.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/performances-tuning.md">Performance tuning</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/performances-tuning.md">Performance tuning</a>
             <p>Profiles, measurements and the memoisation work that took a real-tree run from 77 s to about 2 s.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/brush-pin.md">brush pin</a>
+            <a href="https://github.com/portuale/portuale/blob/main/docs/brush-pin.md">brush pin</a>
             <p>The embedded bash dependency, the fixes staged for upstream, and the checklist for re-pinning.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/LLM/scope-backlog.md">Scope backlog</a>
+            <a href="https://github.com/portuale/portuale/blob/main/LLM/scope-backlog.md">Scope backlog</a>
             <p>What Portage behaviour is not yet ported, and the standing non-goals. Written for coding agents.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/LLM/agent-context.md">Agent context</a>
+            <a href="https://github.com/portuale/portuale/blob/main/LLM/agent-context.md">Agent context</a>
             <p>Goals, hard constraints, architecture decisions and the current state. Written for coding agents.</p>
           </li>
         </ul>
@@ -112,7 +113,7 @@
   <footer class="site-footer">
     <div class="container">
       <p>portuale · MIT License · © 2026 Francesco Riosa</p>
-      <p><a href="https://github.com/vivo75/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
     </div>
   </footer>
 </body>
