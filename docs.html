@@ -57,32 +57,52 @@
             <p>Overview, status, repository layout, and how to build, test and run.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/agent-context.md">Project context</a>
-            <p>Goals, hard constraints, architecture decisions, the bash-backend investigation and the current state.</p>
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/charter.md">Charter</a>
+            <p>Read first. What portuale is, its relation to Portage, the five health properties that define “correct”, and how the code must look.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/scope-backlog.md">Scope backlog</a>
-            <p>What Portage behaviour is not yet ported, the standing non-goals and the distance to a drop-in replacement.</p>
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/architecture.md">Architecture</a>
+            <p>The crate map, the <code>mrg</code> front end and the data flow of one <code>emerge</code> run.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/what-this-proves.md">What this proves</a>
-            <p>The append-only record of every shipped slice, each tied to the upstream Portage source it reproduces.</p>
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/CONTRIBUTING.md">Contributing</a>
+            <p>How to build, test and contribute; comment and commit rules; version numbers.</p>
           </li>
           <li>
             <a href="https://github.com/vivo75/portuale/blob/main/docs/diagrams/operation-diagrams.md">Operation diagrams</a>
             <p>Block diagrams that follow four typical <code>emerge</code> invocations through the code.</p>
           </li>
           <li>
-            <a href="https://github.com/vivo75/portuale/blob/main/docs/performances-tuning.md">Performance tuning</a>
-            <p>Profiles, measurements and the memoisation work that brought portuale ahead of Portage.</p>
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/state-machines.md">State machines</a>
+            <p>Six lifecycles the code implements without naming them, each traced with <code>file:line</code> references.</p>
+          </li>
+          <li>
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/on-disk-caches.md">On-disk caches</a>
+            <p>Every cache and database (<code>/var/db/pkg</code>, <code>/var/cache/edb</code>, <code>$PKGDIR</code>, logs) and which alternative backends are worth it.</p>
+          </li>
+          <li>
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/world-check-and-plan.md">World check and plan</a>
+            <p><code>mrg --check-world</code> and <code>--plan-world</code>: what they list and what they do not check.</p>
           </li>
           <li>
             <a href="https://github.com/vivo75/portuale/blob/main/docs/remote-merge.md">Remote merge (<code>mrg</code>)</a>
             <p>Installing gpkg binary packages on a client over SSH, with no package manager on the client.</p>
           </li>
           <li>
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/performances-tuning.md">Performance tuning</a>
+            <p>Profiles, measurements and the memoisation work that took a real-tree run from 77 s to about 2 s.</p>
+          </li>
+          <li>
             <a href="https://github.com/vivo75/portuale/blob/main/docs/brush-pin.md">brush pin</a>
-            <p>The embedded bash dependency, the bugs fixed in it, and the checklist for re-pinning.</p>
+            <p>The embedded bash dependency, the fixes staged for upstream, and the checklist for re-pinning.</p>
+          </li>
+          <li>
+            <a href="https://github.com/vivo75/portuale/blob/main/LLM/scope-backlog.md">Scope backlog</a>
+            <p>What Portage behaviour is not yet ported, and the standing non-goals. Written for coding agents.</p>
+          </li>
+          <li>
+            <a href="https://github.com/vivo75/portuale/blob/main/LLM/agent-context.md">Agent context</a>
+            <p>Goals, hard constraints, architecture decisions and the current state. Written for coding agents.</p>
           </li>
         </ul>
       </div>

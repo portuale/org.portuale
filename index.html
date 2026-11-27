@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>portuale — a Rust reimplementation of Portage</title>
-  <meta name="description" content="portuale is a drop-in Rust reimplementation of Gentoo's Portage package manager: same behaviour, a single static binary, verified against the Python original by a shared black-box test suite.">
+  <title>portuale — a package manager for Gentoo, in Rust</title>
+  <meta name="description" content="portuale is a package manager for Gentoo written in Rust. It keeps the options of emerge, adds mrg for remote merges, and aims at a healthy installation: dependencies hold, the build order is legal, packages are as new as possible, removal is safe and error messages help.">
   <link rel="canonical" href="https://portuale.org/">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/style.css">
   <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <script src="/assets/js/site.js" defer></script>
-  <meta property="og:title" content="portuale — a Rust reimplementation of Portage">
-  <meta property="og:description" content="Same behaviour as Portage (and then some), as one static musl binary.">
+  <meta property="og:title" content="portuale — a package manager for Gentoo, in Rust">
+  <meta property="og:description" content="A Gentoo package manager in Rust: emerge, ebuild and mrg in one static musl binary.">
   <meta property="og:url" content="https://portuale.org/">
   <meta property="og:type" content="website">
 </head>
@@ -41,16 +41,17 @@
       <div class="container">
         <div>
           <span class="eyebrow">Gentoo package manager · Rust</span>
-          <h1>Portage, rebuilt in Rust. <span>Same behaviour.</span></h1>
+          <h1>A Gentoo package manager, <span>written in Rust.</span></h1>
           <p class="lead">
-            portuale is a drop-in Rust reimplementation of Gentoo's package manager.
-            It is developed as a <strong>friendly fork</strong>: a separate, cooperating
-            codebase, checked against the Python original by a shared, black-box
-            test suite that both sides own.
+            portuale started as a reimplementation of Portage's <code>emerge</code> and
+            <code>ebuild</code>. It keeps their options and their intent, and adds
+            <code>mrg</code>, a second front end for remote merges. Its main goal is a
+            <strong>healthy installation</strong>, defined and checked by a
+            <a href="https://github.com/vivo75/portuale/blob/main/docs/charter.md">charter</a>.
           </p>
           <div class="actions">
             <a class="btn btn-primary" href="https://github.com/vivo75/portuale">Get the source</a>
-            <a class="btn btn-ghost" href="/compare.html">Compare with Portage →</a>
+            <a class="btn btn-ghost" href="/compare.html">Compared with Portage →</a>
           </div>
           <p class="repo-live" data-repo-live hidden></p>
         </div>
@@ -60,28 +61,43 @@
 
     <section class="alt" id="goals">
       <div class="container">
-        <span class="eyebrow">Design goals</span>
-        <h2>Four goals it will not bend on</h2>
-        <div class="grid grid-4">
+        <span class="eyebrow">What counts as correct</span>
+        <h2>Five properties of a healthy installation</h2>
+        <p class="lead">
+          Portage is a teacher, no longer the oracle. Behaviour comes from the PMS, the EAPIs and
+          the Devmanual; where they are silent, the owner decides. A plan or a finished merge
+          must satisfy these properties, and each one is meant to be checked by a program.
+        </p>
+        <div class="grid grid-3">
           <div class="card">
             <div class="num">1</div>
-            <h3>Portability of change</h3>
-            <p>A behaviour change on either side ships with test cases that the other side then has to pass. The goal is matching behaviour, not copying the Python code line by line.</p>
+            <h3>Dependencies hold</h3>
+            <p>Every package that stays installed has its runtime and post-merge dependencies met. No blocker is violated, no <code>REQUIRED_USE</code> is broken, no slot holds two packages.</p>
           </div>
           <div class="card">
             <div class="num">2</div>
-            <h3>Measurably faster</h3>
-            <p>Speed has to be shown, not taken for granted because it is Rust. A CI benchmark gate catches regressions.</p>
+            <h3>Order is legal</h3>
+            <p>Build-time dependencies are installed before the package that needs them. A dependency cycle that no order satisfies is reported, not papered over.</p>
           </div>
           <div class="card">
             <div class="num">3</div>
-            <h3>Minimal Linux</h3>
-            <p>One statically linked musl binary with no dynamic runtime dependencies. It does not need glibc or Python on the host.</p>
+            <h3>Packages are as new as possible</h3>
+            <p>Each package ends at the best visible version that fits the constraints of all the others.</p>
           </div>
           <div class="card">
             <div class="num">4</div>
-            <h3>Neutral tests</h3>
-            <p>Tests are written in Python and drive both implementations the same way: from the outside, through the CLI.</p>
+            <h3>Removal does not break running programs</h3>
+            <p>You may remove a package even when it leaves unmet dependencies; portuale warns. It keeps the shared libraries that remaining programs still link against.</p>
+          </div>
+          <div class="card">
+            <div class="num">5</div>
+            <h3>Messages help</h3>
+            <p>Every error names the cause (which package, which atom, which flag) and says at least one thing you can do about it.</p>
+          </div>
+          <div class="card">
+            <div class="num">+</div>
+            <h3>Small, fast, readable</h3>
+            <p>One statically linked musl binary with no dynamic runtime dependencies. Speed is measured, not assumed. Code is in plain English and small functions, so humans can review it.</p>
           </div>
         </div>
       </div>
@@ -98,32 +114,33 @@
         </p>
 
         <div class="stats">
-          <div class="stat"><div class="value">1</div><div class="label">static binary: <code>emerge</code> + <code>ebuild</code> in one multicall executable</div></div>
+          <div class="stat"><div class="value">1</div><div class="label">static binary: <code>emerge</code>, <code>ebuild</code>, <code>mrg</code>, <code>vdb</code> and <code>portageq</code> as one multicall executable</div></div>
           <div class="stat"><div class="value">0</div><div class="label">dynamic runtime dependencies (musl)</div></div>
-          <div class="stat"><div class="value">~2&nbsp;s</div><div class="label">for <code>emerge -puD --getbinpkg</code> on a real tree, vs ~4.5–5.1&nbsp;s for Portage</div></div>
+          <div class="stat"><div class="value">~2&nbsp;s</div><div class="label">for <code>emerge -puD --getbinpkg</code> on a real tree, down from ~77&nbsp;s at first (<a href="/compare.html#performance">details</a>)</div></div>
           <div class="stat"><div class="value">EAPI 5+</div><div class="label">the EAPIs Gentoo uses today</div></div>
         </div>
 
         <div class="grid grid-3">
           <div class="card">
             <h3>Dependency resolution</h3>
-            <p>Full <code>emerge --pretend</code>: atoms, slots, sub-slots, USE deps, blockers, slot conflicts, <code>USE_EXPAND</code>, <code>REQUIRED_USE</code>, read-only autounmask, overlays. The output matches Portage's layout, colours included.</p>
+            <p>Full <code>emerge --pretend</code>: atoms, slots, sub-slots, USE deps, blockers, slot conflicts, <code>USE_EXPAND</code>, <code>REQUIRED_USE</code>, read-only autounmask, overlays. The output is modelled on Portage's layout, colours included.</p>
           </div>
           <div class="card">
             <h3>Real ebuild phases</h3>
-            <p>Runs Portage's own unmodified <code>bin/*.sh</code> phase scripts under <code>bash</code>, or under an embedded Rust-native bash (<a href="https://github.com/reubeno/brush">brush</a>). Also handles real <code>SRC_URI</code> fetching with Manifest digests and mirrors.</p>
+            <p>Runs the unmodified <code>bin/*.sh</code> phase scripts under <code>bash</code>, or under an embedded Rust-native bash (<a href="https://github.com/reubeno/brush">brush</a>). Also handles real <code>SRC_URI</code> fetching with Manifest digests and mirrors.</p>
           </div>
           <div class="card">
             <h3>Filesystem merge</h3>
-            <p>Merge and unmerge with <code>CONFIG_PROTECT</code>, collision-protect, preserve-libs and <code>env_update</code>. Supports xpak and gpkg binary packages and <code>--getbinpkg</code>.</p>
+            <p>Merge and unmerge with <code>CONFIG_PROTECT</code>, collision-protect, preserve-libs and <code>env_update</code>. Supports xpak and gpkg binary packages, <code>--getbinpkg</code>, and <code>mrg</code>, which merges gpkg packages onto a remote host over SSH.</p>
           </div>
         </div>
 
         <div class="note warn">
-          <strong>Not a complete replacement yet.</strong> Most of the remaining gap is resolver
-          depth on large real-world graphs, plus a short tail of scheduler, sandbox/<code>FEATURES</code>
-          and binhost items. The <a href="/compare.html">comparison page</a> lists what is missing, and
-          <a href="/architecture.html">How it works</a> shows how the pieces fit together.
+          <strong>Not everything Portage does is ported.</strong> portuale is not a fork and does
+          not try to replace Portage; we hope Portage stays well maintained. Some Portage
+          behaviour is kept only because no check yet shows that dropping it is as good, and
+          it is removed gradually. The <a href="/compare.html">comparison page</a> lists what
+          differs, and <a href="/architecture.html">How it works</a> shows how the pieces fit together.
         </div>
       </div>
     </section>
@@ -136,18 +153,19 @@
           <div>
             <h3>Build</h3>
 <pre><code><span class="prompt">$ </span>git clone https://github.com/vivo75/portuale
-<span class="prompt">$ </span>cd portuale/rust &amp;&amp; cargo build --release
-<span class="comment"># produces rust/target/release/portuale;
-# symlink it as `emerge` / `ebuild` for multicall dispatch</span></code></pre>
+<span class="prompt">$ </span>cd portuale &amp;&amp; cargo build --release
+<span class="comment"># produces target/release/portuale; symlink it as
+# `emerge`, `ebuild` or `mrg` next to it for multicall dispatch</span></code></pre>
           </div>
           <div>
             <h3>Run (read-only)</h3>
 <pre><code><span class="prompt">$ </span>portuale emerge --pretend sys-apps/portage
 <span class="prompt">$ </span>portuale emerge --pretend --json @world
+<span class="prompt">$ </span>portuale mrg --check-world <span class="comment"># which @world atoms nothing satisfies</span>
 <span class="prompt">$ </span>portuale --help   <span class="comment"># list the applets</span></code></pre>
           </div>
         </div>
-        <p>The test suite lives in the sibling <code>pmtest</code> repository. It tests portuale as one of several package managers.</p>
+        <p>The black-box contract suite lives in the sibling <code>pmtest</code> repository. It tests portuale as one of several package managers, as a regression and comparison tool.</p>
       </div>
     </section>
 
@@ -157,7 +175,7 @@
         <h2>Why “portuale”?</h2>
         <p class="lead">
           In Italian, a <em>portuale</em> is a dock worker: the person who loads and unloads
-          the containers passing through a <em>porto</em>. That is also the job this program does for Portage.
+          the containers passing through a <em>porto</em>. That is also the job this program does for a Gentoo system.
         </p>
       </div>
     </section>

@@ -26,8 +26,9 @@ tools/              local helper scripts (not uploaded)
   listed in `rsync-exclude.txt` is not uploaded: `.git*`, the local `graft/` index
   and these tooling files.
 
-The facts on `compare.html` come from `docs/scope-backlog.md` and
-`docs/performances-tuning.md` in the portuale repository. Update this site
+The facts on `compare.html` come from `LLM/scope-backlog.md`,
+`docs/performances-tuning.md` and `docs/charter.md` in the portuale repository.
+The charter wins when a page and an older doc disagree. Update this site
 whenever those files change.
 
 JavaScript is progressive enhancement only: every page reads fine without it.

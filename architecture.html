@@ -38,9 +38,9 @@
         <span class="eyebrow">How it works</span>
         <h1>How portuale works</h1>
         <p class="lead">
-          portuale was written from scratch in Rust, but it reads and writes the same files as
-          Portage and runs the same phase scripts. These diagrams show where the two
-          implementations differ and where they share code.
+          portuale is written in Rust. It reads and writes the same files as Portage and runs the
+          same phase scripts, so a system can use either. These diagrams show where the two
+          differ and what the pieces of portuale are.
         </p>
       </div>
     </section>
@@ -58,11 +58,11 @@
 
             <div class="row-label">Commands</div>
             <div class="layer"><code>emerge</code>, <code>ebuild</code>, <code>portageq</code>, …<small>separate Python entry scripts</small></div>
-            <div class="layer hl"><code>emerge</code>, <code>ebuild</code>, <code>mrg</code><small>one binary, chosen by the name it is called with (<code>argv[0]</code>)</small></div>
+            <div class="layer hl"><code>emerge</code>, <code>ebuild</code>, <code>mrg</code>, <code>vdb</code>, <code>portageq</code><small>one binary, chosen by the name it is called with (<code>argv[0]</code>)</small></div>
 
             <div class="row-label">Logic</div>
             <div class="layer"><code>_emerge</code> and <code>portage</code> Python packages<small>depgraph, Scheduler, dbapi, …</small></div>
-            <div class="layer hl">Rust crates<small>portage-versions · portage-dep · portage-use-reduce · portage-required-use · portage-profile · portage-repo · portage-fetch</small></div>
+            <div class="layer hl">Rust crates<small>portage-versions · portage-dep · portage-use-reduce · portage-required-use · portage-profile · portage-repo · portage-fetch · portage-vdb · portage-world · portage-util · mrg-director</small></div>
 
             <div class="row-label">Runtime</div>
             <div class="layer">Python 3 interpreter and modules<small>must be installed on the host</small></div>
@@ -85,7 +85,7 @@
     <section id="flow">
       <div class="container">
         <h2>What happens during <code>emerge &lt;atom&gt;</code></h2>
-        <p>The two programs follow the same steps. Each row shows where the step lives in each codebase.</p>
+        <p>Both programs go through these steps, though portuale may build in a different order and print different messages. Each row shows where the step lives in each codebase.</p>
         <figure class="figure">
           <div class="flow">
             <div class="fh"></div><div class="fh">Step</div><div class="fh">portuale</div><div class="fh">Portage</div>
@@ -99,15 +99,15 @@
             <div class="impl r"><code>portage/package/ebuild/config.py</code></div>
 
             <div class="n">3</div><div class="s">Options</div>
-            <div class="impl p"><code>emerge_options.rs</code>: reproduces argparse's quirks and error messages</div>
+            <div class="impl p"><code>emerge_options.rs</code>: the same options, with the same meaning</div>
             <div class="impl r">argparse in <code>_emerge/main.py</code></div>
 
             <div class="n">4</div><div class="s">Resolve</div>
-            <div class="impl p"><code>resolve_pretend_graph()</code> in the portage-repo crate</div>
+            <div class="impl p"><code>resolve_pretend()</code> in <code>portage-repo/src/resolve/</code></div>
             <div class="impl r"><code>_emerge/depgraph.py</code></div>
 
             <div class="n">5</div><div class="s">Merge list</div>
-            <div class="impl p"><code>print_entry_line()</code> in <code>pretend.rs</code></div>
+            <div class="impl p"><code>print_entry_line()</code> in <code>pretend/display/</code></div>
             <div class="impl r"><code>_emerge/resolver/output.py</code></div>
 
             <div class="stop"><code>--pretend</code> stops here and changes nothing.</div>
@@ -117,16 +117,16 @@
             <div class="impl r"><code>portage/package/ebuild/fetch.py</code></div>
 
             <div class="n">7</div><div class="s">Build</div>
-            <div class="impl p"><code>run_source_merge()</code> → <code>run_commands()</code> in <code>ebuild_phases.rs</code></div>
+            <div class="impl p"><code>run_source_merge()</code> in <code>emerge_build/</code> → <code>run_commands()</code> in <code>ebuild_phases/</code></div>
             <div class="impl r"><code>_emerge/Scheduler.py</code> → <code>doebuild.py</code></div>
 
             <div class="n">8</div><div class="s">Merge</div>
-            <div class="impl p"><code>ebuild_merge.rs</code>: image to <code>ROOT</code>, write vdb</div>
+            <div class="impl p"><code>ebuild_merge/</code>: image to <code>ROOT</code>, write vdb</div>
             <div class="impl r"><code>dblink.merge()</code> in <code>portage/dbapi/vartree.py</code></div>
           </div>
           <figcaption>
             Binary packages (<code>--getbinpkg</code>, <code>-k</code>) skip steps 6–7 and merge through
-            <code>run_merge_plan()</code>. Step-by-step diagrams for four real invocations are in
+            <code>run_merge_plan()</code> in <code>emerge_getbinpkg.rs</code>. Step-by-step diagrams for four real invocations are in
             <a href="https://github.com/vivo75/portuale/blob/main/docs/diagrams/operation-diagrams.md">docs/diagrams</a>.
           </figcaption>
         </figure>
@@ -183,7 +183,8 @@
       <div class="container">
         <h2>Remote merge with <code>mrg</code></h2>
         <p>
-          <code>mrg</code> is a portuale-only command. It installs binary packages on another
+          <code>mrg</code> is a portuale-only front end, a second one beside <code>emerge</code>. With
+          the <code>--remote-*</code> options it installs binary packages on another
           machine over SSH. The client needs only bash, a few POSIX tools and an SSH server:
           no Portage, no portuale, no Python, and no internet access.
         </p>
@@ -238,7 +239,7 @@
             </svg>
           </div>
           <figcaption>
-            Resolution never leaves the server; the client never builds anything. Details in
+            Resolution never leaves the server; the client never builds anything. Without the remote options, <code>mrg</code> also offers <code>--check-world</code> and <code>--plan-world</code>, and a choice of solver (<code>--solver=portage|pubgrub</code>). Details in
             <a href="https://github.com/vivo75/portuale/blob/main/docs/remote-merge.md">docs/remote-merge.md</a>.
           </figcaption>
         </figure>
