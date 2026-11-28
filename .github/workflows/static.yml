@@ -38,6 +38,8 @@ jobs:
         with:
           # Upload only the site/ directory
           path: 'site'
+      - name: Wait for the artifact to become listable
+        run: sleep 15
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
