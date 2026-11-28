@@ -38,3 +38,4 @@ whenever those files change.
 JavaScript is progressive enhancement only: every page reads fine without it.
 The live repo info uses the unauthenticated GitHub API (60 requests/hour per
 visitor IP) and caches the result in localStorage for 30 minutes.
+
