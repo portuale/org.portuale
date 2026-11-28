@@ -24,6 +24,7 @@ tools/              local helper scripts (not uploaded)
   so opening the file directly with file:// will not load the CSS).
 - Docs search index: `make index` rebuilds `site/assets/data/docs-index.json` from
   `../portuale` (branch `main`). Run it before deploying when the docs change.
+- Diagrams: `make diagrams` copies `../portuale/docs/archify/*.html` into `site/diagrams/` (standalone Archify pages, linked from `docs.html`).
 - Benchmarks: run `site/assets/bench/bench-pretend.py --portuale <binary> --out assets/data/bench-pretend.json`
   on a Gentoo host, then `make bench` to rebuild the table in `site/benchmarks.html`.
 - Deploy: `make deploy-dry`, then `make deploy DEST=user@host:/path/`. Anything
