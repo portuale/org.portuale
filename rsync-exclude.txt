@@ -1,9 +1,5 @@
 # Files that stay local: pass to rsync with --exclude-from=rsync-exclude.txt
+# (rsync runs from site/, so only GitHub Pages leftovers need excluding)
 .git*
-graft/
-.graft*
-.ignore
-README.md
-tools/
-Makefile
-rsync-exclude.txt
+.nojekyll
+CNAME

@@ -4,7 +4,7 @@ PORTUALE ?= ../portuale
 
 .PHONY: serve index bench deploy deploy-dry
 serve:
-	python3 -m http.server 8000
+	cd site && python3 -m http.server 8000
 
 # Regenerate the docs search index from the portuale repo's main branch.
 index:
@@ -15,7 +15,7 @@ bench:
 	tools/render-bench.py
 
 deploy-dry:
-	rsync -avzn --delete --exclude-from=rsync-exclude.txt ./ $(DEST)
+	rsync -avzn --delete --exclude-from=rsync-exclude.txt site/ $(DEST)
 
 deploy:
-	rsync -avz --delete --exclude-from=rsync-exclude.txt ./ $(DEST)
+	rsync -avz --delete --exclude-from=rsync-exclude.txt site/ $(DEST)

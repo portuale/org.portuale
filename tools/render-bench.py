@@ -8,7 +8,8 @@ import html, json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-data = json.loads((ROOT / "assets/data/bench-pretend.json").read_text())
+SITE = ROOT / "site"
+data = json.loads((SITE / "assets/data/bench-pretend.json").read_text())
 
 
 def t(x):
@@ -67,7 +68,7 @@ table = f"""<div class="table-wrap">
           ({html.escape(data["portuale"])}), on a machine with {data["host"]["cpus"]} CPUs and
           {data["host"]["installed_packages"]} installed packages.</p>"""
 
-page = ROOT / "benchmarks.html"
+page = SITE / "benchmarks.html"
 s = page.read_text()
 a, b = "<!-- bench:start -->", "<!-- bench:end -->"
 i, j = s.index(a) + len(a), s.index(b)

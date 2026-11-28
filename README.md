@@ -5,29 +5,29 @@ HTML, CSS and (optionally) client-side JavaScript with no build step.
 No server-side programs: the server only serves static files.
 
 ```
-index.html          home: pitch, goals, status, quick start
-compare.html        feature-by-feature comparison with Portage, parity diagram
-benchmarks.html     emerge --pretend timings, Portage vs portuale (generated table)
-architecture.html   "How it works": stack, emerge flow, ebuild phases, mrg diagrams
-docs.html           pointers into the repository's docs/
-404.html            not-found page (configure it as the server's error page)
+site/index.html          home: pitch, goals, status, quick start
+site/compare.html        feature-by-feature comparison with Portage, parity diagram
+site/benchmarks.html     emerge --pretend timings, Portage vs portuale (generated table)
+site/architecture.html   "How it works": stack, emerge flow, ebuild phases, mrg diagrams
+site/docs.html           pointers into the repository's docs/
+site/404.html            not-found page (configure it as the server's error page)
 robots.txt, sitemap.xml
-assets/css/style.css
-assets/img/logo.svg optimised copy of portuale/docs/images/logo.svg (scour)
-assets/js/site.js   theme toggle, live GitHub info, comparison filters, docs search
-assets/data/docs-index.json  docs headings for the search (generated, see below)
-assets/bench/       bench-pretend.py: the repeatable benchmark (downloadable from the site)
+site/assets/css/style.css
+site/assets/img/logo.svg optimised copy of portuale/docs/images/logo.svg (scour)
+site/assets/js/site.js   theme toggle, live GitHub info, comparison filters, docs search
+site/assets/data/docs-index.json  docs headings for the search (generated, see below)
+site/assets/bench/       bench-pretend.py: the repeatable benchmark (downloadable from the site)
 tools/              local helper scripts (not uploaded)
 ```
 
 - Preview: `make serve`, then open http://localhost:8000 (links are root-relative,
   so opening the file directly with file:// will not load the CSS).
-- Docs search index: `make index` rebuilds `assets/data/docs-index.json` from
+- Docs search index: `make index` rebuilds `site/assets/data/docs-index.json` from
   `../portuale` (branch `main`). Run it before deploying when the docs change.
-- Benchmarks: run `assets/bench/bench-pretend.py --portuale <binary> --out assets/data/bench-pretend.json`
-  on a Gentoo host, then `make bench` to rebuild the table in `benchmarks.html`.
+- Benchmarks: run `site/assets/bench/bench-pretend.py --portuale <binary> --out assets/data/bench-pretend.json`
+  on a Gentoo host, then `make bench` to rebuild the table in `site/benchmarks.html`.
 - Deploy: `make deploy-dry`, then `make deploy DEST=user@host:/path/`. Anything
-  listed in `rsync-exclude.txt` is not uploaded: `.git*`, the local `graft/` index
+  listed in `rsync-exclude.txt` is not uploaded: `.git*`, `CNAME`, `.nojekyll`, the local `graft/` index
   and these tooling files.
 
 The facts on `compare.html` come from `LLM/scope-backlog.md`,
