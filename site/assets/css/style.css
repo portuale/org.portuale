@@ -333,6 +333,17 @@ table:has(td.st) th:nth-child(2) { width: 8.5rem; }
 .search-results .where { display: block; color: var(--text-muted); font-size: 0.85rem; }
 .search-results mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; border-radius: 3px; }
 
+/* man pages */
+.man-generated { color: var(--text-muted); font-size: 0.9rem; }
+.man-generated a { color: inherit; }
+dl.man-opts { display: grid; gap: 0.6rem; margin: 1rem 0; }
+dl.man-opts dt {
+  font-family: var(--font-mono); font-size: 0.9em; font-weight: 700;
+  color: var(--heading);
+}
+dl.man-opts dd { margin: 0 0 0 1.2rem; }
+dl.man-opts dd + dt { margin-top: 0.4rem; }
+
 /* ---------- diagrams ---------- */
 
 .figure { margin: 1.5rem 0 2rem; }

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sestante(1) — many small Gentoo tools in one binary · portuale</title>
+  <meta name="description" content="Manual page for sestante (1): many small Gentoo tools in one binary">
+  <link rel="canonical" href="https://portuale.org/man/sestante.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="sestante">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/sestante.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>sestante(1) — many small Gentoo tools in one binary</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante</code> is one multicall binary holding an applet for each small Gentoo tool it replaces. The applet is named by the first argument or, when the binary is called through a symlink, by the name it was called as.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>sestante &lt;applet&gt; [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] [args]</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>sestante</code> dispatches to the applet named by its first argument (<code>sestante qlist ...</code>). When the binary is invoked through a symlink named after an applet, that applet runs and the first argument is already one of its options. The shared options stay available to every applet and are taken off the command line before the applet sees it. Each applet reads the installed-package database (VDB), the repository tree, or log files, depending on what it reports.</p>
+<p>The applets, in the order <code>sestante</code> with no arguments prints them:</p>
+<pre><code>emaint
+gemato
+qtegrity
+qmanifest
+qtbz2
+qxpak
+qpkg
+enalyze
+eix-update
+eix
+euse
+epkginfo
+imlate
+eshowkw
+qkeyword
+qsearch
+equery
+genlop
+qatom
+qcheck
+qdepends
+qfile
+qgrep
+qlist
+qlop
+qsize
+quse
+qwhich</code></pre>
+<p>Each applet documents its own options on its page; <a href="qlist.html">qlist(1)</a> and <a href="qfile.html">qfile(1)</a> are complete examples.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>--vdb=files|sqlite:PATH|redb:PATH</code></dt><dd>which installed-package database to read (default <code>files</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--host=NAME</code></dt><dd>run the applet on another machine over SSH and relay its output</dd></dl>
+<dl class="man-opts"><dt><code>--json</code></dt><dd>print one JSON object per result line instead of text</dd></dl>
+<dl class="man-opts"><dt><code>--root=PATH</code></dt><dd>relocate every path lookup (or set <code>$ROOT</code>)</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>The multicall layer itself parks nothing; each applet page lists the flags it still rejects.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante qlist --json -I app-shells/bash
+{&quot;cpv&quot;:&quot;app-shells/bash-5.3_p20-r1&quot;,&quot;slot&quot;:&quot;0&quot;,&quot;repo&quot;:&quot;gentoo&quot;}</code></pre>
+<pre><code>$ sestante
+usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] &lt;applet&gt; [args]
+applets: emaint gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich</code></pre>
+<pre><code>$ sestante qlist nosuchpkg-xyz; echo &quot;exit=$?&quot;
+exit=1
+$ sestante frobnicate; echo &quot;exit=$?&quot;
+sestante: unknown applet &quot;frobnicate&quot;
+usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] &lt;applet&gt; [args]
+applets: emaint gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+exit=2</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>multicall dispatch</td><td>different</td><td>Gentoo ships one binary per tool; sestante dispatches on the first argument or <code>argv[0]</code></td></tr><tr><td>shared options</td><td>different</td><td>given after the applet name and shared by every applet; a shared option before the applet name fails as an unknown applet</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>missing</td><td>no version flag; <code>qlist</code> and <code>qfile</code> reject <code>-V</code> (other applets unverified)</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="qlist.html">qlist(1)</a>, <a href="qfile.html">qfile(1)</a>, and the man-page index.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

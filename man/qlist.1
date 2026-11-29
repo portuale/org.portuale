@@ -1,0 +1,178 @@
+.TH QLIST 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRqlist\fR lists the files an installed package owns, or just the installed package names. It reads the installed\-package database (VDB).
+.SH SYNOPSIS
+.RS
+.nf
+usage: qlist [\-I] [\-S[S]] [\-R] [\-e] [\-d] [\-o] [\-s] [\-v] [\-q] [\-\-showdebug] <pkgname>...  : list files owned by pkgname
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRqlist\fR matches each package argument against every installed package and prints the files that package installed (from \f(CRCONTENTS\fR), or, with \f(CR\-I\fR, the package names. Without a type filter it prints everything but directories; \f(CR\-d\fR, \f(CR\-o\fR and \f(CR\-s\fR narrow the listing to one entry type. Debug paths under \f(CR/usr/lib/debug\fR and \f(CR/usr/src/debug\fR stay hidden unless \f(CR\-\-showdebug\fR is given.
+.SH OPTIONS
+.TP
+\f(CR\-I, \-\-installed\fR
+just show installed package names, not files
+.TP
+\f(CR\-S, \-\-slots\fR
+with \f(CR\-I\fR, append the slot (\f(CR:0\fR); give twice for the full slot and subslot (\f(CR:0/1\fR)
+.TP
+\f(CR\-R, \-\-repo\fR
+with \f(CR\-I\fR, append the repository (\f(CR::gentoo\fR)
+.TP
+\f(CR\-e, \-\-exact\fR
+match only \f(CRcategory/package\fR or a bare package name, never a substring or a version
+.TP
+\f(CR\-d, \-\-dir\fR
+only show directories, printed with a trailing \f(CR/\fR
+.TP
+\f(CR\-o, \-\-obj\fR
+only show objects (regular files)
+.TP
+\f(CR\-s, \-\-sym\fR
+only show symlinks
+.TP
+\f(CR\-v, \-\-verbose\fR
+with \f(CR\-I\fR, report full \f(CRcategory/package\-version\fR names
+.TP
+\f(CR\-q, \-\-quiet\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-C, \-\-nocolor\fR
+do not use color (output is never colored)
+.TP
+\f(CR\-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-\-showdebug\fR
+also list files under \f(CR/usr/lib/debug\fR and \f(CR/usr/src/debug\fR
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-k, \-\-binpkgs\fR
+use binpkgs instead of installed packages
+.TP
+\f(CR\-t, \-\-tree\fR
+use available packages in the tree instead of installed ones
+.TP
+\f(CR\-U, \-\-umap\fR
+display installed packages with the flags used
+.TP
+\f(CR\-c, \-\-columns\fR
+display column view
+.TP
+\f(CR\-m, \-\-masks\fR
+exclude matches masked by profiles
+.TP
+\f(CR\-F, \-\-format ARG\fR
+print each match with the given format string
+.TP
+\f(CR\-D\fR
+rejected as not implemented (no documented long form in the Gentoo help)
+.SH EXAMPLES
+.RS
+.nf
+$ sestante qlist \-I app\-shells/bash
+app\-shells/bash
+.fi
+.RE
+.RS
+.nf
+$ sestante qlist \-IS app\-arch/brotli
+app\-arch/brotli:0
+$ sestante qlist \-ISS app\-arch/brotli
+app\-arch/brotli:0/1
+.fi
+.RE
+.RS
+.nf
+$ sestante qlist \-s app\-shells/bash
+/bin/rbash
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-I\fR, \f(CR\-\-installed\fR \(em supported
+.RS
+names only, one per line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-S\fR, \f(CR\-\-slots\fR \(em supported
+.RS
+once for the slot, twice for slot and subslot, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-R\fR, \f(CR\-\-repo\fR \(em supported
+.RS
+appends \f(CR::repository\fR, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-e\fR, \f(CR\-\-exact\fR \(em supported
+.RS
+exact \f(CRcategory/package\fR or bare\-name match, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-d\fR, \f(CR\-o\fR, \f(CR\-s\fR \(em supported
+.RS
+directory, object and symlink filters; the default lists everything but directories
+.RE
+.IP "\(bu" 4
+\f(CR\-\-showdebug\fR \(em supported
+.RS
+reveals \f(CR/usr/lib/debug\fR and \f(CR/usr/src/debug\fR, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em different
+.RS
+full versions with \f(CR\-I\fR; no effect on file listings (Gentoo file\-mode elaboration unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em different
+.RS
+accepted; currently no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-color\fR \(em different
+.RS
+accepted; output is never colored
+.RE
+.IP "\(bu" 4
+\f(CR\-k\fR, \f(CR\-t\fR, \f(CR\-U\fR, \f(CR\-c\fR, \f(CR\-m\fR \(em missing
+.RS
+rejected with \f(CRnot implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-F\fR, \f(CR\-\-format\fR \(em missing
+.RS
+rejected with \f(CRnot implemented yet\fR; Gentoo renders \f(CR%{X}\fR placeholders in \f(CR\-I\fR mode
+.RE
+.IP "\(bu" 4
+\f(CR\-D\fR \(em different
+.RS
+Gentoo prints its usage text; sestante rejects \f(CR\-D\fR with \f(CRnot implemented yet\fR
+.RE
+.IP "\(bu" 4
+\f(CR\-\-root\fR \(em different
+.RS
+Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) after the applet name
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+.RS
+Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qfile "(1)"

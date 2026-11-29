@@ -3,3 +3,11 @@
 .git*
 .nojekyll
 CNAME
+graft/
+.graft*
+.ignore
+README.md
+tools/
+docs/superpowers/
+Makefile
+rsync-exclude.txt

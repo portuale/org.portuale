@@ -3,11 +3,15 @@
 
 Usage: tools/build-manpages.py [build|check] [--portuale P] [--out DIR] [files...]
 
-With no files, all man/*.md are used ("_"-prefixed drafts are skipped).
-See man/README.md for the authoring subset and the check contract.
+With no files, all man/*.md are used ("_"-prefixed drafts and README.md
+are skipped). build also writes man.html, assets/data/man-index.json and
+the man URLs in sitemap.xml (to --out DIR instead, sitemap skipped, when
+--out is given). See man/README.md for the authoring subset and the check
+contract.
 """
 
 import html
+import json
 import os
 import re
 import shutil
@@ -17,6 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
 
 # The nine required sections, in order. No page counts are asserted here:
 # every rule below is per-file (missing-section checks never count files).
@@ -360,10 +365,11 @@ def _with_see_also_br(doc, out):
 DEFAULT_NAV = (
     '<li><a href="/">Home</a></li>\n'
     '            <li><a href="/compare.html">vs Portage</a></li>\n'
+    '            <li><a href="/benchmarks.html">Benchmarks</a></li>\n'
     '            <li><a href="/architecture.html">How it works</a></li>\n'
     '            <li><a href="/docs.html">Docs</a></li>\n'
     '            <li><a href="/man.html" aria-current="page">Man pages</a></li>\n'
-    '            <li><a href="https://github.com/vivo75/portuale">GitHub</a></li>'
+    '            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>'
 )
 
 
@@ -400,14 +406,29 @@ def emit_html(doc, nav=DEFAULT_NAV):
                     '<div class="table-wrap"><table><thead><tr>'
                     + th + "</tr></thead><tbody>" + tr + "</tbody></table></div>"
                 )
-    page = f"""<!doctype html>
+    main = (
+        f'<main id="main" data-man-search data-man-name="{html.escape(name)}">\n'
+        "    <div class=\"container\">\n"
+        f'      <p class="man-generated">Generated from <code>man/{html.escape(name)}.md</code>. '
+        '<a href="/man.html">All man pages</a>.</p>\n'
+        f"      {chr(10).join(body)}\n"
+        "    </div>\n"
+        "  </main>"
+    )
+    return _shell(title, f"Manual page for {name} ({sec}): {doc['title']}",
+                  f"https://portuale.org/man/{name}.html", main, nav=nav)
+
+
+def _shell(title_text, meta_desc, canonical, main_html, nav=DEFAULT_NAV):
+    """Shared site chrome: <head>, header/nav, a caller <main> block, footer."""
+    return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{html.escape(title)} \u00b7 portuale</title>
-  <meta name="description" content="Manual page for {html.escape(name)} ({html.escape(sec)}): {html.escape(doc['title'])}">
-  <link rel="canonical" href="https://portuale.org/man/{html.escape(name)}.html">
+  <title>{html.escape(title_text)} \u00b7 portuale</title>
+  <meta name="description" content="{html.escape(meta_desc)}">
+  <link rel="canonical" href="{html.escape(canonical)}">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/style.css">
   <script>try{{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
@@ -430,23 +451,113 @@ def emit_html(doc, nav=DEFAULT_NAV):
     </div>
   </header>
 
-  <main id="main" data-man-search data-man-name="{html.escape(name)}">
-    <div class="container">
-      <p class="man-generated">Generated from <code>man/{html.escape(name)}.md</code>. <a href="/man.html">All man pages</a>.</p>
-      {chr(10).join(body)}
-    </div>
-  </main>
+  {main_html}
 
   <footer class="site-footer">
     <div class="container">
       <p>portuale \u00b7 MIT License \u00b7 \u00a9 2026 Francesco Riosa</p>
-      <p><a href="https://github.com/vivo75/portuale">Source</a> \u00b7 <a href="/docs.html">Docs</a> \u00b7 <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
     </div>
   </footer>
 </body>
 </html>
 """
-    return page
+
+
+def _ordered(docs):
+    """Overview first, then applets alphabetically. Derived, never counted."""
+    return sorted(docs, key=lambda d: (d["name"] != "sestante", d["name"]))
+
+
+def emit_man_index(docs):
+    """Render the man.html landing page: hero, one table row and card per page."""
+    docs = _ordered(docs)
+    rows = "".join(
+        f'<tr><td><a href="/man/{html.escape(d["name"])}.html">'
+        f'{html.escape(d["name"])}({html.escape(d["section"])})</a></td>'
+        f"<td>{inline_html(d['title'])}</td></tr>"
+        for d in docs
+    )
+    cards = "".join(
+        f'<div class="card"><h3><a href="/man/{html.escape(d["name"])}.html">'
+        f'{html.escape(d["name"])}({html.escape(d["section"])})</a></h3>'
+        f"<p>{inline_html(d['title'])}</p></div>"
+        for d in docs
+    )
+    main = """<main id="main" data-man-search data-man-name="index">
+    <section class="hero">
+      <div class="container" style="display:block">
+        <span class="eyebrow">Reference</span>
+        <h1>Man pages</h1>
+        <p class="lead">Manual pages for <code>sestante</code>, the multicall binary of
+          small Gentoo tools: one overview page plus one page per applet. Every page
+          documents each option, shows runnable examples, and lists the differences
+          from the Gentoo original.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Pages</h2>
+        <div class="table-wrap"><table><thead><tr><th>Page</th><th>Description</th></tr></thead>
+        <tbody>""" + rows + """</tbody></table></div>
+        <div class="grid grid-3">""" + cards + """</div>
+      </div>
+    </section>
+  </main>"""
+    return _shell("Man pages", "Manual pages for the sestante multicall binary.",
+                  "https://portuale.org/man.html", main)
+
+
+def man_index_json(docs):
+    """Search index mirroring docs-index.json: ref/commit plus per-page headings."""
+    try:
+        commit = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, timeout=30, check=True,
+        ).stdout.strip() or "unknown"
+    except (subprocess.SubprocessError, OSError):
+        commit = "unknown"
+    return {
+        "ref": "main",
+        "commit": commit,
+        "docs": [
+            {
+                "path": f"man/{d['name']}.md",
+                "url": f"/man/{d['name']}.html",
+                "title": f"{d['name']}({d['section']}) \u2014 {d['title']}",
+                "h": [[2, h, _slug(h)] for h, _ in d["sections"]],
+            }
+            for d in _ordered(docs)
+        ],
+    }
+
+
+def _sync_sitemap(root, docs):
+    """Add man.html + one URL per page to sitemap.xml, keeping other entries."""
+    sp = Path(root) / "sitemap.xml"
+    if not sp.is_file():
+        print(f"{sp}: warning: no sitemap.xml; man URLs not registered",
+              file=sys.stderr)
+        return
+    locs = re.findall(r"<loc>([^<]*)</loc>", sp.read_text(encoding="utf-8"))
+    m = re.match(r"(https?://[^/]+)", locs[0]) if locs else None
+    if not m:
+        print(f"{sp}: warning: no usable <loc>; sitemap left alone",
+              file=sys.stderr)
+        return
+    origin = m.group(1)
+    keep = [l for l in locs
+            if not re.match(re.escape(origin) + r"/man(\.html|/)", l)]
+    man = [f"{origin}/man.html"] + [f"{origin}/man/{d['name']}.html" for d in docs]
+    final = sorted(set(keep) | set(man))
+    sp.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{l}</loc></url>\n" for l in final)
+        + "</urlset>\n",
+        encoding="utf-8",
+    )
 
 
 # --- build + check ---------------------------------------------------------
@@ -456,11 +567,18 @@ def _default_sources():
     mandir = ROOT / "man"
     if not mandir.is_dir():
         raise ManError(str(mandir), 0, "no man/ sources")
-    return sorted(p for p in mandir.glob("*.md") if not p.name.startswith(("_", ".")))
+    return sorted(p for p in mandir.glob("*.md")
+                  if not p.name.startswith(("_", ".")) and p.name != "README.md")
 
 
 def build_all(portuale=None, out=None, files=None):
-    """Build roff + HTML for every source. Returns the page count."""
+    """Build roff + HTML for every source, plus man.html/man-index/sitemap.
+
+    Returns the page count. With --out DIR the index files land in DIR and
+    the repo sitemap is left alone; otherwise man.html, man-index.json and
+    sitemap.xml are written to their site/ locations. Roff stays in man/,
+    HTML goes to site/man/.
+    """
     pdir = _portuale_dir(portuale)
     date, version = _utc_date(), _version(pdir)
     srcs = [Path(f) for f in files] if files else _default_sources()
@@ -468,15 +586,30 @@ def build_all(portuale=None, out=None, files=None):
         missing = [str(s) for s in srcs if not s.is_file()]
         if missing:
             raise ManError(missing[0], 0, "no such file")
+    docs = []
     for src in srcs:
         doc = parse_md(str(src))
+        docs.append(doc)
         dest = Path(out) if out else src.parent
         dest.mkdir(parents=True, exist_ok=True)
         (dest / f"{doc['name']}.{doc['section']}").write_text(
             emit_roff(doc, date=date, version=version), encoding="utf-8")
-        (dest / f"{doc['name']}.html").write_text(
+        htmldest = Path(out) if out else SITE / "man"
+        htmldest.mkdir(parents=True, exist_ok=True)
+        (htmldest / f"{doc['name']}.html").write_text(
             emit_html(doc), encoding="utf-8")
-    print(f"build: {len(srcs)} page(s) -> {out if out else 'alongside sources'}")
+    print(f"build: {len(srcs)} page(s) -> {out if out else 'man/ roff + site/ html'}")
+    base = Path(out) if out else SITE
+    (base / "man.html").write_text(emit_man_index(docs), encoding="utf-8")
+    idx = base / "assets" / "data" / "man-index.json"
+    if out:
+        idx = base / "man-index.json"
+    else:
+        idx.parent.mkdir(parents=True, exist_ok=True)
+    idx.write_text(json.dumps(man_index_json(docs), ensure_ascii=False, indent=1)
+                   + "\n", encoding="utf-8")
+    if out is None:
+        _sync_sitemap(SITE, docs)
     return len(srcs)
 
 

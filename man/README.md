@@ -1,8 +1,14 @@
 # man/ — Markdown-canonical sestante manpages
 
 Sources are `man/*.md` (hand-edited); `tools/build-manpages.py` emits
-`man/*.1` (roff) and `man/*.html` (themed site pages). `tools/` is
+`man/*.1` (roff) and `site/man/*.html` (themed site pages). `tools/` is
 rsync-excluded, so generated files are committed alongside sources.
+
+`build` also regenerates `site/man.html` (landing page: one table row and card
+per page, overview first), `site/assets/data/man-index.json` (search index in
+`docs-index.json` shape), and the `/man*` URLs in `site/sitemap.xml` (other
+entries kept, fully re-sorted). The set is derived from the sources every
+run: adding a page is adding one `.md` file, never editing a count.
 
 ## Subset cheat-sheet
 

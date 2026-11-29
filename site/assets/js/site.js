@@ -191,19 +191,28 @@
     let loading = null;
 
     function load() {
-      loading ||= fetch("/assets/data/docs-index.json")
+      const get = (p, required) => fetch(p)
         .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then((idx) => {
+        .catch((e) => { if (required) throw e; return null; });
+      loading ||= Promise.all([get("/assets/data/docs-index.json", true), get("/assets/data/man-index.json", false)])
+        .then(([docsIdx, manIdx]) => {
           entries = [];
-          for (const d of idx.docs) {
-            entries.push({ text: d.title, doc: d, url: d.url, level: 0 });
-            for (const [level, text, anchor] of d.h) {
-              if (level === 1 && text === d.title) continue;
-              entries.push({ text, doc: d, url: `${d.url}#${anchor}`, level });
+          let docs = 0;
+          let commit = "";
+          for (const idx of [docsIdx, manIdx]) {
+            if (!idx) continue;
+            docs += idx.docs.length;
+            commit = commit || idx.commit;
+            for (const d of idx.docs) {
+              entries.push({ text: d.title, doc: d, url: d.url, level: 0 });
+              for (const [level, text, anchor] of d.h) {
+                if (level === 1 && text === d.title) continue;
+                entries.push({ text, doc: d, url: `${d.url}#${anchor}`, level });
+              }
             }
           }
           for (const e of entries) e.hay = `${e.text} ${e.doc.title} ${e.doc.path}`.toLowerCase();
-          status.textContent = `Searching ${entries.length} sections of ${idx.docs.length} documents (as of ${idx.commit}).`;
+          status.textContent = `Searching ${entries.length} sections of ${docs} documents (as of ${commit}).`;
         })
         .catch(() => { status.textContent = "The search index could not be loaded."; });
       return loading;
