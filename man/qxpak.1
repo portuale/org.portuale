@@ -1,0 +1,133 @@
+.TH QXPAK 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante qxpak\fR lists, extracts and creates \f(CRxpak\fR metadata archives.
+.SH SYNOPSIS
+.RS
+.nf
+usage: qxpak [\-l | \-x [\-d DIR] [\-O] | \-c] <archive> [member... | file...]  : xpak archives
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRsestante qxpak\fR works with the \f(CRxpak\fR archives that carry a binpkg's metadata (environment, ebuild, \f(CRCONTENTS\fR). Exactly one action is given: \f(CR\-l\fR lists the member names, \f(CR\-x\fR extracts members (all of them when none is named), and \f(CR\-c\fR creates an archive from files and directories. With \f(CR\-x\fR, \f(CR\-d\fR extracts under a directory and \f(CR\-O\fR writes the members to standard output instead of files.
+.LP
+Exit status is \f(CR0\fR when the action worked, \f(CR1\fR when a named member is missing, and \f(CR2\fR for usage and I/O errors.
+.SH OPTIONS
+.TP
+\f(CR\-l, \-\-list\fR
+list the member names of the archive
+.TP
+\f(CR\-x, \-\-extract\fR
+extract the named members, or all of them when none is named
+.TP
+\f(CR\-d, \-\-dir DIR\fR
+extract under \f(CRDIR\fR (which must already exist)
+.TP
+\f(CR\-O, \-\-stdout\fR
+with \f(CR\-x\fR, write the members to standard output
+.TP
+\f(CR\-c, \-\-create\fR
+create an archive from the named files and directories
+.TP
+\f(CR\-v, \-\-verbose\fR
+print each member handled
+.TP
+\f(CR\-q, \-\-quiet\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-C, \-\-nocolor\fR
+do not use color (output is never colored)
+.TP
+\f(CR\-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None: every flag from the usage line is supported.
+.SH EXAMPLES
+The examples use a small archive staged below \f(CR/tmp/qtx\fR (built with \f(CRqxpak \-c demo.xpak one.txt two.txt\fR), so extracting touches only the staging copy:
+.RS
+.nf
+$ sestante qxpak \-l demo.xpak
+one.txt
+two.txt
+.fi
+.RE
+.RS
+.nf
+$ sestante qxpak \-x \-O demo.xpak one.txt
+demo one
+.fi
+.RE
+.RS
+.nf
+$ sestante qxpak \-x \-O demo.xpak nosuch.txt
+qxpak: Could not locate 'nosuch.txt' in archive
+.fi
+.RE
+.LP
+The last example exits with status \f(CR1\fR.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-l\fR, \f(CR\-\-list\fR \(em supported
+.RS
+lists member names, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-x\fR \(em supported
+.RS
+extracts named members or the whole archive, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-d\fR, \f(CR\-\-dir\fR \(em supported
+.RS
+extracts under the directory, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-O\fR, \f(CR\-\-stdout\fR \(em supported
+.RS
+members to standard output, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-\-create\fR \(em supported
+.RS
+creates archives from files and directories, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em supported
+.RS
+prints each member handled, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-color\fR \(em different
+.RS
+accepted; output is never colored
+.RE
+.IP "\(bu" 4
+\f(CR\-\-root\fR \(em different
+.RS
+Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) after the applet name
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+.RS
+Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qtbz2 "(1), " qpkg "(1)"

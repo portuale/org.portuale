@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>quse(1) — find installed pkgs using useflags · portuale</title>
+  <meta name="description" content="Manual page for quse (1): find installed pkgs using useflags">
+  <link rel="canonical" href="https://portuale.org/man/quse.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="quse">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/quse.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>quse(1) — find installed pkgs using useflags</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante quse</code> finds installed packages that use the named USE flags.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: quse -I [-e] [-p ATOM] [-R] [-v] &lt;useflag&gt;...  : find installed pkgs using useflags</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>quse</code> reads the <code>IUSE</code> of every installed package from the installed-package database (VDB) and prints the packages using any of the named flags, each with its full flag list (<code>+</code> marks an enabled flag). The <code>-I</code> flag is required: searching the repository tree instead is not implemented. <code>-e</code> matches the whole flag name exactly, <code>-p</code> restricts the search to packages matching the atom, and <code>-R</code> appends the repository.</p>
+<p>Exit status is <code>0</code> when a package has the flag and <code>1</code> when none does.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-I, --installed</code></dt><dd>search installed packages (required)</dd></dl>
+<dl class="man-opts"><dt><code>-e, --exact</code></dt><dd>match the whole flag name exactly instead of a substring</dd></dl>
+<dl class="man-opts"><dt><code>-p, --package ATOM</code></dt><dd>only consider packages matching <code>ATOM</code></dd></dl>
+<dl class="man-opts"><dt><code>-R, --repo</code></dt><dd>append the repository (<code>::gentoo</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-v, --verbose</code></dt><dd>print full <code>category/package-version</code> names</dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-C, --nocolor</code></dt><dd>do not use color (output is never colored)</dd></dl>
+<dl class="man-opts"><dt><code>--color</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>-a, --all</code></dt><dd>needs the repository tree and is not implemented yet</dd></dl>
+<dl class="man-opts"><dt><code>-L, --license</code></dt><dd>needs the repository tree and is not implemented yet</dd></dl>
+<dl class="man-opts"><dt><code>-D, --describe</code></dt><dd>needs the repository tree and is not implemented yet</dd></dl>
+<dl class="man-opts"><dt><code>-F, --format</code></dt><dd>needs the repository tree and is not implemented yet</dd></dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante quse -I mem-scramble
+app-shells/bash: afs bashlogger examples mem-scramble +net nls plugins pgo +readline verify-sig</code></pre>
+<pre><code>$ sestante quse -I -e readline -p app-shells/bash
+app-shells/bash: afs bashlogger examples mem-scramble +net nls plugins pgo +readline verify-sig</code></pre>
+<pre><code>$ sestante quse -I nosuchflag</code></pre>
+<p>The last example prints nothing and exits with status <code>1</code>.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-I</code>, <code>--installed</code></td><td>supported</td><td>installed packages are searched, as in Gentoo</td></tr><tr><td><code>-e</code>, <code>--exact</code></td><td>supported</td><td>whole-name matching, as in Gentoo (unverified)</td></tr><tr><td><code>-p</code>, <code>--package</code></td><td>supported</td><td>restricts to matching packages, as in Gentoo (unverified)</td></tr><tr><td><code>-R</code>, <code>--repo</code></td><td>supported</td><td>appends <code>::repository</code>, as in Gentoo</td></tr><tr><td><code>-v</code>, <code>--verbose</code></td><td>supported</td><td>full versions, as in Gentoo (unverified)</td></tr><tr><td><code>-q</code>, <code>--quiet</code></td><td>different</td><td>accepted; currently has no visible effect</td></tr><tr><td><code>-C</code>, <code>--nocolor</code>, <code>--color</code></td><td>different</td><td>accepted; output is never colored</td></tr><tr><td><code>-a</code>, <code>-L</code>, <code>-D</code>, <code>-F</code></td><td>missing</td><td>rejected with <code>needs the repository tree and is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>--root</code></td><td>different</td><td>Gentoo takes <code>--root &lt;arg&gt;</code> on the applet; sestante reads the shared <code>--root=PATH</code> (or <code>$ROOT</code>) after the applet name</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>missing</td><td>Gentoo prints <code>portage-utils-</code> plus its version; sestante rejects <code>-V</code></td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="qlist.html">qlist(1)</a>, and the <code>quse</code> tool from Gentoo portage-utils.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

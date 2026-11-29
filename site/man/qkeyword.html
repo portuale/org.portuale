@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>qkeyword(1) — list packages by keyword · portuale</title>
+  <meta name="description" content="Manual page for qkeyword (1): list packages by keyword">
+  <link rel="canonical" href="https://portuale.org/man/qkeyword.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="qkeyword">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/qkeyword.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>qkeyword(1) — list packages by keyword</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante qkeyword</code> lists repository packages by their testing status for an architecture.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: qkeyword [-p NAME] [-c CATEGORY] [-m MAINTAINER] [-F FORMAT] [-v] [-q] &lt;-a|-n|-i|-d|-t|-S|-T|-s|-A&gt; [ARCH]  : list packages by keyword</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>qkeyword</code> reads the ebuild repository tree and groups packages by the keywording for one architecture (the system profile&#x27;s architecture when no <code>ARCH</code> is given). Exactly one action flag is required: <code>-a</code> lists every package with its keywords for the architecture, <code>-n</code> lists packages missing the architecture, <code>-i</code> lists packages with untidy (imlate) keywords, <code>-d</code> lists packages that dropped the architecture, <code>-t</code> lists packages that still need stabilization, <code>-S</code> lists stable packages, <code>-T</code> lists testing (<code>~arch</code>) packages, and <code>-s</code> prints a general-statistics table instead of a package list. <code>-A</code> prints the current architecture name and takes no other action.</p>
+<p>The <code>-p</code>, <code>-c</code> and <code>-m</code> filters restrict the listing to one package name, category or maintainer. Exit status is <code>0</code> when something was printed and <code>1</code> when nothing was.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-p, --matchpkg NAME</code></dt><dd>only consider the package named <code>NAME</code></dd></dl>
+<dl class="man-opts"><dt><code>-c, --matchcat CATEGORY</code></dt><dd>only consider <code>CATEGORY</code></dd></dl>
+<dl class="man-opts"><dt><code>-m, --matchmaint MAINTAINER</code></dt><dd>only consider packages maintained by <code>MAINTAINER</code></dd></dl>
+<dl class="man-opts"><dt><code>-F, --format FORMAT</code></dt><dd>print each package with <code>%{X}</code>/<code>&lt;unset&gt;</code> and <code>%[X]</code> placeholders instead of <code>category/package-version</code></dd></dl>
+<dl class="man-opts"><dt><code>-a, --all</code></dt><dd>list every package with its keywords for the architecture</dd></dl>
+<dl class="man-opts"><dt><code>-n, --not</code></dt><dd>list packages missing the architecture keyword</dd></dl>
+<dl class="man-opts"><dt><code>-i, --imlate</code></dt><dd>list packages with untidy keywords</dd></dl>
+<dl class="man-opts"><dt><code>-d, --dropped</code></dt><dd>list packages that dropped the architecture keyword</dd></dl>
+<dl class="man-opts"><dt><code>-t, --needsstable</code></dt><dd>list packages that still need stabilization</dd></dl>
+<dl class="man-opts"><dt><code>-S, --stable</code></dt><dd>list stable packages for the architecture</dd></dl>
+<dl class="man-opts"><dt><code>-T, --testing</code></dt><dd>list testing (<code>~arch</code>) packages for the architecture</dd></dl>
+<dl class="man-opts"><dt><code>-s, --stats</code></dt><dd>print the general-statistics table instead of a package list</dd></dl>
+<dl class="man-opts"><dt><code>-A, --showarch</code></dt><dd>print the current architecture name and exit</dd></dl>
+<dl class="man-opts"><dt><code>-v, --verbose</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-C, --nocolor</code></dt><dd>do not use color (output is never colored)</dd></dl>
+<dl class="man-opts"><dt><code>--color</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None: every flag from the usage line is supported.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante qkeyword -A
+amd64</code></pre>
+<pre><code>$ sestante qkeyword -s amd64
++-------------------------+
+|   general statistics    |
++-------------------------+
+| architectures |      17 |
+|    categories |     176 |
+|      packages |     19527 |
+|       ebuilds |     33971 |
++-------------------------+
+
++----------------------------------------------------------+
+|            keyword distribution                          |
++----------------------------------------------------------+
+| architecture |  stable |   ~arch |   total | total/#pkgs |
+|              |         |    only |         |             |
++----------------------------------------------------------+
+|        alpha |       0 |    5478 |    5478 |      28.05% |
+|        amd64 |   13734 |    5604 |   19338 |      99.03% |
+|          arm |    5863 |    2185 |    8048 |      41.21% |
+|        arm64 |    7379 |    3327 |   10706 |      54.83% |
+|         hppa |       0 |    5487 |    5487 |      28.10% |
+|        loong |       0 |    5323 |    5323 |      27.26% |
+|         m68k |       0 |    2692 |    2692 |      13.79% |
+|         mips |       0 |    4527 |    4527 |      23.18% |
+|          ppc |    6632 |    2165 |    8797 |      45.05% |
+|        ppc64 |    6658 |    2670 |    9328 |      47.77% |
+|        riscv |       0 |    8758 |    8758 |      44.85% |
+|         s390 |       0 |    4089 |    4089 |      20.94% |
+|        sparc |       2 |    6630 |    6632 |      33.96% |
+|          x86 |   10908 |    5672 |   16580 |      84.91% |
+|  arm64-macos |       0 |    1558 |    1558 |       7.98% |
+|    x64-macos |       0 |    2665 |    2665 |      13.65% |
+|  x64-solaris |       0 |    2074 |    2074 |      10.62% |
++----------------------------------------------------------+</code></pre>
+<pre><code>$ sestante qkeyword -c dev-libs -S amd64
+dev-libs/9libs-1.0-r5
+dev-libs/FXdiv-2020.12.09-r1
+dev-libs/Ice-3.7.10-r2
+dev-libs/OpenNI-1.5.7.10-r4</code></pre>
+<p>The last example shows the first four of 534 lines.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-p</code>, <code>-c</code>, <code>-m</code></td><td>supported</td><td>package, category and maintainer filters, as in Gentoo (unverified)</td></tr><tr><td><code>-F</code>, <code>--format</code></td><td>supported</td><td><code>%{X}</code>/<code>&lt;unset&gt;</code> and <code>%[X]</code> placeholders, as in Gentoo (unverified)</td></tr><tr><td><code>-a</code>, <code>-n</code>, <code>-i</code>, <code>-d</code>, <code>-t</code>, <code>-S</code>, <code>-T</code>, <code>-s</code></td><td>supported</td><td>one action flag lists the matching packages, as in Gentoo (unverified)</td></tr><tr><td><code>-A</code>, <code>--showarch</code></td><td>supported</td><td>prints the profile architecture, as in Gentoo (unverified)</td></tr><tr><td><code>-v</code>, <code>--verbose</code></td><td>different</td><td>accepted; currently has no visible effect</td></tr><tr><td><code>-q</code>, <code>--quiet</code></td><td>different</td><td>accepted; currently has no visible effect</td></tr><tr><td><code>-C</code>, <code>--nocolor</code>, <code>--color</code></td><td>different</td><td>accepted; output is never colored</td></tr><tr><td><code>--root</code></td><td>different</td><td>Gentoo takes <code>--root &lt;arg&gt;</code> on the applet; sestante reads the shared <code>--root=PATH</code> (or <code>$ROOT</code>) after the applet name</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>missing</td><td>Gentoo prints <code>portage-utils-</code> plus its version; sestante rejects <code>-V</code></td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="qsearch.html">qsearch(1)</a>, and the <code>qkeyword</code> tool from Gentoo portage-utils.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,130 @@
+.TH QPKG 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante qpkg\fR lists and cleans the binary packages in \f(CRPKGDIR\fR.
+.SH SYNOPSIS
+.RS
+.nf
+usage: qpkg [\-c|\-E|\-l] [\-p] [\-P pkgdir] [atom]...  : binary packages in PKGDIR
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRsestante qpkg\fR works with the binpkg files (\f(CR.gpkg.tar\fR, \f(CR.tbz2\fR) below the packages directory. \f(CR\-l\fR lists the binpkgs, optionally restricted to atoms. \f(CR\-c\fR lists the binpkgs with no installed package left and \f(CR\-E\fR the binpkgs with no ebuild left in the tree; without \f(CR\-p\fR those two delete the files they list, with \f(CR\-p\fR they only pretend and report the space that would be freed. With atoms but no mode flag \f(CRqpkg\fR shows what building would do — without \f(CR\-p\fR that form is refused, because it would write files.
+.LP
+\f(CR\-P\fR points at another packages directory. Exit status is \f(CR0\fR on success, \f(CR1\fR when nothing matched, and \f(CR2\fR on a usage error or a form that would write.
+.SH OPTIONS
+.TP
+\f(CR\-c, \-\-clean\fR
+list (and without \f(CR\-p\fR, delete) binpkgs with no installed package left
+.TP
+\f(CR\-E, \-\-eclean\fR
+list (and without \f(CR\-p\fR, delete) binpkgs with no ebuild left in the tree
+.TP
+\f(CR\-l, \-\-list\fR
+list binpkgs, optionally restricted to atoms
+.TP
+\f(CR\-p, \-\-pretend\fR
+do not delete anything; with atoms, show what building would do
+.TP
+\f(CR\-P, \-\-pkgdir PKGDIR\fR
+use \f(CRPKGDIR\fR instead of the configured packages directory
+.TP
+\f(CR\-v, \-\-verbose\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-q, \-\-quiet\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-C, \-\-nocolor\fR
+do not use color (output is never colored)
+.TP
+\f(CR\-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None: every flag from the usage line is supported.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante qpkg \-l 'app\-text/libspectre'
+app\-text/libspectre\-0.2.12
+.fi
+.RE
+.RS
+.nf
+$ sestante qpkg \-p app\-shells/bash
+ \- app\-shells/bash\-5.3_p20\-r1:
+ * Packages can be found in /.gentoo/cache/binpkgs
+.fi
+.RE
+.RS
+.nf
+$ sestante qpkg \-E \-p
+ * Total space that would be freed in packages directory: 0 KiB
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-\-clean\fR \(em supported
+.RS
+outdated binpkgs are listed and, without \f(CR\-p\fR, deleted, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-E\fR, \f(CR\-\-eclean\fR \(em supported
+.RS
+binpkgs missing from the tree are listed and, without \f(CR\-p\fR, deleted, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-l\fR, \f(CR\-\-list\fR \(em supported
+.RS
+lists binpkgs for the atoms, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-p\fR, \f(CR\-\-pretend\fR \(em supported
+.RS
+nothing is deleted and the freed space is reported, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-P\fR, \f(CR\-\-pkgdir\fR \(em supported
+.RS
+another packages directory, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-color\fR \(em different
+.RS
+accepted; output is never colored
+.RE
+.IP "\(bu" 4
+\f(CR\-\-root\fR \(em different
+.RS
+Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) after the applet name
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+.RS
+Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qtbz2 "(1), " qxpak "(1)"

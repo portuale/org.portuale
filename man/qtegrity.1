@@ -1,0 +1,120 @@
+.TH QTEGRITY 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante qtegrity\fR checks IMA measurements against known\-good digests.
+.SH SYNOPSIS
+.RS
+.nf
+usage: qtegrity [\-i] [\-s]  : check IMA measurements against known\-good digests
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRsestante qtegrity\fR reads the kernel's IMA runtime measurements and compares each measured executable against the known\-good digests kept in \f(CRvar/db/QTEGRITY\fR (and the user's \f(CRvar/db/QTEGRITY_custom\fR, which wins). Mismatching files and files with no known digest are reported; matching files stay silent unless \f(CR\-s\fR asks to see them. \f(CR\-a\fR records the SHA\-256 of a file in the user's store instead of checking. \f(CR\-i\fR ignores measured files that no longer exist.
+.LP
+Without IMA the measurements cannot be read and \f(CRqtegrity\fR exits with status \f(CR2\fR. Otherwise the exit status is \f(CR0\fR when nothing differs and \f(CR1\fR when a digest does not match or has no known\-good value.
+.SH OPTIONS
+.TP
+\f(CR\-i, \-\-ignore\-non\-existent\fR
+ignore measured files that no longer exist
+.TP
+\f(CR\-s, \-\-show\-matches\fR
+also print the files whose digest matched
+.TP
+\f(CR\-a, \-\-add FILE\fR
+record the SHA\-256 of the executable \f(CRFILE\fR in the user's store instead of checking
+.TP
+\f(CR\-v, \-\-verbose\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-q, \-\-quiet\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-C, \-\-nocolor\fR
+do not use color (output is never colored)
+.TP
+\f(CR\-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None: every flag from the usage line is supported.
+.SH EXAMPLES
+The first two examples stage a tiny root below \f(CR/tmp/qteg\fR (an executable \f(CRbin/tool\fR, its digest in \f(CRvar/db/QTEGRITY_custom\fR, and one measurement line), because this host runs without IMA:
+.RS
+.nf
+$ sestante qtegrity \-\-root=/tmp/qteg \-s
+Success! Digest matched for /bin/tool
+.fi
+.RE
+.RS
+.nf
+$ sestante qtegrity \-\-root=/tmp/qteg
+Digest didn't match for /bin/tool
+Known\-good: '299001868fb8c02fd431c336c6d058f5558c5dff5b5af5e6fe04b870a6a9bba'...
+Recorded: '0000000000000000000000000000000000000000000000000000000000000000'
+.fi
+.RE
+.LP
+The second example exits with status \f(CR1\fR.
+.RS
+.nf
+$ sestante qtegrity
+qtegrity: cannot read /sys/kernel/security/ima/ascii_runtime_measurements: No such file or directory (os error 2) (is IMA enabled?)
+.fi
+.RE
+.LP
+The last example exits with status \f(CR2\fR on a host without IMA.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-i\fR, \f(CR\-\-ignore\-non\-existent\fR \(em supported
+.RS
+missing measured files are ignored, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-s\fR, \f(CR\-\-show\-matches\fR \(em supported
+.RS
+matching files are printed, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-a\fR, \f(CR\-\-add\fR \(em supported
+.RS
+records the SHA\-256 in the user's store, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-color\fR \(em different
+.RS
+accepted; output is never colored
+.RE
+.IP "\(bu" 4
+\f(CR\-\-root\fR \(em different
+.RS
+Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) after the applet name
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+.RS
+Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qcheck "(1)"

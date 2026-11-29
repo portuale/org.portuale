@@ -1,0 +1,123 @@
+.TH QTBZ2 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante qtbz2\fR splits old\-style \f(CR.tbz2\fR binpkgs into their tarball and \f(CRxpak\fR halves, or joins the halves back together.
+.SH SYNOPSIS
+.RS
+.nf
+usage: qtbz2 [\-s|\-t|\-x] [\-d DIR] [\-O] <tbz2> [<out tar.bz2> <out xpak>]  : split tbz2 packages
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRsestante qtbz2\fR converts between the single\-file \f(CR.tbz2\fR binpkg form and its two halves: the compressed tarball and the \f(CRxpak\fR metadata archive. With \f(CR\-s\fR (the default) both halves are written out; \f(CR\-t\fR writes only the tarball and \f(CR\-x\fR only the \f(CRxpak\fR. The output names default to the input stem with \f(CR.tar.bz2\fR and \f(CR.xpak\fR extensions, or pass explicit names after the input. \f(CR\-d\fR writes into a directory and \f(CR\-O\fR writes the selected half to standard output instead of a file.
+.LP
+Going the other way, \f(CR\-j\fR joins a \f(CR.tar.bz2\fR tarball and an \f(CR.xpak\fR file back into one \f(CR.tbz2\fR. Exit status is \f(CR0\fR when the conversion worked and \f(CR2\fR for usage errors, bad input and I/O errors.
+.SH OPTIONS
+.TP
+\f(CR\-s, \-\-split\fR
+write out both halves (the default for \f(CR.tbz2\fR input)
+.TP
+\f(CR\-t, \-\-tarbz2\fR
+write only the tarball half (the last of \f(CR\-t\fR/\f(CR\-x\fR wins)
+.TP
+\f(CR\-x, \-\-xpak\fR
+write only the \f(CRxpak\fR half (the last of \f(CR\-t\fR/\f(CR\-x\fR wins)
+.TP
+\f(CR\-j, \-\-join\fR
+join a \f(CR.tar.bz2\fR tarball and an \f(CR.xpak\fR file into one \f(CR.tbz2\fR
+.TP
+\f(CR\-d, \-\-dir DIR\fR
+read and write the halves under \f(CRDIR\fR
+.TP
+\f(CR\-O, \-\-stdout\fR
+write the selected half to standard output
+.TP
+\f(CR\-v, \-\-verbose\fR
+print each half written, with its byte size
+.TP
+\f(CR\-q, \-\-quiet\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-C, \-\-nocolor\fR
+do not use color (output is never colored)
+.TP
+\f(CR\-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None: every flag from the usage line is supported.
+.SH EXAMPLES
+The examples stage a small package below \f(CR/tmp/qtx2\fR first, so splitting only touches the staging copy. The files are given a fixed modification time before archiving, so the byte counts reproduce exactly (\f(CRprintf\fR the contents, \f(CRtouch \-d '2020\-01\-01 00:00:00'\fR both files, \f(CRtar \-cjf demo.tar.bz2 one.txt two.txt\fR, then \f(CRqxpak \-c demo.xpak one.txt two.txt\fR and \f(CRqtbz2 \-j demo.tar.bz2 demo.xpak demo.tbz2\fR):
+.RS
+.nf
+$ sestante qtbz2 \-s \-v demo.tbz2
+output tar.bz2: ./demo.tar.bz2 (164 bytes)
+output xpak: ./demo.xpak (80 bytes)
+.fi
+.RE
+.RS
+.nf
+$ sestante qtbz2 \-t \-v demo.tbz2 half.tar.bz2
+output tar.bz2: ./half.tar.bz2 (164 bytes)
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-s\fR, \f(CR\-t\fR, \f(CR\-x\fR \(em supported
+.RS
+split both halves or one half, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-j\fR, \f(CR\-\-join\fR \(em supported
+.RS
+joins a tarball and an \f(CRxpak\fR file, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-d\fR, \f(CR\-\-dir\fR \(em supported
+.RS
+reads and writes under the directory, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-O\fR, \f(CR\-\-stdout\fR \(em supported
+.RS
+selected half to standard output, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em supported
+.RS
+prints each half with its byte size, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-color\fR \(em different
+.RS
+accepted; output is never colored
+.RE
+.IP "\(bu" 4
+\f(CR\-\-root\fR \(em different
+.RS
+Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) after the applet name
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+.RS
+Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qxpak "(1), " qpkg "(1)"

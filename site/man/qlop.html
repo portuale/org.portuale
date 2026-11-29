@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>qlop(1) — emerge log analyser · portuale</title>
+  <meta name="description" content="Manual page for qlop (1): emerge log analyser">
+  <link rel="canonical" href="https://portuale.org/man/qlop.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="qlop">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/qlop.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>qlop(1) — emerge log analyser</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante qlop</code> analyses the emerge log: merge times, averages, predictions, syncs and unmerges.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: qlop [-ctapHMmuUsElerv] [-d DATE] [-f FILE] [-w FILE] [-F FORMAT] [-q] [atom]...  : emerge log analyser</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>qlop</code> reads the emerge log (<code>/var/log/emerge.log</code>, or the file named by <code>-f</code>) and reports on past emerges. With no mode flag it shows merge times and syncs; mode flags select summaries instead: <code>-c</code> averages per package, <code>-a</code> averages across the selection, <code>-p</code> predicts the time of the next merge, <code>-t</code> lists merge times, <code>-m</code>/<code>-u</code>/<code>-U</code> restrict to merges, unmerges and autocleans, <code>-s</code> lists syncs, <code>-E</code> combines the merge-like views, <code>-e</code> shows end times and <code>-l</code> shows the last merge.</p>
+<p>The optional atoms restrict every view to matching packages; <code>-w</code> reads additional atoms from a file. <code>-d</code> keeps only log entries after a date (give twice for a date range). Exit status is <code>0</code> when something was shown and <code>1</code> when nothing matched.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-c, --summary</code></dt><dd>average time per package, with a total</dd></dl>
+<dl class="man-opts"><dt><code>-t, --time</code></dt><dd>list the time of each merge</dd></dl>
+<dl class="man-opts"><dt><code>-a, --average</code></dt><dd>average time across the selection</dd></dl>
+<dl class="man-opts"><dt><code>-p, --predict</code></dt><dd>predict the time of the next merge from the average</dd></dl>
+<dl class="man-opts"><dt><code>-H, --human</code></dt><dd>spell out durations (<code>3 minutes, 57 seconds</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-M, --machine</code></dt><dd>print raw seconds instead of formatted durations</dd></dl>
+<dl class="man-opts"><dt><code>-m, --merge</code></dt><dd>restrict to merges</dd></dl>
+<dl class="man-opts"><dt><code>-u, --unmerge</code></dt><dd>restrict to unmerges</dd></dl>
+<dl class="man-opts"><dt><code>-U, --autoclean</code></dt><dd>restrict to autocleans</dd></dl>
+<dl class="man-opts"><dt><code>-s, --sync</code></dt><dd>list syncs</dd></dl>
+<dl class="man-opts"><dt><code>-E, --emerge</code></dt><dd>combine the merge, unmerge, autoclean and last-merge views</dd></dl>
+<dl class="man-opts"><dt><code>-e, --endtime</code></dt><dd>show end times instead of start times</dd></dl>
+<dl class="man-opts"><dt><code>-l, --lastmerge</code></dt><dd>show only the last merge</dd></dl>
+<dl class="man-opts"><dt><code>-d, --date DATE</code></dt><dd>keep only entries after <code>DATE</code>; give twice for a range</dd></dl>
+<dl class="man-opts"><dt><code>-f, --logfile FILE</code></dt><dd>read <code>FILE</code> instead of the default emerge log</dd></dl>
+<dl class="man-opts"><dt><code>-w, --atoms FILE</code></dt><dd>read additional package atoms from <code>FILE</code></dd></dl>
+<dl class="man-opts"><dt><code>-F, --format FORMAT</code></dt><dd>print package names with <code>%{X}</code>/<code>&lt;unset&gt;</code> and <code>%[X]</code> placeholders instead of <code>category/name</code></dd></dl>
+<dl class="man-opts"><dt><code>-v, --verbose</code></dt><dd>print full <code>category/package-version</code> names</dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>print less (also silences dropped-flag warnings)</dd></dl>
+<dl class="man-opts"><dt><code>-C, --nocolor</code></dt><dd>do not use color (output is never colored)</dd></dl>
+<dl class="man-opts"><dt><code>--color</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>-r, --running</code></dt><dd>needs the running processes and is not implemented yet</dd></dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante qlop -c app-shells/bash
+app-shells/bash: 2′28″ average for 24 merges
+total: 59′18″ for 24 merges</code></pre>
+<pre><code>$ sestante qlop -l
+2026-11-29T16:17:54 &gt;&gt;&gt; dev-perl/Date-Manip: 32s
+2026-11-29T16:18:26 &gt;&gt;&gt; app-portage/genlop: 8s</code></pre>
+<pre><code>$ sestante qlop -u
+2025-02-23T21:59:41 &lt;&lt;&lt; dev-python/zstandard
+2025-02-23T21:59:42 &lt;&lt;&lt; dev-lang/rust-bin
+2025-02-23T21:59:44 &lt;&lt;&lt; llvm-core/lld-toolchain-symlinks</code></pre>
+<p>The last example shows the first three unmerge lines.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-c</code>, <code>-t</code>, <code>-a</code>, <code>-p</code></td><td>supported</td><td>summaries, times, averages and predictions, as in Gentoo (unverified)</td></tr><tr><td><code>-H</code>, <code>-M</code></td><td>supported</td><td>spelled-out and raw-seconds durations, as in Gentoo (unverified)</td></tr><tr><td><code>-m</code>, <code>-u</code>, <code>-U</code>, <code>-s</code>, <code>-E</code></td><td>supported</td><td>merge, unmerge, autoclean, sync and combined views, as in Gentoo (unverified)</td></tr><tr><td><code>-e</code>, <code>-l</code></td><td>supported</td><td>end times and last merge, as in Gentoo (unverified)</td></tr><tr><td><code>-d</code>, <code>-f</code>, <code>-w</code></td><td>supported</td><td>date range, log file and atoms file, as in Gentoo (unverified)</td></tr><tr><td><code>-F</code>, <code>--format</code></td><td>supported</td><td><code>%{X}</code>/<code>&lt;unset&gt;</code> and <code>%[X]</code> name placeholders, as in Gentoo (unverified)</td></tr><tr><td><code>-v</code>, <code>--verbose</code></td><td>supported</td><td>full versions, as in Gentoo (unverified)</td></tr><tr><td><code>-q</code>, <code>--quiet</code></td><td>supported</td><td>quieter output, as in Gentoo (unverified)</td></tr><tr><td><code>-C</code>, <code>--nocolor</code>, <code>--color</code></td><td>different</td><td>accepted; output is never colored</td></tr><tr><td><code>-r</code></td><td>missing</td><td>rejected with <code>needs the running processes and is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>--root</code></td><td>different</td><td>Gentoo takes <code>--root &lt;arg&gt;</code> on the applet; sestante reads the shared <code>--root=PATH</code> (or <code>$ROOT</code>) after the applet name</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>missing</td><td>Gentoo prints its version; sestante rejects <code>-V</code></td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, and the <code>qlop</code> tool from Gentoo portage-utils.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

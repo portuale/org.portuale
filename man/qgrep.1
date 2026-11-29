@@ -1,0 +1,188 @@
+.TH QGREP 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante qgrep\fR searches the ebuilds of installed packages for a pattern, like \f(CRgrep\fR scoped to the installed set.
+.SH SYNOPSIS
+.RS
+.nf
+usage: qgrep \-J [\-I] [\-i] [\-e|\-x] [\-N] [\-c|\-l|\-L] [\-s] [\-S SKIP] [\-B N] [\-A N] [\-R] [\-v] [\-q] <pattern> [pkgname]...  : grep installed ebuilds
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRqgrep\fR scans the ebuild files of every installed package (or of the named packages) for the pattern and prints \f(CRpath:line\fR hits. The pattern is a plain substring unless \f(CR\-e\fR or \f(CR\-x\fR asks for a regular expression. The \f(CR\-J\fR flag is required: searching the repository tree instead is not implemented.
+.LP
+Output selection flags change what is printed: \f(CR\-c\fR prints per\-file hit counts, \f(CR\-l\fR prints only the paths of files with a hit, \f(CR\-L\fR prints only the paths of files without one, and \f(CR\-N\fR prefixes each hit with the owning atom instead of the file path. Exit status is \f(CR0\fR when a line (or, with \f(CR\-l\fR/\f(CR\-L\fR, a file) was reported and \f(CR1\fR otherwise.
+.SH OPTIONS
+.TP
+\f(CR\-J, \-\-installed\fR
+search the ebuilds of installed packages (required)
+.TP
+\f(CR\-I, \-\-invert\-match\fR
+report lines that do not match
+.TP
+\f(CR\-i, \-\-ignore\-case\fR
+match case\-insensitively
+.TP
+\f(CR\-e, \-\-regexp\fR
+treat the pattern as a regular expression
+.TP
+\f(CR\-x, \-\-extended\fR
+treat the pattern as an extended regular expression
+.TP
+\f(CR\-N, \-\-atom\-name\fR
+prefix hits with the owning atom instead of the file path (implies per\-package grouping with \f(CR\-R\fR)
+.TP
+\f(CR\-c, \-\-count\fR
+print per\-file hit counts instead of matching lines
+.TP
+\f(CR\-l, \-\-list\fR
+print only the paths of files with a hit
+.TP
+\f(CR\-L, \-\-invert\-list\fR
+print only the paths of files without a hit
+.TP
+\f(CR\-s, \-\-skip\-comments\fR
+skip comment lines (starting with \f(CR#\fR)
+.TP
+\f(CR\-S, \-\-skip SKIP\fR
+skip files whose path contains \f(CRSKIP\fR
+.TP
+\f(CR\-B, \-\-before N\fR
+also print the \f(CRN\fR lines before each hit
+.TP
+\f(CR\-A, \-\-after N\fR
+also print the \f(CRN\fR lines after each hit
+.TP
+\f(CR\-R, \-\-repo\fR
+append the repository (\f(CR::gentoo\fR) to the hit prefix
+.TP
+\f(CR\-v, \-\-verbose\fR
+print matching line numbers; give twice for \f(CRpath:lineno:line\fR
+.TP
+\f(CR\-q, \-\-quiet\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-C, \-\-nocolor\fR
+do not use color (output is never colored)
+.TP
+\f(CR\-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-E, \-\-eclass\fR
+needs the repository tree and is not implemented yet
+.SH EXAMPLES
+.RS
+.nf
+$ sestante qgrep \-J HOMEPAGE app\-shells/bash
+app\-shells/bash/bash\-5.3_p20\-r1.ebuild:HOMEPAGE="https://tiswww.case.edu/php/chet/bash/bashtop.html https://git.savannah.gnu.org/cgit/bash.git"
+.fi
+.RE
+.RS
+.nf
+$ sestante qgrep \-J \-l DESCRIPTION app\-alternatives/awk
+app\-alternatives/awk/awk\-4.ebuild
+.fi
+.RE
+.RS
+.nf
+$ sestante qgrep \-J \-N \-e 'HOMEPAGE=.*gnu' app\-shells/bash
+app\-shells/bash\-5.3_p20\-r1:HOMEPAGE="https://tiswww.case.edu/php/chet/bash/bashtop.html https://git.savannah.gnu.org/cgit/bash.git"
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-J\fR, \f(CR\-\-installed\fR \(em supported
+.RS
+installed ebuilds are searched, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-I\fR, \f(CR\-\-invert\-match\fR \(em supported
+.RS
+non\-matching lines, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-i\fR, \f(CR\-\-ignore\-case\fR \(em supported
+.RS
+case\-insensitive matching, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-e\fR, \f(CR\-x\fR \(em supported
+.RS
+regular and extended regular expressions, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-N\fR, \f(CR\-\-atom\-name\fR \(em supported
+.RS
+atom prefix instead of the file path, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-l\fR, \f(CR\-L\fR \(em supported
+.RS
+counts, file lists and inverted file lists, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-s\fR, \f(CR\-\-skip\-comments\fR \(em supported
+.RS
+comment lines are skipped, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-S\fR, \f(CR\-\-skip\fR \(em supported
+.RS
+files whose path contains the argument are skipped, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-B\fR, \f(CR\-A\fR \(em supported
+.RS
+leading and trailing context lines, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-R\fR, \f(CR\-\-repo\fR \(em supported
+.RS
+appends \f(CR::repository\fR, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em supported
+.RS
+line numbers once repeated, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-color\fR \(em different
+.RS
+accepted; output is never colored
+.RE
+.IP "\(bu" 4
+\f(CR\-E\fR, \f(CR\-\-eclass\fR \(em missing
+.RS
+rejected with \f(CRneeds the repository tree and is not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-root\fR \(em different
+.RS
+Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) after the applet name
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+.RS
+Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qsearch "(1), " qlist "(1)"

@@ -1,0 +1,126 @@
+.TH QATOM 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante qatom\fR splits package atoms into their parts: category, name, version, revision, slot, prefix and suffix. It reads no database.
+.SH SYNOPSIS
+.RS
+.nf
+usage: qatom [\-F FORMAT] [\-p] [\-q] [\-v] [\-C] <atom>...  : split atom strings
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRqatom\fR parses each argument as a Gentoo package atom and prints its parts. With no format flags it prints the default field list; \f(CR\-p\fR prints the canonical atom instead, and \f(CR\-F\fR selects which parts to print with \f(CR%{X}\fR and \f(CR%[X]\fR placeholders (\f(CR%{X}\fR prints the part or \f(CR<unset>\fR, \f(CR%[X]\fR prints the part or nothing).
+.LP
+Every atom is checked in turn: a bad atom is reported and sets the exit status to \f(CR2\fR, but the remaining atoms are still processed.
+.SH OPTIONS
+.TP
+\f(CR\-F, \-\-format FORMAT\fR
+print each atom with \f(CR%{X}\fR (\f(CR<unset>\fR when empty) and \f(CR%[X]\fR (empty when unset) placeholders; known fields include \f(CR%{CATEGORY}\fR, \f(CR%{PN}\fR, \f(CR%{PV}\fR, \f(CR%[PR]\fR, \f(CR%[SLOT]\fR, \f(CR%[pfx]\fR, \f(CR%[sfx]\fR and \f(CR%{REPO}\fR/\f(CR%[REPO]\fR
+.TP
+\f(CR\-p, \-\-print\fR
+print the canonical atom instead of its parts
+.TP
+\f(CR\-q, \-\-quiet\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-v, \-\-verbose\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-C, \-\-nocolor\fR
+do not use color (output is never colored)
+.TP
+\f(CR\-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-c\fR
+rejected as not implemented yet (no documented long form in the sestante help)
+.TP
+\f(CR\-s\fR
+rejected as not implemented yet (no documented long form in the sestante help)
+.TP
+\f(CR\-l\fR
+rejected as not implemented yet (no documented long form in the sestante help)
+.SH EXAMPLES
+.RS
+.nf
+$ sestante qatom '>=app\-shells/bash\-5.0:0'
+app\-shells bash 5.0  0 >= 
+.fi
+.RE
+.RS
+.nf
+$ sestante qatom \-p '=sys\-apps/portage\-3.0.66.1'
+=sys\-apps/portage\-3.0.66.1
+.fi
+.RE
+.RS
+.nf
+$ sestante qatom \-F '%{CATEGORY}/%{PN}\-%{PV}%[PR] slot %[SLOT] repo %[REPO]' 'app\-shells/bash\-5.3_p20\-r1:0/0::gentoo'
+app\-shells/bash\-5.3_p20r1 slot 0 repo gentoo
+.fi
+.RE
+.RS
+.nf
+$ sestante qatom 'not an atom!!!'
+qatom: invalid atom "not an atom!!!"
+.fi
+.RE
+.LP
+The last example exits with status \f(CR2\fR.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-F\fR, \f(CR\-\-format\fR \(em supported
+.RS
+\f(CR%{X}\fR/\f(CR<unset>\fR and \f(CR%[X]\fR placeholders, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-p\fR, \f(CR\-\-print\fR \(em supported
+.RS
+canonical atom, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em different
+.RS
+accepted; currently has no visible effect (Gentoo elaborates the parts, unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-color\fR \(em different
+.RS
+accepted; output is never colored
+.RE
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-s\fR, \f(CR\-l\fR \(em missing
+.RS
+rejected with \f(CRnot implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-root\fR \(em different
+.RS
+Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) after the applet name
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+.RS
+Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qdepends "(1)"

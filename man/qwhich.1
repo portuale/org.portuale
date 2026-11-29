@@ -1,0 +1,141 @@
+.TH QWHICH 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante qwhich\fR prints where an installed package lives in the installed\-package database (VDB).
+.SH SYNOPSIS
+.RS
+.nf
+usage: qwhich \-I [\-d] [\-p] <pkg>...  : find path to the installed pkg
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRqwhich\fR matches each argument against the installed packages and prints the path of the package's ebuild file inside the database. The \f(CR\-I\fR flag is required: looking in the repository tree or the binpkgs instead is not implemented. \f(CR\-d\fR prints the package directory rather than the ebuild file, and \f(CR\-p\fR prints the package name instead of a path.
+.LP
+Exit status is \f(CR0\fR when a package matched and \f(CR1\fR when none did.
+.SH OPTIONS
+.TP
+\f(CR\-I, \-\-vdb\fR
+look in the installed\-package database (required)
+.TP
+\f(CR\-d, \-\-dir\fR
+print the package directory instead of the ebuild path
+.TP
+\f(CR\-p, \-\-pretty\fR
+print the package name instead of a path
+.TP
+\f(CR\-v, \-\-verbose\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-q, \-\-quiet\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-C, \-\-nocolor\fR
+do not use color (output is never colored)
+.TP
+\f(CR\-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-b, \-\-binpkg\fR
+needs the repository layer and is not implemented yet
+.TP
+\f(CR\-t, \-\-tree\fR
+needs the repository layer and is not implemented yet
+.TP
+\f(CR\-R, \-\-repo\fR
+needs the repository layer and is not implemented yet
+.TP
+\f(CR\-f, \-\-first\fR
+needs the repository layer and is not implemented yet
+.TP
+\f(CR\-l, \-\-latest\fR
+needs the repository layer and is not implemented yet
+.TP
+\f(CR\-T, \-\-novirtual\fR
+needs the repository layer and is not implemented yet
+.TP
+\f(CR\-A, \-\-noacct\fR
+needs the repository layer and is not implemented yet
+.TP
+\f(CR\-F, \-\-format\fR
+needs the repository layer and is not implemented yet
+.SH EXAMPLES
+.RS
+.nf
+$ sestante qwhich \-I app\-shells/bash
+/var/db/pkg/app\-shells/bash\-5.3_p20\-r1/bash\-5.3_p20\-r1.ebuild
+.fi
+.RE
+.RS
+.nf
+$ sestante qwhich \-I \-d app\-shells/bash
+/var/db/pkg/app\-shells/bash\-5.3_p20\-r1
+.fi
+.RE
+.RS
+.nf
+$ sestante qwhich \-I \-p app\-shells/bash
+app\-shells/bash
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-I\fR \(em supported
+.RS
+installed packages are reported, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-d\fR, \f(CR\-\-dir\fR \(em supported
+.RS
+package directory, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-p\fR, \f(CR\-\-pretty\fR \(em supported
+.RS
+package name, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-color\fR \(em different
+.RS
+accepted; output is never colored
+.RE
+.IP "\(bu" 4
+\f(CR\-b\fR, \f(CR\-t\fR, \f(CR\-R\fR, \f(CR\-f\fR, \f(CR\-l\fR, \f(CR\-T\fR, \f(CR\-A\fR, \f(CR\-F\fR \(em missing
+.RS
+rejected with \f(CRneeds the repository layer and is not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-root\fR \(em different
+.RS
+Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) after the applet name
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+.RS
+Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qlist "(1), " qfile "(1)"

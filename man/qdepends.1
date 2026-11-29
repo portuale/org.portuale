@@ -1,0 +1,173 @@
+.TH QDEPENDS 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante qdepends\fR shows the dependencies recorded for installed packages, or, with \f(CR\-Q\fR, the installed packages depending on a name.
+.SH SYNOPSIS
+.RS
+.nf
+usage: qdepends [\-d] [\-r] [\-p] [\-b] [\-I] [\-Q] [\-F FORMAT] [\-v] [\-q] <pkgname>...  : show dependencies of installed packages
+       qdepends \-S <depstring>...  : print dependency strings as a tree
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRqdepends\fR reads the dependency fields (\f(CRDEPEND\fR, \f(CRRDEPEND\fR, \f(CRPDEPEND\fR, \f(CRBDEPEND\fR, \f(CRIDEPEND\fR) of each matching installed package from the installed\-package database (VDB) and prints them after the package version. With no type flag every type is shown together; naming type flags restricts the listing to those types. With \f(CR\-Q\fR the direction is reversed: each installed package whose dependencies mention one of the arguments is printed with the matching atoms.
+.LP
+With \f(CR\-S\fR no database is read: each argument is parsed as a dependency string and pretty\-printed as a tree instead.
+.LP
+Exit status is \f(CR0\fR when a package matched and \f(CR1\fR when none did.
+.SH OPTIONS
+.TP
+\f(CR\-d, \-\-depend\fR
+show only \f(CRDEPEND\fR
+.TP
+\f(CR\-r, \-\-rdepend\fR
+show only \f(CRRDEPEND\fR
+.TP
+\f(CR\-p, \-\-pdepend\fR
+show only \f(CRPDEPEND\fR
+.TP
+\f(CR\-b, \-\-bdepend\fR
+show only \f(CRBDEPEND\fR
+.TP
+\f(CR\-I, \-\-idepend\fR
+show only \f(CRIDEPEND\fR
+.TP
+\f(CR\-Q, \-\-query\fR
+reverse query: show installed packages depending on the arguments
+.TP
+\f(CR\-i, \-\-installed\fR
+accepted; with only installed packages present it changes nothing
+.TP
+\f(CR\-S, \-\-pretty\fR
+print each dependency\-string argument as a tree instead of reading the database
+.TP
+\f(CR\-F, \-\-format FORMAT\fR
+print the package label with \f(CR%{X}\fR/\f(CR<unset>\fR and \f(CR%[X]\fR placeholders instead of \f(CRcategory/package\-version\fR
+.TP
+\f(CR\-v, \-\-verbose\fR
+print each dependency type as its own \f(CRTYPE="..."\fR block
+.TP
+\f(CR\-q, \-\-quiet\fR
+with \f(CR\-Q\fR, print only the matching atoms; give twice to print only the package names
+.TP
+\f(CR\-C, \-\-nocolor\fR
+do not use color (output is never colored)
+.TP
+\f(CR\-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-t, \-\-tree\fR
+needs the repository tree and is not implemented yet
+.TP
+\f(CR\-U, \-\-use\fR
+needs the repository tree and is not implemented yet
+.TP
+\f(CR\-R, \-\-resolve\fR
+needs the repository tree and is not implemented yet
+.SH EXAMPLES
+.RS
+.nf
+$ sestante qdepends app\-alternatives/awk
+app\-alternatives/awk\-4: !app\-eselect/eselect\-awk sys\-apps/gawk
+.fi
+.RE
+.RS
+.nf
+$ sestante qdepends \-S 'ssl? ( dev\-libs/openssl ) !static? ( sys\-libs/zlib )'
+DEPEND="
+    ssl? (
+        dev\-libs/openssl
+    )
+    !static? (
+        sys\-libs/zlib
+    )
+"
+.fi
+.RE
+.RS
+.nf
+$ sestante qdepends \-Q \-q app\-alternatives/awk
+app\-portage/gentoolkit\-0.8.2: app\-alternatives/awk
+dev\-lang/python\-3.14.10: app\-alternatives/awk
+dev\-util/dejagnu\-1.6.3: app\-alternatives/awk
+mail\-client/s\-nail\-14.9.25: app\-alternatives/awk
+mail\-client/thunderbird\-159.0: app\-alternatives/awk
+media\-video/ffmpeg\-8.1.3: app\-alternatives/awk
+media\-video/ffmpeg\-compat\-6.1.6: app\-alternatives/awk
+net\-analyzer/rrdtool\-1.11.0: app\-alternatives/awk
+sys\-fs/zfs\-2.4.4: app\-alternatives/awk
+x11\-misc/xdg\-utils\-1.2.1\-r11: app\-alternatives/awk
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-d\fR, \f(CR\-r\fR, \f(CR\-p\fR, \f(CR\-b\fR, \f(CR\-I\fR \(em supported
+.RS
+per\-type restriction, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-Q\fR, \f(CR\-\-query\fR \(em supported
+.RS
+reverse query, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-i\fR, \f(CR\-\-installed\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-S\fR, \f(CR\-\-pretty\fR \(em supported
+.RS
+dependency strings printed as a tree, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-F\fR, \f(CR\-\-format\fR \(em supported
+.RS
+\f(CR%{X}\fR/\f(CR<unset>\fR and \f(CR%[X]\fR label placeholders, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em supported
+.RS
+per\-type \f(CRTYPE="..."\fR blocks, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em supported
+.RS
+once for matching atoms only, twice for names only, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-color\fR \(em different
+.RS
+accepted; output is never colored
+.RE
+.IP "\(bu" 4
+\f(CR\-t\fR, \f(CR\-U\fR, \f(CR\-R\fR \(em missing
+.RS
+rejected with \f(CRneeds the repository tree and is not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-root\fR \(em different
+.RS
+Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) after the applet name
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+.RS
+Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qatom "(1), " qlist "(1)"
