@@ -79,7 +79,7 @@ $ sestante qlist -s app-shells/bash
 | `-q`, `--quiet` | different | accepted; currently no visible effect |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
 | `-k`, `-t`, `-U`, `-c`, `-m` | missing | rejected with `not implemented yet` (Gentoo behavior unverified) |
-| `-F`, `--format` | missing | rejected with `not implemented yet`; Gentoo renders `%{X}` placeholders in `-I` mode |
+| `-F`, `--format` | missing | rejected with `not implemented yet`; Gentoo renders `%{X}` placeholders in `-I` mode (`-F '%{PN}'` prints `bash`) |
 | `-D` | different | Gentoo prints its usage text; sestante rejects `-D` with `not implemented yet` |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |

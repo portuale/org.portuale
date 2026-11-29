@@ -606,8 +606,8 @@ def build_all(portuale=None, out=None, files=None):
         idx = base / "man-index.json"
     else:
         idx.parent.mkdir(parents=True, exist_ok=True)
-    idx.write_text(json.dumps(man_index_json(docs), ensure_ascii=False, indent=1)
-                   + "\n", encoding="utf-8")
+    idx.write_text(json.dumps(man_index_json(docs), ensure_ascii=False,
+                          separators=(",", ":")), encoding="utf-8")
     if out is None:
         _sync_sitemap(SITE, docs)
     return len(srcs)
