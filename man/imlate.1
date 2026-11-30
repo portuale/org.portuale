@@ -1,0 +1,144 @@
+.TH IMLATE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRimlate\fR lists packages whose newest version is not yet stable (or keyworded) on the main architecture although the target architecture has it.
+.SH SYNOPSIS
+.RS
+.nf
+usage: imlate [\-m ARCH] [\-t ARCH] [\-\-mtime DAYS] [\-s] [\-k] [\-M MAINTAINER] [\-C CATEGORIES] [\-f FILE] [package]...  : find packages that are late on an architecture
+  \-f, \-\-file FILE        write the result into FILE [stdout]
+  \-m, \-\-main ARCH        set the main architecture [amd64]
+  \-t, \-\-target ARCH      set the target architecture [x86]
+  \-\-mtime DAYS           minimum age of the ebuild in days [30]
+  \-s, \-\-stable           show only stable candidates
+  \-k, \-\-keyword          show only keyword candidates (\-s and \-k together is the default)
+  \-M, \-\-maintainer M     show only packages of that maintainer
+  \-C, \-\-category, \-\-categories CATS  only these categories (comma separated)
+  \-\-version              show the version
+  \-h, \-\-help             show this help
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRimlate\fR reads the repository tree and compares, for every package, the best version stable (or keyworded) on the target architecture with the newest version stable (or keyworded) on the main architecture. A package is late when the target is ahead: the report shows the maintainer's version against the best version. Only ebuilds older than \f(CR\-\-mtime\fR days count, so brand\-new versions do not flood the report. With no \f(CR\-s\fR or \f(CR\-k\fR both stable and keyword candidates are shown.
+.LP
+Exit status is \f(CR0\fR when the report was written and \f(CR2\fR for a usage error or an unreadable tree.
+.SH OPTIONS
+.TP
+\f(CR\-m, \-\-main ARCH\fR
+the main architecture (default \f(CRamd64\fR)
+.TP
+\f(CR\-t, \-\-target ARCH\fR
+the target architecture (default \f(CRx86\fR)
+.TP
+\f(CR\- \-\-mtime DAYS\fR
+minimum age of the ebuild in days (default \f(CR30\fR)
+.TP
+\f(CR\-s, \-\-stable\fR
+show only stable candidates
+.TP
+\f(CR\-k, \-\-keyword\fR
+show only keyword candidates
+.TP
+\f(CR\-M, \-\-maintainer M\fR
+show only packages of that maintainer
+.TP
+\f(CR\-C, \-\-category, \-\-categories CATS\fR
+only these categories (comma separated)
+.TP
+\f(CR\-f, \-\-file FILE\fR
+write the result into \f(CRFILE\fR instead of standard output
+.TP
+\f(CR\- \-\-version\fR
+print the version and exit
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None: every flag from the usage line is supported.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante imlate \-C app\-shells
+Generated on: Mon Nov 30 00:27:49 GMT 2026
+============================================================
+0 Stable and 0 Keyword(~) candidates for 'gentoo' on 'amd64'
+============================================================
+
+category/package[:SLOT]) our version best version
+\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-
+.fi
+.RE
+.LP
+On this host no \f(CRapp\-shells\fR package is late; the report body after the dashes is empty. The date line follows the host clock.
+.RS
+.nf
+$ sestante imlate \-s \-C app\-shells
+Generated on: Mon Nov 30 00:27:49 GMT 2026
+===========================================
+0 Stable candidates for 'gentoo' on 'amd64'
+===========================================
+
+category/package[:SLOT]) our version best version
+\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-
+.fi
+.RE
+.RS
+.nf
+$ sestante imlate \-C app\-shells \-f /tmp/imlate\-out.txt
+.fi
+.RE
+.LP
+With \f(CR\-f\fR the table goes to the file and the command prints nothing; \f(CR/tmp/imlate\-out.txt\fR then holds the full report including the column headings.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-m\fR, \f(CR\-\-main\fR \(em supported
+.RS
+sets the main architecture, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-t\fR, \f(CR\-\-target\fR \(em supported
+.RS
+sets the target architecture, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-mtime\fR \(em supported
+.RS
+minimum ebuild age in days, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-s\fR, \f(CR\-\-stable\fR, \f(CR\-k\fR, \f(CR\-\-keyword\fR \(em supported
+.RS
+restrict to stable or keyword candidates, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-M\fR, \f(CR\-\-maintainer\fR \(em supported
+.RS
+restrict to one maintainer, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-category\fR, \f(CR\-\-categories\fR \(em supported
+.RS
+restrict to categories, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-f\fR, \f(CR\-\-file\fR \(em supported
+.RS
+writes the report to a file, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-version\fR \(em supported
+.RS
+prints the version, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " eshowkw "(1)"

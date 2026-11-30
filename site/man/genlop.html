@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>genlop(1) — the merge, unmerge and sync history from emerge.log · portuale</title>
+  <meta name="description" content="Manual page for genlop (1): the merge, unmerge and sync history from emerge.log">
+  <link rel="canonical" href="https://portuale.org/man/genlop.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="genlop">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/genlop.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>genlop(1) — the merge, unmerge and sync history from emerge.log</h1>
+<h2 id="name">NAME</h2>
+<p><code>genlop</code> lists the merges, unmerges and syncs recorded in <code>emerge.log</code>.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: genlop [-e] [-f LOGFILE]... [-g] [-l] [-r] [-s|-S] [-t] [-u] [-n] [--date DATE [--date DATE]] [category/package]...</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>genlop</code> parses the finished merge and unmerge operations in <code>emerge.log</code> (by default <code>&lt;root&gt;/var/log/emerge.log</code>, or the files named with <code>-f</code>) and prints the events for the named packages in time order. With <code>-l</code> it lists every merge, with <code>-u</code> every unmerge, with <code>-r</code> the syncs and git pulls instead, and with <code>-t</code> each merge is followed by how long it took. <code>--date</code> restricts the events to a date or range. <code>-s</code> matches package names case-insensitively, <code>-S</code> case-sensitively.</p>
+<p>Exit status is <code>0</code> when something was shown, <code>1</code> when nothing matched, and <code>2</code> for a usage error or an unreadable log.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-e</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-f LOGFILE</code></dt><dd>read this log file instead of the default; may be given more than once</dd></dl>
+<dl class="man-opts"><dt><code>-g, --gmt</code></dt><dd>print the times in UTC instead of local time</dd></dl>
+<dl class="man-opts"><dt><code>-l, --list</code></dt><dd>list every merge in the log</dd></dl>
+<dl class="man-opts"><dt><code>-r, --rsync</code></dt><dd>list the syncs and git pulls instead of merges</dd></dl>
+<dl class="man-opts"><dt><code>-s, --search</code></dt><dd>match package names case-insensitively</dd></dl>
+<dl class="man-opts"><dt><code>-S</code></dt><dd>match package names case-sensitively</dd></dl>
+<dl class="man-opts"><dt><code>-t, --time</code></dt><dd>also print how long each merge took</dd></dl>
+<dl class="man-opts"><dt><code>-u, --unmerge</code></dt><dd>list unmerges (with <code>-l</code>, both merges and unmerges)</dd></dl>
+<dl class="man-opts"><dt><code>-n, --nocolor</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>- --date DATE</code></dt><dd>only events on this date (or between two dates); takes the date words off the command line</dd></dl>
+<dl class="man-opts"><dt><code>-h, -?, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<dl class="man-opts"><dt><code>-v, --version</code></dt><dd>print the version line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>-c, --current</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>-i, --info</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>-q</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante genlop app-shells/bash
+ * app-shells/bash
+
+     Sat Feb 22 23:28:51 2025 &gt;&gt;&gt; app-shells/bash-5.2_p37
+     Sat Mar 15 09:06:42 2025 &gt;&gt;&gt; app-shells/bash-5.2_p37
+     Fri Mar 21 00:43:36 2025 &gt;&gt;&gt; app-shells/bash-5.2_p37
+     Sun May 11 15:41:55 2025 &gt;&gt;&gt; app-shells/bash-5.2_p37-r3</code></pre>
+<p>Only the first merges are shown; the full list follows the log on this host, and the dates are in local time.</p>
+<pre><code>$ sestante genlop -t app-shells/bash
+ * app-shells/bash
+
+     Sat Feb 22 23:28:51 2025 &gt;&gt;&gt; app-shells/bash-5.2_p37
+       merge time: 3 minutes and 57 seconds.
+
+     Sat Mar 15 09:06:42 2025 &gt;&gt;&gt; app-shells/bash-5.2_p37
+       merge time: 2 minutes and 4 seconds.</code></pre>
+<pre><code>$ sestante genlop -l
+ * packages merged:
+
+     Sat Feb 22 22:50:18 2025 &gt;&gt;&gt; sys-devel/gnuconfig-20240728
+     Sat Feb 22 22:50:23 2025 &gt;&gt;&gt; virtual/libintl-0-r2
+     Sat Feb 22 22:50:29 2025 &gt;&gt;&gt; virtual/libiconv-0-r2
+     Sat Feb 22 22:50:35 2025 &gt;&gt;&gt; dev-libs/libffi-3.4.7</code></pre>
+<p>Only the first merges are shown; the log holds tens of thousands of events on this host.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-l</code>, <code>--list</code></td><td>supported</td><td>lists every merge, as in Gentoo (unverified)</td></tr><tr><td><code>-u</code>, <code>--unmerge</code></td><td>supported</td><td>lists unmerges, as in Gentoo (unverified)</td></tr><tr><td><code>-t</code>, <code>--time</code></td><td>supported</td><td>prints the merge time, as in Gentoo (unverified)</td></tr><tr><td><code>-r</code>, <code>--rsync</code></td><td>supported</td><td>lists syncs and git pulls, as in Gentoo (unverified)</td></tr><tr><td><code>-f</code></td><td>supported</td><td>reads the named log files, oldest first, as in Gentoo (unverified)</td></tr><tr><td><code>-s</code>, <code>--search</code>, <code>-S</code></td><td>supported</td><td>case-insensitive and case-sensitive matching, as in Gentoo (unverified)</td></tr><tr><td><code>-g</code>, <code>--gmt</code></td><td>supported</td><td>UTC times, as in Gentoo (unverified)</td></tr><tr><td><code>--date</code></td><td>supported</td><td>restricts to a date or range, as in Gentoo (unverified)</td></tr><tr><td><code>-e</code>, <code>-n</code>, <code>--nocolor</code></td><td>different</td><td>accepted; currently have no visible effect</td></tr><tr><td><code>-c</code>, <code>-i</code>, <code>-p</code>, <code>-q</code></td><td>missing</td><td>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>-v</code>, <code>--version</code></td><td>supported</td><td>prints <code>genlop (sestante), behaviour of genlop 0.30.12</code>, as in Gentoo (unverified)</td></tr><tr><td><code>-h</code>, <code>-?</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="qlop.html">qlop(1)</a>, and the <code>genlop</code> tool from Gentoo app-portage/genlop.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

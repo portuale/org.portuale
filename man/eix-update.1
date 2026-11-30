@@ -1,0 +1,149 @@
+.TH EIX-UPDATE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CReix\-update\fR scans the configured repositories and writes the eix database file that \fBeix\fR(1) searches.
+.SH SYNOPSIS
+.RS
+.nf
+usage: eix\-update [\-q] [\-o FILE]  : write the eix database from the repositories
+.fi
+.RE
+.SH DESCRIPTION
+\f(CReix\-update\fR walks every repository configured for the root, sources each ebuild for its metadata (\f(CRDESCRIPTION\fR, \f(CRHOMEPAGE\fR, \f(CRLICENSE\fR, \f(CRIUSE\fR, dependencies and the rest), and writes the result as the eix database. The default location is \f(CR<root>/var/cache/eix/portage.eix\fR; \f(CR\-o\fR chooses another file. The new database is written beside the target and renamed over it, so a reader never sees half a file.
+.LP
+Ebuilds that fail to source are skipped with a warning on standard error and listed from the cache when one exists. Without \f(CR\-q\fR the command prints how many packages were written. Exit status is \f(CR0\fR when the database was written and \f(CR2\fR for a usage error or an unreadable repository.
+.SH OPTIONS
+.TP
+\f(CR\-q, \-\-quiet\fR
+print nothing on success; warnings still go to standard error
+.TP
+\f(CR\-o, \-\-output FILE\fR
+write the database to \f(CRFILE\fR instead of the default location
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\- \-x\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-m\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-a\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-w\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-H\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-s\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-S\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-r\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-R\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-F\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-L\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-d\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-D\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-t\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-u\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-e\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-U\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-V\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-n\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-exclude\-overlay\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-method\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-add\-overlay\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-override\-method\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-repo\-name\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-test\-non\-matching\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.SH EXAMPLES
+.RS
+.nf
+$ sestante eix\-update \-o /tmp/eix\-demo.eix 2>/dev/null
+Wrote 19510 packages to /tmp/eix\-demo.eix
+.fi
+.RE
+.LP
+The redirections hide the sourcing warnings, which go to standard error; the \f(CRWrote\fR line is the standard output. The package count follows the repositories on this host.
+.RS
+.nf
+$ sestante eix\-update \-q \-o /tmp/eix\-quiet.eix 2>/dev/null
+.fi
+.RE
+.LP
+The second example prints nothing and exits with status \f(CR0\fR when the database was written.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em supported
+.RS
+suppresses the \f(CRWrote\fR line, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-o\fR, \f(CR\-\-output\fR \(em supported
+.RS
+chooses the database file, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-x\fR, \f(CR\-m\fR, \f(CR\-a\fR, \f(CR\-w\fR, \f(CR\-H\fR, \f(CR\-s\fR, \f(CR\-S\fR, \f(CR\-r\fR, \f(CR\-R\fR, \f(CR\-F\fR, \f(CR\-L\fR, \f(CR\-d\fR, \f(CR\-D\fR, \f(CR\-t\fR, \f(CR\-u\fR, \f(CR\-e\fR, \f(CR\-U\fR, \f(CR\-V\fR, \f(CR\-n\fR \(em missing
+.RS
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-exclude\-overlay\fR, \f(CR\-\-method\fR, \f(CR\-\-add\-overlay\fR, \f(CR\-\-override\-method\fR, \f(CR\-\-repo\-name\fR, \f(CR\-\-test\-non\-matching\fR \(em missing
+.RS
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " eix "(1)"

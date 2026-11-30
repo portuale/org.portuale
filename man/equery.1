@@ -1,0 +1,527 @@
+.TH EQUERY 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRequery\fR answers one package question per module: which package owns a file, whether installed files are intact, what depends on a package, and the rest. Tree\-dependent options answer that they are not implemented.
+.SH SYNOPSIS
+.RS
+.nf
+usage: equery [\-q] [\-N] [\-C] [\-V] <module> [options] <query>...
+modules: belongs(b) check(k) depends(d) depgraph(g) files(f) has(a) hasuse(h) keywords(y) list(l) meta(m) size(s) uses(u) which(w)
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRequery\fR runs the named module with the remaining arguments. The modules read the installed\-package database (VDB); \f(CRdepgraph\fR, \f(CRmeta\fR, \f(CRuses\fR, \f(CRwhich\fR and the \f(CRlist\fR tree flags also read the repository tree. Global flags come before the module: \f(CR\-q\fR prints bare rows, \f(CR\-N\fR keeps the headers when standard output is not a terminal, \f(CR\-C\fR is accepted for compatibility, and \f(CR\-V\fR prints the version. Exit status is \f(CR0\fR when something matched, \f(CR1\fR when nothing did or a module failed, and \f(CR2\fR for a usage error.
+.LP
+The thirteen modules, each with its own flags and one example:
+.SS belongs
+.LP
+Prints the installed package owning each named file. With \f(CR\-f\fR the queries are regular expressions searched in the file list; \f(CR\-e\fR stops at the first match; \f(CR\-n\fR prints the package name without the version.
+.TP
+\f(CR\-f, \-\-full\-regex\fR
+the queries are regular expressions
+.TP
+\f(CR\-e, \-\-early\-out\fR
+stop at the first match
+.TP
+\f(CR\-n, \-\-name\-only\fR
+print the package name without the version
+.TP
+\f(CR\- \-\-help\fR
+print the usage lines and exit
+.RS
+.nf
+$ sestante equery belongs \-n /bin/bash
+app\-shells/bash
+.fi
+.RE
+.SS check
+.LP
+Checks the files of installed packages against \f(CRCONTENTS\fR and prints how many failed per package. \f(CR\-o\fR prints only packages with failures.
+.TP
+\f(CR\-f, \-\-full\-regex\fR
+the queries are regular expressions
+.TP
+\f(CR\-o, \-\-only\-failures\fR
+print only packages with failed files
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery check app\-shells/bash
+app\-shells/bash\-5.3_p20\-r1: failed(0)
+.fi
+.RE
+.SS depends
+.LP
+Lists the installed packages directly (\f(CR\-D\fR adds indirectly) depending on a query. \f(CR\-\-depth\fR limits the indirect levels; \f(CR\-F\fR prints each match with the given \f(CR$name\fR/\f(CR${name}\fR template (\f(CRcp\fR, \f(CRcategory\fR, \f(CRname\fR, \f(CRversion\fR, \f(CRrevision\fR, \f(CRfullversion\fR, \f(CRslot\fR, \f(CRrepo\fR, \f(CRkeywords\fR, \f(CRlocation\fR, \f(CRmask\fR).
+.TP
+\f(CR\-D, \-\-indirect\fR
+also list indirectly depending packages
+.TP
+\f(CR\- \-\-depth=N\fR
+only \f(CRN\fR indirect levels
+.TP
+\f(CR\-F, \-\-format TEMPLATE\fR
+print each match with the given template
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery depends app\-shells/bash
+app\-admin/perl\-cleaner\-2.31\-r3
+app\-alternatives/sh\-0
+app\-emulation/virt\-what\-1.25
+app\-text/xmlto\-0.0.28\-r11
+.fi
+.RE
+.LP
+Only the first matches are shown; the full list follows the installed database on this host.
+.LP
+Only the first matches are shown; the full list follows the installed database on this host.
+.SS depgraph
+.LP
+Shows the dependency graph of a package from the repository tree: every version with its direct dependencies, indented by level. \f(CR\-\-depth\fR walks deeper than the default one level; \f(CR\-l\fR prints the linear form.
+.TP
+\f(CR\-A, \-\-no\-atom\fR
+hide the atom each row was resolved from
+.TP
+\f(CR\-M, \-\-no\-mask\fR
+hide the mask column
+.TP
+\f(CR\-U, \-\-no\-useflags\fR
+hide the USE flag column
+.TP
+\f(CR\-l, \-\-linear\fR
+print the linear form
+.TP
+\f(CR\- \-\-depth=N\fR
+walk \f(CRN\fR levels deep (default \f(CR1\fR)
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery depgraph \-l app\-shells/bash
+
+app\-shells/bash\-2.05b_p13:
+ [  0]  app\-shells/bash\-2.05b_p13   
+ [  1]  sys\-libs/ncurses\-6.5_p20251220   
+ [  1]  virtual/libintl\-0\-r2   
+ [  1]  sys\-libs/readline\-8.3_p6\-r2   
+
+app\-shells/bash\-3.0_p22:
+.fi
+.RE
+.LP
+Only the first block is shown; the full graph lists every version in the tree with its dependencies.
+.SS files
+.LP
+Lists the installed files of a package. \f(CR\-m\fR adds the md5sum, \f(CR\-s\fR the timestamp, \f(CR\-t\fR the entry type; \f(CR\-\-tree\fR draws a tree; \f(CR\-f\fR keeps only the given comma\-separated entry kinds (\f(CRdir obj sym dev path conf cmd doc man info fifo\fR, except \f(CRconf\fR).
+.TP
+\f(CR\-m, \-\-md5sum\fR
+also print the md5sum of files
+.TP
+\f(CR\-s, \-\-timestamp\fR
+also print the modification time
+.TP
+\f(CR\-t, \-\-type\fR
+also print the entry type
+.TP
+\f(CR\- \-\-tree\fR
+draw the listing as a tree
+.TP
+\f(CR\-f, \-\-filter RULES\fR
+only these comma\-separated entry kinds
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage lines and exit
+.RS
+.nf
+$ sestante equery files \-f obj app\-shells/bash
+/bin/bash
+/etc/bash/bash_logout
+/etc/bash/bashrc
+/etc/bash/bashrc.d/10\-gentoo\-color.bash
+/etc/bash/bashrc.d/10\-gentoo\-title.bash
+.fi
+.RE
+.LP
+Only the first entries are shown; the full listing holds every installed file of the package.
+.SS has
+.LP
+Lists installed packages whose environment variable \f(CRENV_VAR\fR has the word: with no word, every package where the variable is set. \f(CR\-\-package\fR restricts the search to one atom; \f(CR\-F\fR prints each match with the given \f(CR$name\fR/\f(CR${name}\fR template.
+.TP
+\f(CR\- \-\-package ATOM\fR
+only consider packages matching \f(CRATOM\fR
+.TP
+\f(CR\-F, \-\-format TEMPLATE\fR
+print each match with the given template
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery has \-\-package 'app\-shells/bash' USE readline
+app\-shells/bash\-5.3_p20\-r1
+.fi
+.RE
+.SS hasuse
+.LP
+Lists installed packages that have the named USE flags. \f(CR\-F\fR prints each match with the given \f(CR$name\fR/\f(CR${name}\fR template.
+.TP
+\f(CR\-F, \-\-format TEMPLATE\fR
+print each match with the given template
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery hasuse \-F '$cpv' readline
+app\-crypt/gnupg\-2.5.24\-r2
+app\-shells/bash\-5.3_p20\-r1
+app\-text/hunspell\-1.7.2\-r1
+.fi
+.RE
+.LP
+Only the first matches are shown; the full list follows the installed database on this host.
+.SS keywords
+.LP
+Shows the keyword table of every version of a package: the same table as \fBeshowkw\fR(1), with the same flags.
+.TP
+\f(CR\-a, \-\-arch ARCH[,ARCH...]\fR
+only these architectures (comma separated)
+.TP
+\f(CR\-P, \-\-prefix\fR
+also show the \f(CR*\-prefixed\fR architectures
+.TP
+\f(CR\-O, \-\-overlays\fR
+keep the repository column even when every row shares it
+.TP
+\f(CR\-S, \-\-ignore\-slot\fR
+judge redundancy over all slots together
+.TP
+\f(CR\-C, \-\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage lines and exit
+.RS
+.nf
+$ sestante equery keywords \-a amd64 app\-shells/bash
+Keywords for app\-shells/bash:
+                          |   |   u       |  
+                          | a |   n       |  
+                          | m | e u s     | r
+                          | d | a s l     | e
+                          | 6 | p e o     | p
+.fi
+.RE
+.LP
+Only the header rows are shown; the full table lists every version of bash.
+.SS list
+.LP
+Lists installed packages matching the query. \f(CR\-d\fR keeps only packages with several versions installed; \f(CR\-f\fR treats the query as a regular expression; \f(CR\-e\fR matches the whole package name; \f(CR\-F\fR prints each match with the given \f(CR$name\fR/\f(CR${name}\fR template. \f(CR\-p\fR and \f(CR\-o\fR list the tree instead (with \f(CR\-I\fR skipping installed packages, \f(CR\-m\fR adding mask reasons); \f(CR\-i\fR keeps the installed packages in the list.
+.TP
+\f(CR\-d, \-\-duplicates\fR
+only packages installed in several versions
+.TP
+\f(CR\-f, \-\-full\-regex\fR
+the query is a regular expression
+.TP
+\f(CR\-F, \-\-format TEMPLATE\fR
+print each match with the given template
+.TP
+\f(CR\-e, \-\-exact\-name\fR
+match the whole package name exactly
+.TP
+\f(CR\-i, \-\-include\-installed, \-\-installed, \-\-all\fR
+accepted; the list covers installed packages
+.TP
+\f(CR\-m, \-\-mask\-reason\fR
+with the tree flags, also show why versions are masked
+.TP
+\f(CR\-I, \-\-exclude\-installed\fR
+with the tree flags, skip installed packages
+.TP
+\f(CR\-o, \-\-overlay\-tree\fR
+list the overlay tree instead of installed packages
+.TP
+\f(CR\-p, \-\-portage\-tree\fR
+list the repository tree instead of installed packages
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery list \-F '$cpv' 'app\-shells/*'
+app\-shells/bash\-5.3_p20\-r1
+app\-shells/push\-3.4
+app\-shells/pwsh\-bin\-7.6.5
+app\-shells/quoter\-4.2
+.fi
+.RE
+.LP
+Only the first matches are shown; the full list follows the installed database on this host.
+.SS meta
+.LP
+Shows what the tree knows about a package (maintainers, upstream rows, homepage, keywords, license, USE flags, raw \f(CRmetadata.xml\fR), like \fBepkginfo\fR(1): with no display flag the full report is printed, each flag narrows it to one part, and \f(CR\-r\fR lists the keyword table newest\-first. \f(CR\-\-json\fR is refused by this module.
+.TP
+\f(CR\-d, \-\-description\fR
+only the short description
+.TP
+\f(CR\-k, \-\-keywords\fR
+only the per\-version keyword rows
+.TP
+\f(CR\-l, \-\-license\fR
+only the license
+.TP
+\f(CR\-m, \-\-maintainer\fR
+only the maintainer addresses
+.TP
+\f(CR\-H\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-r, \-\-reverse\fR
+list the keyword table newest\-first
+.TP
+\f(CR\-u, \-\-useflags\fR
+only the local USE flags with their descriptions
+.TP
+\f(CR\-U, \-\-upstream\fR
+only the upstream rows
+.TP
+\f(CR\-x, \-\-xml\fR
+only the raw \f(CRmetadata.xml\fR
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery meta \-d app\-shells/bash
+The standard GNU Bourne again shell
+.fi
+.RE
+.SS size
+.LP
+Prints the file count and total bytes of the installed files of each matching package, with the inaccessible count. \f(CR\-b\fR prints only the byte count; \f(CR\-f\fR treats the query as a regular expression.
+.TP
+\f(CR\-b, \-\-bytes\fR
+print the byte count instead of the human\-readable size (in the headed form; piped rows always show bytes)
+.TP
+\f(CR\-f, \-\-full\-regex\fR
+the query is a regular expression
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery size app\-shells/bash
+app\-shells/bash\-5.3_p20\-r1: total(53), inaccessible(0), size(4731596)
+.fi
+.RE
+.SS uses
+.LP
+Shows the USE flags of a package: the final setting and the installed setting. With no flag only the best visible version is shown; \f(CR\-a\fR shows every version; \f(CR\-f\fR also shows forced and masked flags; \f(CR\-i\fR hides the \f(CRl10n_*\fR flags.
+.TP
+\f(CR\-a, \-\-all\fR
+show the flags of every version, not just the best visible one
+.TP
+\f(CR\-f, \-\-forced\-masked\fR
+also show forced and masked flags
+.TP
+\f(CR\-i, \-\-ignore\-l10n\fR
+hide the \f(CRl10n_*\fR flags
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery uses \-f app\-shells/bash
+\-afs
+\-bashlogger
+\-examples
+\-mem\-scramble
++net
++nls
++pgo
+\-plugins
+(+readline)
+\-verify\-sig
+.fi
+.RE
+.SS which
+.LP
+Prints the path of the best visible ebuild of each query: the masked ones too with \f(CR\-m\fR. With \f(CR\-e\fR and text output the path is printed bare.
+.TP
+\f(CR\-m, \-\-include\-masked\fR
+also consider masked versions
+.TP
+\f(CR\-e, \-\-ebuild\fR
+print the path bare
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.RS
+.nf
+$ sestante equery which \-e app\-shells/bash
+/.gentoo/repos/gentoo/app\-shells/bash/bash\-5.3_p20\-r1.ebuild
+.fi
+.RE
+.SH OPTIONS
+.TP
+\f(CR\-q, \-\-quiet\fR
+print bare rows without the \f(CRSearching for\fR headers (automatic when standard output is not a terminal)
+.TP
+\f(CR\-N, \-\-no\-pipe\fR
+keep the headers when standard output is not a terminal
+.TP
+\f(CR\-C, \-\-no\-color, \-\-nocolor, \-\-debug\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-a, \-\-all\-packages\fR
+with \f(CRdepends\fR: needs the repository tree and is not implemented yet
+.TP
+\f(CR\-b, \-\-binpkgs\-missing\fR
+with \f(CRlist\fR: needs the repository tree and is not implemented yet
+.TP
+\f(CR\-I, \-\-exclude\-installed\fR
+with \f(CRhas\fR and \f(CRhasuse\fR: needs the repository tree and is not implemented yet
+.TP
+\f(CR\-o, \-\-overlay\-tree\fR
+with \f(CRhas\fR and \f(CRhasuse\fR: needs the repository tree and is not implemented yet
+.TP
+\f(CR\-p, \-\-portage\-tree\fR
+with \f(CRhas\fR and \f(CRhasuse\fR: needs the repository tree and is not implemented yet
+.TP
+\f(CR\-S, \-\-stablereq\fR
+with \f(CRmeta\fR: needs bug data and is not implemented yet
+.TP
+\f(CR\- \-\-json\fR
+refused by the \f(CRdepgraph\fR and \f(CRmeta\fR modules
+.LP
+Queries starting with \f(CR@\fR are rejected (\f(CRsets are not implemented yet\fR), and the \f(CRconf\fR filter rule of \f(CRfiles \-f\fR answers \f(CRnot implemented yet\fR.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante equery list app\-shells/bash
+app\-shells/bash\-5.3_p20\-r1
+.fi
+.RE
+.RS
+.nf
+$ sestante equery size \-b app\-shells/bash
+app\-shells/bash\-5.3_p20\-r1: total(53), inaccessible(0), size(4731596)
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+global \f(CR\-q\fR, \f(CR\-N\fR, \f(CR\-C\fR \(em supported
+.RS
+bare rows, headers, no color, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRbelongs\fR, \f(CR\-f\fR, \f(CR\-e\fR, \f(CR\-n\fR \(em supported
+.RS
+owner lookup and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRcheck\fR, \f(CR\-f\fR, \f(CR\-o\fR \(em supported
+.RS
+integrity check and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRdepends\fR, \f(CR\-D\fR, \f(CR\-\-depth\fR, \f(CR\-F\fR \(em supported
+.RS
+dependents and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRdepgraph\fR, \f(CR\-A\fR, \f(CR\-M\fR, \f(CR\-U\fR, \f(CR\-l\fR, \f(CR\-\-depth\fR \(em supported
+.RS
+graph walk and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRfiles\fR, \f(CR\-m\fR, \f(CR\-s\fR, \f(CR\-t\fR, \f(CR\-\-tree\fR, \f(CR\-f\fR \(em supported
+.RS
+file listing and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRhas\fR, \f(CR\-\-package\fR, \f(CR\-F\fR \(em supported
+.RS
+environment search and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRhasuse\fR, \f(CR\-F\fR \(em supported
+.RS
+flag search and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRkeywords\fR \(em supported
+.RS
+the same table as \fBeshowkw\fR(1), as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRlist\fR and its flags \(em supported
+.RS
+installed and tree listings, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRmeta\fR and its flags \(em supported
+.RS
+tree metadata like \fBepkginfo\fR(1), as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRsize\fR, \f(CR\-b\fR, \f(CR\-f\fR \(em supported
+.RS
+file sizes and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRuses\fR, \f(CR\-a\fR, \f(CR\-f\fR, \f(CR\-i\fR \(em supported
+.RS
+flag report and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRwhich\fR, \f(CR\-m\fR, \f(CR\-e\fR \(em supported
+.RS
+best ebuild path and its flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+tree\-only options and \f(CRsets\fR \(em missing
+.RS
+rejected with \f(CRneeds the repository tree and is not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CRfiles \-f conf\fR, \f(CRmeta \-S\fR, \f(CR\-\-json\fR in two modules \(em missing
+.RS
+rejected with \f(CRnot implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-no\-color\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-debug\fR, \f(CRmeta \-H\fR, \f(CRlist \-i\fR \(em different
+.RS
+accepted; currently have no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em supported
+.RS
+prints the version, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " eshowkw "(1), " epkginfo "(1)"

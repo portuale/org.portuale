@@ -39,6 +39,7 @@ SECTIONS = (
 
 TITLE_RE = re.compile(r"^#\s+([A-Za-z0-9][\w+.\-]*)\((\d)\)\s+[-\u2013\u2014]\s*(.+?)\s*$")
 SECTION_RE = re.compile(r"^##\s+(.*?)\s*$")
+SUB_RE = re.compile(r"^###\s+(.*?)\s*$")
 FENCE_RE = re.compile(r"^```(.*)$")
 OPT_SEP_RE = re.compile(r"\s+(\u2014|\u2013|--)\s+")
 OPT_FLAG_RE = re.compile(r"(?<![\w-])-{1,2}[A-Za-z]")
@@ -111,8 +112,11 @@ def parse_md(path):
     """Parse a subset Markdown page into a Doc dict.
 
     Doc = {"name", "section", "title", "sections": [(heading, blocks)]}.
-    Blocks are ("para", text), ("opts", [(head, desc)]),
-    ("fence", (info, text)) or ("table", (header, rows)).
+    Blocks are ("para", text), ("opts", [(head, desc)]), ("sub", text),
+    ("fence", (info, text)) or ("table", (header, rows)) — "sub" is a
+    `###` subsection (`.SS` in roff, `<h3>` in HTML) for long pages
+    like `equery` (one per module) and `gemato` (one per subcommand).
+    `####` and deeper are rejected.
     """
     lines = _lines(path)
     n = len(lines)
@@ -180,6 +184,13 @@ def parse_md(path):
         if s.startswith("-") and (s == "-" or s[1] in " \t"):
             flush()
             opts.append(_parse_opt(s, path, lineno))
+            i += 1
+            continue
+        if s.startswith("###"):
+            if s.startswith("####") or not SUB_RE.match(s):
+                raise ManError(path, lineno, "only `###` subsections are supported (no `####`)")
+            flush()
+            cur[1].append(("sub", SUB_RE.match(s).group(1)))
             i += 1
             continue
         if s.startswith("#") or any(r.match(s) for r in BAD_BLOCK_RES):
@@ -314,6 +325,8 @@ def emit_roff(doc, date=None, version=None):
                 if not first:
                     out.append(".LP")
                 out.extend(_roff_text_lines(inline_roff(payload)))
+            elif kind == "sub":
+                out.append(f".SS {inline_roff(payload)}")
             elif kind == "opts":
                 for head, desc in payload:
                     out.append(".TP")
@@ -387,6 +400,8 @@ def emit_html(doc, nav=DEFAULT_NAV):
         for kind, payload in blocks:
             if kind == "para":
                 body.append(f"<p>{inline_html(payload)}</p>")
+            elif kind == "sub":
+                body.append(f'<h3 id="{_slug(payload)}">{inline_html(payload)}</h3>')
             elif kind == "opts":
                 items = "".join(
                     f"<dt>{inline_html(h)}</dt><dd>{inline_html(d)}</dd>" for h, d in payload
@@ -526,7 +541,11 @@ def man_index_json(docs):
                 "path": f"man/{d['name']}.md",
                 "url": f"/man/{d['name']}.html",
                 "title": f"{d['name']}({d['section']}) \u2014 {d['title']}",
-                "h": [[2, h, _slug(h)] for h, _ in d["sections"]],
+                "h": [
+                    [lvl, t, _slug(t)]
+                    for h, _blocks in d["sections"]
+                    for lvl, t in [(2, h)] + [(3, p) for k, p in _blocks if k == "sub"]
+                ],
             }
             for d in _ordered(docs)
         ],

@@ -1,0 +1,174 @@
+.TH GENLOP 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRgenlop\fR lists the merges, unmerges and syncs recorded in \f(CRemerge.log\fR.
+.SH SYNOPSIS
+.RS
+.nf
+usage: genlop [\-e] [\-f LOGFILE]... [\-g] [\-l] [\-r] [\-s|\-S] [\-t] [\-u] [\-n] [\-\-date DATE [\-\-date DATE]] [category/package]...
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRgenlop\fR parses the finished merge and unmerge operations in \f(CRemerge.log\fR (by default \f(CR<root>/var/log/emerge.log\fR, or the files named with \f(CR\-f\fR) and prints the events for the named packages in time order. With \f(CR\-l\fR it lists every merge, with \f(CR\-u\fR every unmerge, with \f(CR\-r\fR the syncs and git pulls instead, and with \f(CR\-t\fR each merge is followed by how long it took. \f(CR\-\-date\fR restricts the events to a date or range. \f(CR\-s\fR matches package names case\-insensitively, \f(CR\-S\fR case\-sensitively.
+.LP
+Exit status is \f(CR0\fR when something was shown, \f(CR1\fR when nothing matched, and \f(CR2\fR for a usage error or an unreadable log.
+.SH OPTIONS
+.TP
+\f(CR\-e\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-f LOGFILE\fR
+read this log file instead of the default; may be given more than once
+.TP
+\f(CR\-g, \-\-gmt\fR
+print the times in UTC instead of local time
+.TP
+\f(CR\-l, \-\-list\fR
+list every merge in the log
+.TP
+\f(CR\-r, \-\-rsync\fR
+list the syncs and git pulls instead of merges
+.TP
+\f(CR\-s, \-\-search\fR
+match package names case\-insensitively
+.TP
+\f(CR\-S\fR
+match package names case\-sensitively
+.TP
+\f(CR\-t, \-\-time\fR
+also print how long each merge took
+.TP
+\f(CR\-u, \-\-unmerge\fR
+list unmerges (with \f(CR\-l\fR, both merges and unmerges)
+.TP
+\f(CR\-n, \-\-nocolor\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\- \-\-date DATE\fR
+only events on this date (or between two dates); takes the date words off the command line
+.TP
+\f(CR\-h, \-?, \-\-help\fR
+print the usage line and exit
+.TP
+\f(CR\-v, \-\-version\fR
+print the version line and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-c, \-\-current\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\-i, \-\-info\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\-p, \-\-pretend\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\-q\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.SH EXAMPLES
+.RS
+.nf
+$ sestante genlop app\-shells/bash
+ * app\-shells/bash
+
+     Sat Feb 22 23:28:51 2025 >>> app\-shells/bash\-5.2_p37
+     Sat Mar 15 09:06:42 2025 >>> app\-shells/bash\-5.2_p37
+     Fri Mar 21 00:43:36 2025 >>> app\-shells/bash\-5.2_p37
+     Sun May 11 15:41:55 2025 >>> app\-shells/bash\-5.2_p37\-r3
+.fi
+.RE
+.LP
+Only the first merges are shown; the full list follows the log on this host, and the dates are in local time.
+.RS
+.nf
+$ sestante genlop \-t app\-shells/bash
+ * app\-shells/bash
+
+     Sat Feb 22 23:28:51 2025 >>> app\-shells/bash\-5.2_p37
+       merge time: 3 minutes and 57 seconds.
+
+     Sat Mar 15 09:06:42 2025 >>> app\-shells/bash\-5.2_p37
+       merge time: 2 minutes and 4 seconds.
+.fi
+.RE
+.RS
+.nf
+$ sestante genlop \-l
+ * packages merged:
+
+     Sat Feb 22 22:50:18 2025 >>> sys\-devel/gnuconfig\-20240728
+     Sat Feb 22 22:50:23 2025 >>> virtual/libintl\-0\-r2
+     Sat Feb 22 22:50:29 2025 >>> virtual/libiconv\-0\-r2
+     Sat Feb 22 22:50:35 2025 >>> dev\-libs/libffi\-3.4.7
+.fi
+.RE
+.LP
+Only the first merges are shown; the log holds tens of thousands of events on this host.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-l\fR, \f(CR\-\-list\fR \(em supported
+.RS
+lists every merge, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-u\fR, \f(CR\-\-unmerge\fR \(em supported
+.RS
+lists unmerges, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-t\fR, \f(CR\-\-time\fR \(em supported
+.RS
+prints the merge time, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-r\fR, \f(CR\-\-rsync\fR \(em supported
+.RS
+lists syncs and git pulls, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-f\fR \(em supported
+.RS
+reads the named log files, oldest first, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-s\fR, \f(CR\-\-search\fR, \f(CR\-S\fR \(em supported
+.RS
+case\-insensitive and case\-sensitive matching, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-g\fR, \f(CR\-\-gmt\fR \(em supported
+.RS
+UTC times, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-date\fR \(em supported
+.RS
+restricts to a date or range, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-e\fR, \f(CR\-n\fR, \f(CR\-\-nocolor\fR \(em different
+.RS
+accepted; currently have no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-i\fR, \f(CR\-p\fR, \f(CR\-q\fR \(em missing
+.RS
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-version\fR \(em supported
+.RS
+prints \f(CRgenlop (sestante), behaviour of genlop 0.30.12\fR, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-?\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qlop "(1)"

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>emaint(1) — check and repair the package manager&#x27;s state files · portuale</title>
+  <meta name="description" content="Manual page for emaint (1): check and repair the package manager&#x27;s state files">
+  <link rel="canonical" href="https://portuale.org/man/emaint.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="emaint">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/emaint.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>emaint(1) — check and repair the package manager&#x27;s state files</h1>
+<h2 id="name">NAME</h2>
+<p><code>emaint</code> checks the package manager&#x27;s own state files and, with <code>--fix</code>, repairs them.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: emaint [-c|--check] [-f|--fix] [-t DAYS] world|cleanresume|cleanconfmem|logs|merges|binhost</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>emaint</code> runs one or more named commands against the state under the root: <code>world</code> checks the world file for entries with no installed package, <code>cleanresume</code> finds stale resume lists, <code>cleanconfmem</code> finds stale config-file backups, <code>logs</code> lists build logs older than the limit, <code>merges</code> checks the merge history, and <code>binhost</code> checks the binary-package index. Giving <code>all</code> runs every command in the order <code>binhost</code>, <code>cleanconfmem</code>, <code>cleanresume</code>, <code>logs</code>, <code>merges</code>, <code>world</code>.</p>
+<p>With neither <code>--check</code> nor <code>--fix</code> the findings are only listed. <code>--check</code> exits <code>1</code> when a command found something stale; <code>--fix</code> removes what can be repaired and reports <code>removed</code> instead of <code>stale</code>. <code>--check</code> and <code>--fix</code> cannot be combined. Package moves (<code>movebin</code>, <code>moveinst</code>) are applied by portuale itself on every run and syncing is out of scope, so those commands are refused. Exit status is <code>0</code> when nothing is wrong or everything was fixed, <code>1</code> when <code>--check</code> found problems, and <code>2</code> for a usage error or a file that cannot be read or written.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-c, --check</code></dt><dd>list the findings and exit <code>1</code> when something is stale</dd></dl>
+<dl class="man-opts"><dt><code>-f, --fix</code></dt><dd>remove what can be repaired, reporting <code>removed</code> instead of <code>stale</code></dd></dl>
+<dl class="man-opts"><dt><code>-t, --time, --clean-logs-older-than DAYS</code></dt><dd>with <code>logs</code>, only files older than <code>DAYS</code> days (default <code>7</code>); <code>0</code> lists every file</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>The <code>movebin</code> and <code>moveinst</code> commands are refused: portuale applies package moves itself on every run. The <code>sync</code> command is refused too: syncing is out of scope for portuale, so for sestante as well.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante emaint --check world</code></pre>
+<p>The world file on this host is clean: the command prints nothing and exits with status <code>0</code>.</p>
+<pre><code>$ sestante emaint --check logs
+logs: stale: /var/log/portage/build/acct-group/adm-0-r3:20250222-224527.log.gz: log file is older than the limit
+logs: stale: /var/log/portage/build/acct-group/adm-0-r3:20250222-225458.log.gz: log file is older than the limit
+logs: stale: /var/log/portage/build/acct-group/adm-0-r3:20250222-225530.log.gz: log file is older than the limit</code></pre>
+<p>Only the first stale logs are shown; the full list follows the log directory on this host. The command exits with status <code>1</code>.</p>
+<pre><code>$ sestante emaint --check binhost
+binhost: stale: /.gentoo/cache/binpkgs/Packages: the index is missing</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-c</code>, <code>--check</code></td><td>supported</td><td>reports stale state with exit <code>1</code>, as in Gentoo (unverified)</td></tr><tr><td><code>-f</code>, <code>--fix</code></td><td>supported</td><td>repairs what can be repaired, as in Gentoo (unverified)</td></tr><tr><td><code>-t</code></td><td>different</td><td>takes days and only affects <code>logs</code>; Gentoo&#x27;s <code>-t</code>/<code>--time</code> behaves differently (unverified)</td></tr><tr><td><code>--clean-logs-older-than</code></td><td>supported</td><td>long form of <code>-t</code> for the log age limit (Gentoo behavior unverified)</td></tr><tr><td><code>world</code>, <code>cleanresume</code>, <code>cleanconfmem</code>, <code>logs</code>, <code>merges</code>, <code>binhost</code>, <code>all</code></td><td>supported</td><td>the state commands, as in Gentoo (unverified)</td></tr><tr><td><code>movebin</code>, <code>moveinst</code>, <code>sync</code></td><td>different</td><td>refused: moves are applied by portuale itself, syncing is out of scope</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="genlop.html">genlop(1)</a>, and the <code>emaint</code> tool from Gentoo portage.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>epkginfo(1) — show information about a package · portuale</title>
+  <meta name="description" content="Manual page for epkginfo (1): show information about a package">
+  <link rel="canonical" href="https://portuale.org/man/epkginfo.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="epkginfo">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/epkginfo.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>epkginfo(1) — show information about a package</h1>
+<h2 id="name">NAME</h2>
+<p><code>epkginfo</code> shows what the repository tree knows about a package: description, keywords, license, maintainer, USE flags and upstream data.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: epkginfo [-d] [-k] [-l] [-m] [-r] [-u] [-U] [-x] &lt;package&gt;...  : show information about a package</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>epkginfo</code> matches each argument against the ebuilds in the repository tree and prints what the tree knows: the maintainers from <code>metadata.xml</code>, the upstream rows (changelog, bug address, remote identifiers), the homepage, the keywords of every version, the license, and the local USE flags with their descriptions. With no display flag the full report is printed; each display flag narrows it to one part. <code>-r</code> lists the keyword table newest-first.</p>
+<p>Matching is by exact <code>category/package</code> or bare package name, with <code>--root=PATH</code> relocating the tree. Exit status is <code>0</code> when every name matched something and <code>1</code> when a name matched no package.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-d, --description</code></dt><dd>only the short description</dd></dl>
+<dl class="man-opts"><dt><code>-k, --keywords</code></dt><dd>only the per-version keyword rows (<code>version:slot: keywords</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-l, --license</code></dt><dd>only the license</dd></dl>
+<dl class="man-opts"><dt><code>-m, --maintainer</code></dt><dd>only the maintainer addresses</dd></dl>
+<dl class="man-opts"><dt><code>-r, --reverse</code></dt><dd>list the keyword table newest-first</dd></dl>
+<dl class="man-opts"><dt><code>-u, --useflags</code></dt><dd>only the local USE flags with their descriptions</dd></dl>
+<dl class="man-opts"><dt><code>-U, --upstream</code></dt><dd>only the upstream rows (changelog, bugs, remote identifiers)</dd></dl>
+<dl class="man-opts"><dt><code>-x, --xml</code></dt><dd>only the raw <code>metadata.xml</code></dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-N, --no-pipe</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-C, --nocolor</code></dt><dd>do not use color (output is never colored)</dd></dl>
+<dl class="man-opts"><dt><code>--color</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>-S, --stablereq</code></dt><dd>needs the bug tracker data and is not implemented yet</dd></dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante epkginfo -d app-shells/bash
+The standard GNU Bourne again shell</code></pre>
+<pre><code>$ sestante epkginfo -l app-shells/bash
+GPL-3+</code></pre>
+<pre><code>$ sestante epkginfo -m app-shells/bash
+base-system@gentoo.org</code></pre>
+<pre><code>$ sestante epkginfo -u app-shells/bash
+bashlogger
+Log ALL commands typed into bash; should ONLY be used in restricted environments such as honeypots
+
+mem-scramble
+Build with custom malloc/free overwriting allocated/freed memory</code></pre>
+<p>Only the first two flags are shown; the full list of bash USE flags follows in the real output.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-d</code>, <code>--description</code></td><td>supported</td><td>short description, as in Gentoo (unverified)</td></tr><tr><td><code>-k</code>, <code>--keywords</code></td><td>supported</td><td>per-version keyword rows, as in Gentoo (unverified)</td></tr><tr><td><code>-l</code>, <code>--license</code></td><td>supported</td><td>license, as in Gentoo (unverified)</td></tr><tr><td><code>-m</code>, <code>--maintainer</code></td><td>supported</td><td>maintainer addresses, as in Gentoo (unverified)</td></tr><tr><td><code>-r</code>, <code>--reverse</code></td><td>supported</td><td>newest version first in the keyword table, as in Gentoo (unverified)</td></tr><tr><td><code>-u</code>, <code>--useflags</code></td><td>supported</td><td>local USE flags with descriptions, as in Gentoo (unverified)</td></tr><tr><td><code>-U</code>, <code>--upstream</code></td><td>supported</td><td>upstream rows, as in Gentoo (unverified)</td></tr><tr><td><code>-x</code>, <code>--xml</code></td><td>supported</td><td>raw <code>metadata.xml</code>, as in Gentoo (unverified)</td></tr><tr><td><code>-q</code>, <code>--quiet</code>, <code>-N</code>, <code>--no-pipe</code></td><td>different</td><td>accepted; currently have no visible effect</td></tr><tr><td><code>-C</code>, <code>--nocolor</code>, <code>--color</code></td><td>different</td><td>accepted; output is never colored</td></tr><tr><td><code>-S</code>, <code>--stablereq</code></td><td>missing</td><td>rejected with <code>needs the bug tracker data and is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="equery.html">equery(1)</a>, and the <code>epkginfo</code> tool from Gentoo app-portage/epkginfo.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>euse(1) — describe USE flags and show where they are set · portuale</title>
+  <meta name="description" content="Manual page for euse (1): describe USE flags and show where they are set">
+  <link rel="canonical" href="https://portuale.org/man/euse.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="euse">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/euse.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>euse(1) — describe USE flags and show where they are set</h1>
+<h2 id="name">NAME</h2>
+<p><code>euse</code> describes USE flags, lists the installed packages using them, or shows the active ones. It never writes configuration files.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: euse [-g|-l] -i|-I|-a [flag...]  : describe USE flags (-i), with the installed packages that use them (-I), or show the active ones (-a)</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>euse</code> reads the global and local USE flag descriptions from the repository and the active settings from the root. Exactly one mode is required: <code>-i</code> describes each named flag, <code>-I</code> adds the installed packages whose recorded <code>IUSE</code> has the flag, and <code>-a</code> prints the active setting of each named flag. <code>-g</code> and <code>-l</code> restrict the descriptions to global or local ones; by default both are shown.</p>
+<p>The forms that would edit <code>make.conf</code> or <code>package.use</code> are refused: this tool only reads, never writes. Exit status is <code>0</code> when something was shown, <code>1</code> when nothing matched, and <code>2</code> for a usage error or an unreadable database.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-i, --info</code></dt><dd>describe each named flag (global and local descriptions)</dd></dl>
+<dl class="man-opts"><dt><code>-I, --info-installed</code></dt><dd>describe each named flag and list the installed packages using it</dd></dl>
+<dl class="man-opts"><dt><code>-a, --active</code></dt><dd>show the active setting of each named flag</dd></dl>
+<dl class="man-opts"><dt><code>-g, --global</code></dt><dd>only global flag descriptions</dd></dl>
+<dl class="man-opts"><dt><code>-l, --local</code></dt><dd>only local flag descriptions</dd></dl>
+<dl class="man-opts"><dt><code>-v</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>-E, --enable</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
+<dl class="man-opts"><dt><code>-D, --disable</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
+<dl class="man-opts"><dt><code>-R, --remove</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
+<dl class="man-opts"><dt><code>-P, --prune</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
+<dl class="man-opts"><dt><code>-p, --package</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante euse -i readline
+global use flags (searching: readline)
+************************************************************
+[+  D   ] readline - Enable support for libreadline, a GNU line-editing library that almost everyone wants
+
+local use flags (searching: readline)
+************************************************************
+[+  D   ] readline
+    dev-libs/libpcre: Add support for command line editing to pcretest,</code></pre>
+<pre><code>$ sestante euse -I readline
+global use flags (searching: readline)
+************************************************************
+[+  D   ] readline - Enable support for libreadline, a GNU line-editing library that almost everyone wants
+
+Installed packages matching this USE flag: 
+app-crypt/gnupg-2.5.24-r2</code></pre>
+<p>Only the first matching installed package is shown; the full list follows the installed database on this host.</p>
+<pre><code>$ sestante euse -a readline
+readline            [+  D   ]</code></pre>
+<pre><code>$ sestante euse -E readline
+euse: this tool does not edit make.conf or package.use; edit them by hand</code></pre>
+<p>The last example exits with status <code>2</code>.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-i</code>, <code>--info</code></td><td>supported</td><td>flag descriptions, as in Gentoo (unverified)</td></tr><tr><td><code>-I</code>, <code>--info-installed</code></td><td>supported</td><td>descriptions plus installed users, as in Gentoo (unverified)</td></tr><tr><td><code>-a</code>, <code>--active</code></td><td>supported</td><td>active settings, as in Gentoo (unverified)</td></tr><tr><td><code>-g</code>, <code>--global</code>, <code>-l</code>, <code>--local</code></td><td>supported</td><td>restrict to global or local descriptions, as in Gentoo (unverified)</td></tr><tr><td><code>-v</code></td><td>different</td><td>accepted; currently has no visible effect</td></tr><tr><td><code>-E</code>, <code>-D</code>, <code>-R</code>, <code>-P</code>, <code>-p</code></td><td>different</td><td>Gentoo edits configuration files; sestante refuses and never writes</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>supported</td><td>prints the version, as in Gentoo (unverified)</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="quse.html">quse(1)</a>, and the <code>euse</code> tool from Gentoo app-portage/euse.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

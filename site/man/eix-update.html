@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eix-update(1) — write the eix database from the repositories · portuale</title>
+  <meta name="description" content="Manual page for eix-update (1): write the eix database from the repositories">
+  <link rel="canonical" href="https://portuale.org/man/eix-update.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="eix-update">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/eix-update.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>eix-update(1) — write the eix database from the repositories</h1>
+<h2 id="name">NAME</h2>
+<p><code>eix-update</code> scans the configured repositories and writes the eix database file that <a href="eix.html">eix(1)</a> searches.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: eix-update [-q] [-o FILE]  : write the eix database from the repositories</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>eix-update</code> walks every repository configured for the root, sources each ebuild for its metadata (<code>DESCRIPTION</code>, <code>HOMEPAGE</code>, <code>LICENSE</code>, <code>IUSE</code>, dependencies and the rest), and writes the result as the eix database. The default location is <code>&lt;root&gt;/var/cache/eix/portage.eix</code>; <code>-o</code> chooses another file. The new database is written beside the target and renamed over it, so a reader never sees half a file.</p>
+<p>Ebuilds that fail to source are skipped with a warning on standard error and listed from the cache when one exists. Without <code>-q</code> the command prints how many packages were written. Exit status is <code>0</code> when the database was written and <code>2</code> for a usage error or an unreadable repository.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>print nothing on success; warnings still go to standard error</dd></dl>
+<dl class="man-opts"><dt><code>-o, --output FILE</code></dt><dd>write the database to <code>FILE</code> instead of the default location</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>- -x</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -m</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -a</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -w</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -H</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -s</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -S</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -r</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -R</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -F</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -L</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -d</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -D</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -t</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -u</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -e</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -U</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -V</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -n</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --exclude-overlay</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --method</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --add-overlay</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --override-method</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --repo-name</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --test-non-matching</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante eix-update -o /tmp/eix-demo.eix 2&gt;/dev/null
+Wrote 19510 packages to /tmp/eix-demo.eix</code></pre>
+<p>The redirections hide the sourcing warnings, which go to standard error; the <code>Wrote</code> line is the standard output. The package count follows the repositories on this host.</p>
+<pre><code>$ sestante eix-update -q -o /tmp/eix-quiet.eix 2&gt;/dev/null</code></pre>
+<p>The second example prints nothing and exits with status <code>0</code> when the database was written.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-q</code>, <code>--quiet</code></td><td>supported</td><td>suppresses the <code>Wrote</code> line, as in Gentoo (unverified)</td></tr><tr><td><code>-o</code>, <code>--output</code></td><td>supported</td><td>chooses the database file, as in Gentoo (unverified)</td></tr><tr><td><code>-x</code>, <code>-m</code>, <code>-a</code>, <code>-w</code>, <code>-H</code>, <code>-s</code>, <code>-S</code>, <code>-r</code>, <code>-R</code>, <code>-F</code>, <code>-L</code>, <code>-d</code>, <code>-D</code>, <code>-t</code>, <code>-u</code>, <code>-e</code>, <code>-U</code>, <code>-V</code>, <code>-n</code></td><td>missing</td><td>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>--exclude-overlay</code>, <code>--method</code>, <code>--add-overlay</code>, <code>--override-method</code>, <code>--repo-name</code>, <code>--test-non-matching</code></td><td>missing</td><td>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="eix.html">eix(1)</a>, and the <code>eix-update</code> tool from Gentoo app-portage/eix.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

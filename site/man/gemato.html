@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gemato(1) — verify, hash and write Manifest trees · portuale</title>
+  <meta name="description" content="Manual page for gemato (1): verify, hash and write Manifest trees">
+  <link rel="canonical" href="https://portuale.org/man/gemato.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="gemato">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/gemato.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>gemato(1) — verify, hash and write Manifest trees</h1>
+<h2 id="name">NAME</h2>
+<p><code>gemato</code> verifies a full-tree Manifest, hashes files, checks OpenPGP signatures, and creates and updates Manifest trees. <code>gpg-wrap</code> is refused.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: gemato &lt;command&gt; [options] [args]
+commands: verify [-s] [-k] [-K KEYS] [-P] [-x] [--require-secure-hashes] [PATH...]
+          hash [-H HASHES] [FILE...]
+          openpgp-verify [-K KEYS] [FILE...]
+          openpgp-verify-detached [-K KEYS] SIG DATA
+create|update [-p PROFILE] [-H HASHES] [-s [-k KEY]] [-S] [-c N] [-f] [-t] [-i] [-x] [PATH...]
+gpg-wrap is not implemented</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>gemato</code> works on Gentoo Manifest trees: <code>verify</code> checks every file under each <code>PATH</code> (default <code>.</code>) against its Manifest, <code>hash</code> prints a Manifest line per file, <code>openpgp-verify</code> checks clear-signed files and detached signatures, and <code>create</code> writes fresh Manifests while <code>update</code> refreshes them in place. A missing top-level Manifest fails verification; tampered files are listed with the expected and actual digests.</p>
+<p>The subcommands, each with its own flags and one example:</p>
+<h3 id="verify">verify</h3>
+<p>Checks the files under each <code>PATH</code> against the Manifests above them. Without a <code>PATH</code> the current directory is checked.</p>
+<dl class="man-opts"><dt><code>-s</code></dt><dd>fail when the top-level Manifest is not signed</dd></dl>
+<dl class="man-opts"><dt><code>-k</code></dt><dd>keep going after a failure instead of stopping at the first one</dd></dl>
+<dl class="man-opts"><dt><code>-K, --keys KEYS</code></dt><dd>verify signatures against the key file <code>KEYS</code></dd></dl>
+<dl class="man-opts"><dt><code>-P</code></dt><dd>skip the signature check</dd></dl>
+<dl class="man-opts"><dt><code>-x</code></dt><dd>stay on one filesystem</dd></dl>
+<dl class="man-opts"><dt><code>-j</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-q</code></dt><dd>print nothing; the exit status alone tells whether everything verified</dd></dl>
+<dl class="man-opts"><dt><code>-R, -W</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --require-secure-hashes</code></dt><dd>fail when a Manifest uses a hash that is not secure</dd></dl>
+<dl class="man-opts"><dt><code>- --no-require-secure-hashes</code></dt><dd>allow Manifests with hashes that are not secure</dd></dl>
+<dl class="man-opts"><dt><code>- --keyserver, --proxy, --timeout</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --debug</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage summary and exit</dd></dl>
+<pre><code>$ rm -rf /tmp/gmdemo &amp;&amp; mkdir -p /tmp/gmdemo &amp;&amp; echo &quot;data one&quot; &gt; /tmp/gmdemo/a.txt &amp;&amp; sestante gemato create -H SHA256 -q /tmp/gmdemo &amp;&amp; sestante gemato verify /tmp/gmdemo
+verified /tmp/gmdemo: 1 files checked</code></pre>
+<h3 id="hash">hash</h3>
+<p>Prints one Manifest <code>DATA</code> line per file: the name, the size, and every digest. <code>-</code> reads standard input and is shown as <code>STDIN</code>.</p>
+<dl class="man-opts"><dt><code>-H, -h, --hashes HASHES</code></dt><dd>blank- or comma-separated hash names (default <code>BLAKE2B SHA512</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-q</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --debug</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --help</code></dt><dd>print the usage summary and exit</dd></dl>
+<pre><code>$ echo hello &gt; /tmp/sig-test.txt &amp;&amp; sestante gemato hash -H SHA256 /tmp/sig-test.txt
+DATA /tmp/sig-test.txt 6 SHA256 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03</code></pre>
+<h3 id="openpgp-verify">openpgp-verify</h3>
+<p>Checks the clear signatures of the named files (or standard input when none is given) with the system <code>gpg</code>.</p>
+<dl class="man-opts"><dt><code>-K KEYS</code></dt><dd>verify against the key file <code>KEYS</code></dd></dl>
+<dl class="man-opts"><dt><code>-q</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-R, -W</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --keyserver, --proxy, --timeout</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --debug</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --help</code></dt><dd>print the usage summary and exit</dd></dl>
+<pre><code>$ echo hello &gt; /tmp/sig-test.txt &amp;&amp; sestante gemato openpgp-verify /tmp/sig-test.txt
+/tmp/sig-test.txt: no signature found: gpg: no valid OpenPGP data found.; gpg: the signature could not be verified.; Please remember that the signature file (.sig or .asc); should be the first file given on the command line.</code></pre>
+<p>The example exits with status <code>1</code>: the file carries no signature, so there is nothing to verify.</p>
+<h3 id="openpgp-verify-detached">openpgp-verify-detached</h3>
+<p>Checks the detached signature <code>SIG</code> against the data file <code>DATA</code> with the system <code>gpg</code>.</p>
+<dl class="man-opts"><dt><code>-K KEYS</code></dt><dd>verify against the key file <code>KEYS</code></dd></dl>
+<dl class="man-opts"><dt><code>-q</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-R, -W</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --keyserver, --proxy, --timeout</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --debug</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --help</code></dt><dd>print the usage summary and exit</dd></dl>
+<pre><code>$ sestante gemato openpgp-verify-detached /tmp/sig-test.txt
+gemato: openpgp-verify-detached needs SIG and DATA</code></pre>
+<p>The example exits with status <code>2</code>: the subcommand needs exactly the two paths <code>SIG DATA</code>.</p>
+<h3 id="create">create</h3>
+<p>Writes fresh Manifests under each <code>PATH</code> (default <code>.</code>), hashing every file. Either <code>-p</code> or <code>-H</code> is required; without one the command fails. A signed top-level Manifest needs <code>-s</code> (and optionally <code>-k</code>); without signing the Manifest is written unsigned.</p>
+<dl class="man-opts"><dt><code>-p PROFILE</code></dt><dd>Manifest profile: <code>default</code>, <code>ebuild</code> or <code>old-ebuild</code></dd></dl>
+<dl class="man-opts"><dt><code>-H HASHES</code></dt><dd>blank- or comma-separated hash names, for example <code>-H SHA256</code></dd></dl>
+<dl class="man-opts"><dt><code>-s</code></dt><dd>sign the top-level Manifest with the system <code>gpg</code></dd></dl>
+<dl class="man-opts"><dt><code>-k KEY</code></dt><dd>the key to sign with (only with <code>-s</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-S</code></dt><dd>accepted on its own; rejected together with <code>-s</code></dd></dl>
+<dl class="man-opts"><dt><code>-c N</code></dt><dd>compress files of <code>N</code> bytes or more</dd></dl>
+<dl class="man-opts"><dt><code>-C FORMAT</code></dt><dd>compression format, <code>gz</code> only</dd></dl>
+<dl class="man-opts"><dt><code>-f</code></dt><dd>rewrite the Manifests even when nothing changed</dd></dl>
+<dl class="man-opts"><dt><code>-t</code></dt><dd>write <code>TIMESTAMP</code> entries into the top-level Manifest</dd></dl>
+<dl class="man-opts"><dt><code>-x</code></dt><dd>stay on one filesystem</dd></dl>
+<dl class="man-opts"><dt><code>-j</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-q</code></dt><dd>print nothing on success</dd></dl>
+<dl class="man-opts"><dt><code>-R, -W</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --require-secure-hashes</code></dt><dd>fail when asked to write with a hash that is not secure</dd></dl>
+<dl class="man-opts"><dt><code>- --no-require-secure-hashes</code></dt><dd>allow writing with hashes that are not secure</dd></dl>
+<dl class="man-opts"><dt><code>- --keyserver, --proxy, --timeout</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --debug</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage summary and exit</dd></dl>
+<pre><code>$ rm -rf /tmp/gmdemo &amp;&amp; mkdir -p /tmp/gmdemo &amp;&amp; echo &quot;data one&quot; &gt; /tmp/gmdemo/a.txt &amp;&amp; sestante gemato create -H SHA256 /tmp/gmdemo
+/tmp/gmdemo: 1 Manifests written, 0 unchanged, 1 files hashed, 0 reused</code></pre>
+<h3 id="update">update</h3>
+<p>Refreshes the Manifests under each <code>PATH</code> (default <code>.</code>) in place: only changed files are rehashed. Refuses a <code>PATH</code> below the top-level Manifest (run at the top instead), and refuses to write a signed Manifest unsigned (use <code>-s</code> to sign it). <code>-i</code> needs a <code>TIMESTAMP</code> in the top-level Manifest and is an <code>update</code> option only.</p>
+<dl class="man-opts"><dt><code>-p PROFILE</code></dt><dd>Manifest profile: <code>default</code>, <code>ebuild</code> or <code>old-ebuild</code></dd></dl>
+<dl class="man-opts"><dt><code>-H HASHES</code></dt><dd>blank- or comma-separated hash names, for example <code>-H SHA256</code></dd></dl>
+<dl class="man-opts"><dt><code>-s</code></dt><dd>sign the top-level Manifest with the system <code>gpg</code></dd></dl>
+<dl class="man-opts"><dt><code>-k KEY</code></dt><dd>the key to sign with (only with <code>-s</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-S</code></dt><dd>accepted on its own; rejected together with <code>-s</code></dd></dl>
+<dl class="man-opts"><dt><code>-c N</code></dt><dd>compress files of <code>N</code> bytes or more</dd></dl>
+<dl class="man-opts"><dt><code>-C FORMAT</code></dt><dd>compression format, <code>gz</code> only</dd></dl>
+<dl class="man-opts"><dt><code>-f</code></dt><dd>rewrite the Manifests even when nothing changed</dd></dl>
+<dl class="man-opts"><dt><code>-t</code></dt><dd>write <code>TIMESTAMP</code> entries into the top-level Manifest</dd></dl>
+<dl class="man-opts"><dt><code>-i</code></dt><dd>incremental update using the top-level <code>TIMESTAMP</code> (<code>update</code> only)</dd></dl>
+<dl class="man-opts"><dt><code>-x</code></dt><dd>stay on one filesystem</dd></dl>
+<dl class="man-opts"><dt><code>-j</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-q</code></dt><dd>print nothing on success</dd></dl>
+<dl class="man-opts"><dt><code>-R, -W</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --require-secure-hashes</code></dt><dd>fail when asked to write with a hash that is not secure</dd></dl>
+<dl class="man-opts"><dt><code>- --no-require-secure-hashes</code></dt><dd>allow writing with hashes that are not secure</dd></dl>
+<dl class="man-opts"><dt><code>- --keyserver, --proxy, --timeout</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --debug</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage summary and exit</dd></dl>
+<pre><code>$ rm -rf /tmp/gmdemo &amp;&amp; mkdir -p /tmp/gmdemo &amp;&amp; echo &quot;data one&quot; &gt; /tmp/gmdemo/a.txt &amp;&amp; sestante gemato create -H SHA256 -q /tmp/gmdemo &amp;&amp; echo &quot;data two&quot; &gt; /tmp/gmdemo/b.txt &amp;&amp; sestante gemato update -H SHA256 /tmp/gmdemo
+/tmp/gmdemo: 1 Manifests written, 0 unchanged, 2 files hashed, 0 reused</code></pre>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage summary and exit</dd></dl>
+<p>Every other flag belongs to one subcommand; see the subsections above. <code>gemato</code> takes no global flags besides <code>-h</code> (and <code>help</code>).</p>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>The <code>gpg-wrap</code> command is refused: <code>gpg-wrap is not implemented</code> (Gentoo behavior unverified).</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ echo hello &gt; /tmp/sig-test.txt &amp;&amp; sestante gemato hash /tmp/sig-test.txt
+DATA /tmp/sig-test.txt 6 BLAKE2B f60ce482e5cc1229f39d71313171a8d9f4ca3a87d066bf4b205effb528192a75f14f3271e2c1a90e1de53f275b4d4793eef2f5e31ea90d2ce29d2e481c36435f SHA512 e7c22b994c59d9cf2b48e549b1e24666636045930d3da7c1acb299d1c3b7f931f94aae41edda2c2b207a36e10f8bcb8d45223e54878f5b316e7ce3b6bc019629</code></pre>
+<pre><code>$ rm -rf /tmp/gmdemo &amp;&amp; mkdir -p /tmp/gmdemo &amp;&amp; echo &quot;data one&quot; &gt; /tmp/gmdemo/a.txt &amp;&amp; sestante gemato create -H SHA256 -q /tmp/gmdemo &amp;&amp; sestante gemato verify -q /tmp/gmdemo</code></pre>
+<p>The second example prints nothing and exits with status <code>0</code> when every file verified.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>verify</code></td><td>supported</td><td>checks files against Manifests, as in Gentoo (unverified)</td></tr><tr><td><code>hash</code></td><td>supported</td><td>prints Manifest <code>DATA</code> lines, as in Gentoo (unverified)</td></tr><tr><td><code>openpgp-verify</code>, <code>openpgp-verify-detached</code></td><td>supported</td><td>checks signatures with the system <code>gpg</code>, as in Gentoo (unverified)</td></tr><tr><td><code>create</code>, <code>update</code></td><td>supported</td><td>writes and refreshes Manifests, as in Gentoo (unverified)</td></tr><tr><td><code>-s</code>, <code>-k KEY</code></td><td>supported</td><td>signs the Manifest, as in Gentoo (unverified)</td></tr><tr><td><code>-P</code>, <code>-x</code>, <code>-q</code>, <code>-K KEYS</code></td><td>supported</td><td>skip signatures, one filesystem, quiet, key file, as in Gentoo (unverified)</td></tr><tr><td><code>-p PROFILE</code>, <code>-H HASHES</code>, <code>-c N</code>, <code>-C FORMAT</code>, <code>-f</code>, <code>-t</code>, <code>-i</code></td><td>supported</td><td>profile, hashes, compression, force, timestamp, incremental, as in Gentoo (unverified)</td></tr><tr><td><code>-j</code>, <code>-R</code>, <code>-W</code>, <code>--keyserver</code>, <code>--proxy</code>, <code>--timeout</code></td><td>different</td><td>accepted; currently change nothing</td></tr><tr><td><code>--require-secure-hashes</code>, <code>--no-require-secure-hashes</code></td><td>supported</td><td>controls insecure hashes, as in Gentoo (unverified)</td></tr><tr><td><code>gpg-wrap</code></td><td>missing</td><td>refused with <code>gpg-wrap is not implemented</code> (Gentoo behavior unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage summary, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="qmanifest.html">qmanifest(1)</a>, and the <code>gemato</code> tool from Gentoo app-portage/gemato.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+.TH EMAINT 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRemaint\fR checks the package manager's own state files and, with \f(CR\-\-fix\fR, repairs them.
+.SH SYNOPSIS
+.RS
+.nf
+usage: emaint [\-c|\-\-check] [\-f|\-\-fix] [\-t DAYS] world|cleanresume|cleanconfmem|logs|merges|binhost
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRemaint\fR runs one or more named commands against the state under the root: \f(CRworld\fR checks the world file for entries with no installed package, \f(CRcleanresume\fR finds stale resume lists, \f(CRcleanconfmem\fR finds stale config\-file backups, \f(CRlogs\fR lists build logs older than the limit, \f(CRmerges\fR checks the merge history, and \f(CRbinhost\fR checks the binary\-package index. Giving \f(CRall\fR runs every command in the order \f(CRbinhost\fR, \f(CRcleanconfmem\fR, \f(CRcleanresume\fR, \f(CRlogs\fR, \f(CRmerges\fR, \f(CRworld\fR.
+.LP
+With neither \f(CR\-\-check\fR nor \f(CR\-\-fix\fR the findings are only listed. \f(CR\-\-check\fR exits \f(CR1\fR when a command found something stale; \f(CR\-\-fix\fR removes what can be repaired and reports \f(CRremoved\fR instead of \f(CRstale\fR. \f(CR\-\-check\fR and \f(CR\-\-fix\fR cannot be combined. Package moves (\f(CRmovebin\fR, \f(CRmoveinst\fR) are applied by portuale itself on every run and syncing is out of scope, so those commands are refused. Exit status is \f(CR0\fR when nothing is wrong or everything was fixed, \f(CR1\fR when \f(CR\-\-check\fR found problems, and \f(CR2\fR for a usage error or a file that cannot be read or written.
+.SH OPTIONS
+.TP
+\f(CR\-c, \-\-check\fR
+list the findings and exit \f(CR1\fR when something is stale
+.TP
+\f(CR\-f, \-\-fix\fR
+remove what can be repaired, reporting \f(CRremoved\fR instead of \f(CRstale\fR
+.TP
+\f(CR\-t, \-\-time, \-\-clean\-logs\-older\-than DAYS\fR
+with \f(CRlogs\fR, only files older than \f(CRDAYS\fR days (default \f(CR7\fR); \f(CR0\fR lists every file
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+The \f(CRmovebin\fR and \f(CRmoveinst\fR commands are refused: portuale applies package moves itself on every run. The \f(CRsync\fR command is refused too: syncing is out of scope for portuale, so for sestante as well.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante emaint \-\-check world
+.fi
+.RE
+.LP
+The world file on this host is clean: the command prints nothing and exits with status \f(CR0\fR.
+.RS
+.nf
+$ sestante emaint \-\-check logs
+logs: stale: /var/log/portage/build/acct\-group/adm\-0\-r3:20250222\-224527.log.gz: log file is older than the limit
+logs: stale: /var/log/portage/build/acct\-group/adm\-0\-r3:20250222\-225458.log.gz: log file is older than the limit
+logs: stale: /var/log/portage/build/acct\-group/adm\-0\-r3:20250222\-225530.log.gz: log file is older than the limit
+.fi
+.RE
+.LP
+Only the first stale logs are shown; the full list follows the log directory on this host. The command exits with status \f(CR1\fR.
+.RS
+.nf
+$ sestante emaint \-\-check binhost
+binhost: stale: /.gentoo/cache/binpkgs/Packages: the index is missing
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-\-check\fR \(em supported
+.RS
+reports stale state with exit \f(CR1\fR, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-f\fR, \f(CR\-\-fix\fR \(em supported
+.RS
+repairs what can be repaired, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-t\fR \(em different
+.RS
+takes days and only affects \f(CRlogs\fR; Gentoo's \f(CR\-t\fR/\f(CR\-\-time\fR behaves differently (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-clean\-logs\-older\-than\fR \(em supported
+.RS
+long form of \f(CR\-t\fR for the log age limit (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CRworld\fR, \f(CRcleanresume\fR, \f(CRcleanconfmem\fR, \f(CRlogs\fR, \f(CRmerges\fR, \f(CRbinhost\fR, \f(CRall\fR \(em supported
+.RS
+the state commands, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRmovebin\fR, \f(CRmoveinst\fR, \f(CRsync\fR \(em different
+.RS
+refused: moves are applied by portuale itself, syncing is out of scope
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " genlop "(1)"

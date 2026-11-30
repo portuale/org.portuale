@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>imlate(1) — find packages that are late on an architecture · portuale</title>
+  <meta name="description" content="Manual page for imlate (1): find packages that are late on an architecture">
+  <link rel="canonical" href="https://portuale.org/man/imlate.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="imlate">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/imlate.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>imlate(1) — find packages that are late on an architecture</h1>
+<h2 id="name">NAME</h2>
+<p><code>imlate</code> lists packages whose newest version is not yet stable (or keyworded) on the main architecture although the target architecture has it.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: imlate [-m ARCH] [-t ARCH] [--mtime DAYS] [-s] [-k] [-M MAINTAINER] [-C CATEGORIES] [-f FILE] [package]...  : find packages that are late on an architecture
+  -f, --file FILE        write the result into FILE [stdout]
+  -m, --main ARCH        set the main architecture [amd64]
+  -t, --target ARCH      set the target architecture [x86]
+  --mtime DAYS           minimum age of the ebuild in days [30]
+  -s, --stable           show only stable candidates
+  -k, --keyword          show only keyword candidates (-s and -k together is the default)
+  -M, --maintainer M     show only packages of that maintainer
+  -C, --category, --categories CATS  only these categories (comma separated)
+  --version              show the version
+  -h, --help             show this help</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>imlate</code> reads the repository tree and compares, for every package, the best version stable (or keyworded) on the target architecture with the newest version stable (or keyworded) on the main architecture. A package is late when the target is ahead: the report shows the maintainer&#x27;s version against the best version. Only ebuilds older than <code>--mtime</code> days count, so brand-new versions do not flood the report. With no <code>-s</code> or <code>-k</code> both stable and keyword candidates are shown.</p>
+<p>Exit status is <code>0</code> when the report was written and <code>2</code> for a usage error or an unreadable tree.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-m, --main ARCH</code></dt><dd>the main architecture (default <code>amd64</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-t, --target ARCH</code></dt><dd>the target architecture (default <code>x86</code>)</dd></dl>
+<dl class="man-opts"><dt><code>- --mtime DAYS</code></dt><dd>minimum age of the ebuild in days (default <code>30</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-s, --stable</code></dt><dd>show only stable candidates</dd></dl>
+<dl class="man-opts"><dt><code>-k, --keyword</code></dt><dd>show only keyword candidates</dd></dl>
+<dl class="man-opts"><dt><code>-M, --maintainer M</code></dt><dd>show only packages of that maintainer</dd></dl>
+<dl class="man-opts"><dt><code>-C, --category, --categories CATS</code></dt><dd>only these categories (comma separated)</dd></dl>
+<dl class="man-opts"><dt><code>-f, --file FILE</code></dt><dd>write the result into <code>FILE</code> instead of standard output</dd></dl>
+<dl class="man-opts"><dt><code>- --version</code></dt><dd>print the version and exit</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None: every flag from the usage line is supported.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante imlate -C app-shells
+Generated on: Mon Nov 30 00:27:49 GMT 2026
+============================================================
+0 Stable and 0 Keyword(~) candidates for &#x27;gentoo&#x27; on &#x27;amd64&#x27;
+============================================================
+
+category/package[:SLOT]) our version best version
+-------------------------------------------------</code></pre>
+<p>On this host no <code>app-shells</code> package is late; the report body after the dashes is empty. The date line follows the host clock.</p>
+<pre><code>$ sestante imlate -s -C app-shells
+Generated on: Mon Nov 30 00:27:49 GMT 2026
+===========================================
+0 Stable candidates for &#x27;gentoo&#x27; on &#x27;amd64&#x27;
+===========================================
+
+category/package[:SLOT]) our version best version
+-------------------------------------------------</code></pre>
+<pre><code>$ sestante imlate -C app-shells -f /tmp/imlate-out.txt</code></pre>
+<p>With <code>-f</code> the table goes to the file and the command prints nothing; <code>/tmp/imlate-out.txt</code> then holds the full report including the column headings.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-m</code>, <code>--main</code></td><td>supported</td><td>sets the main architecture, as in Gentoo (unverified)</td></tr><tr><td><code>-t</code>, <code>--target</code></td><td>supported</td><td>sets the target architecture, as in Gentoo (unverified)</td></tr><tr><td><code>--mtime</code></td><td>supported</td><td>minimum ebuild age in days, as in Gentoo (unverified)</td></tr><tr><td><code>-s</code>, <code>--stable</code>, <code>-k</code>, <code>--keyword</code></td><td>supported</td><td>restrict to stable or keyword candidates, as in Gentoo (unverified)</td></tr><tr><td><code>-M</code>, <code>--maintainer</code></td><td>supported</td><td>restrict to one maintainer, as in Gentoo (unverified)</td></tr><tr><td><code>-C</code>, <code>--category</code>, <code>--categories</code></td><td>supported</td><td>restrict to categories, as in Gentoo (unverified)</td></tr><tr><td><code>-f</code>, <code>--file</code></td><td>supported</td><td>writes the report to a file, as in Gentoo (unverified)</td></tr><tr><td><code>--version</code></td><td>supported</td><td>prints the version, as in Gentoo (unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="eshowkw.html">eshowkw(1)</a>, and the <code>imlate</code> tool from Gentoo app-portage/imlate.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

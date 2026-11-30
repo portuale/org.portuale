@@ -1,0 +1,272 @@
+.TH EIX 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CReix\fR searches the index file written by \fBeix\-update\fR(1) for packages matching the given patterns.
+.SH SYNOPSIS
+.RS
+.nf
+usage: eix [options] [PATTERN]...  : search the eix database
+.fi
+.RE
+.SH DESCRIPTION
+\f(CReix\fR matches each pattern against the packages in the eix database (by default \f(CR<root>/var/cache/eix/portage.eix\fR; see \f(CR\-\-cache\-file\fR) and prints the matches in the normal multi\-line form, one line per package with \f(CR\-c\fR, or as bare names with \f(CR\-#\fR. Field flags (\f(CR\-s\fR, \f(CR\-S\fR, \f(CR\-A\fR, \f(CR\-C\fR, \f(CR\-H\fR, \f(CR\-L\fR) choose which fields a pattern is tried on; without one the name is searched. Match flags (\f(CR\-r\fR, \f(CR\-\-regex\-case\fR, \f(CR\-e\fR, \f(CR\-z\fR, \f(CR\-b\fR, \f(CR\-\-end\fR) choose how the pattern matches; the default is a case\-insensitive regular expression, and the flags before a pattern belong to that pattern, so one invocation can mix exact and fuzzy tests. A package must pass every test.
+.LP
+Installed versions, slots, USE flags and mask reasons come from the installed\-package database (VDB) and the profile when available. Exit status is \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH OPTIONS
+.TP
+\f(CR\-n, \-\-nocolor\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-q, \-\-quiet\fR
+print nothing; the exit status alone tells whether something matched
+.TP
+\f(CR\-c, \-\-compact\fR
+print one line per package instead of the normal multi\-line form
+.TP
+\f(CR\-N, \-\-normal\fR
+print the normal multi\-line form even when \f(CR\-c\fR is also given
+.TP
+\f(CR\-l, \-\-versionlines\fR
+in the normal form, print one version per line with its USE flags
+.TP
+\f(CR\-I, \-\-installed\fR
+only consider installed packages
+.TP
+\f(CR\-s, \-\-name\fR
+try the pattern on the package name
+.TP
+\f(CR\-S, \-\-description\fR
+try the pattern on the description
+.TP
+\f(CR\-A, \-\-category\-name\fR
+try the pattern on \f(CRcategory/name\fR
+.TP
+\f(CR\-C, \-\-category\fR
+try the pattern on the category
+.TP
+\f(CR\-H, \-\-homepage\fR
+try the pattern on the homepage
+.TP
+\f(CR\-L, \-\-license\fR
+try the pattern on the license
+.TP
+\f(CR\-r, \-\-regex\fR
+the pattern is a regular expression (the default)
+.TP
+\f(CR\- \-\-regex\-case\fR
+the regular expression is case\-sensitive (otherwise it is not)
+.TP
+\f(CR\-e, \-\-exact\fR
+the pattern must equal the whole field
+.TP
+\f(CR\-z, \-\-substring\fR
+the pattern must occur inside the field
+.TP
+\f(CR\-b, \-\-begin\fR
+the field must start with the pattern
+.TP
+\f(CR\- \-\-end\fR
+the field must end with the pattern
+.TP
+\f(CR\- \-\-cache\-file FILE\fR
+read the eix database from \f(CRFILE\fR
+.TP
+\f(CR\- \-\-format FORMAT\fR
+print each match with the given format string (\f(CR\\n\fR and \f(CR\\t\fR escapes, \f(CR<field>\fR placeholders)
+.TP
+\f(CR\- \-*, \-\-pure\-packages\fR
+print the matches without the \f(CRFound N matches\fR line
+.TP
+\f(CR\- \-#, \-\-only\-names\fR
+print only \f(CRcategory/name\fR, one per line
+.TP
+\f(CR\- \-\-nowarn\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\- \-y, \-\-any\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-v, \-\-verbose\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-x, \-\-versionsort\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-p, \-\-pattern\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-f, \-\-fuzzy\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-t, \-T\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-i, \-d, \-D, \-u, \-1, \-2\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-O, \-J, \-U, \-a, \-o, \-!\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-F, \-\-force\-color, \-\-color\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-xml, \-\-proto\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-0, \-\-brief, \-\-brief2\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-stable, \-\-testing, \-\-non\-masked\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-system, \-\-profile, \-\-world, \-\-selected\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-binary, \-\-overlay, \-\-slot, \-\-fullslot\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-eapi, \-\-use, \-\-deps, \-\-depend, \-\-rdepend\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-pdepend, \-\-bdepend, \-\-idepend, \-\-src\-uri\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-dump, \-\-print\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-R, \-Z, \-Q, \-\-care, \-\-set\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-multi\-installed, \-\-dup\-packages, \-\-dup\-versions, \-\-slotted, \-\-slots\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-upgrade, \-\-test\-obsolete, \-\-pipe, \-\-test\-non\-matching\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-installed\-unstable, \-\-installed\-testing, \-\-installed\-masked\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-world\-file, \-\-world\-set, \-\-selected\-file, \-\-selected\-set\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-restrict\-fetch, \-\-restrict\-mirror\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-properties\-live, \-\-properties\-interactive, \-\-properties\-virtual\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-open, \-\-close, \-\-and, \-\-not\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.TP
+\f(CR\- \-\-in\-overlay, \-\-only\-in\-overlay\fR
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.SH EXAMPLES
+.RS
+.nf
+$ sestante eix \-# \-e bash
+app\-shells/bash
+.fi
+.RE
+.RS
+.nf
+$ sestante eix \-c \-e bash
+[?] app\-shells/bash (5.3_p20\-r1@18/10/2026 \-> 5.3_p20): The standard GNU Bourne again shell
+.fi
+.RE
+.LP
+The compact line shows the installed version with its install date, the marker (\f(CR[?]\fR here because the installed version differs from the recommended one), and the description.
+.RS
+.nf
+$ sestante eix \-# \-H \-z tiswww.case.edu
+app\-shells/bash
+sec\-keys/openpgp\-keys\-chetramey
+sys\-libs/readline
+.fi
+.RE
+.LP
+The last example searches the homepage field for a substring.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-\-compact\fR \(em supported
+.RS
+one line per package, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-N\fR, \f(CR\-\-normal\fR \(em supported
+.RS
+forces the normal form over \f(CR\-c\fR, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-l\fR, \f(CR\-\-versionlines\fR \(em supported
+.RS
+one version per line, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-I\fR, \f(CR\-\-installed\fR \(em supported
+.RS
+only installed packages, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-s\fR, \f(CR\-S\fR, \f(CR\-A\fR, \f(CR\-C\fR, \f(CR\-H\fR, \f(CR\-L\fR \(em supported
+.RS
+field selection, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-r\fR, \f(CR\-\-regex\-case\fR, \f(CR\-e\fR, \f(CR\-z\fR, \f(CR\-b\fR, \f(CR\-\-end\fR \(em supported
+.RS
+match flavors, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-cache\-file\fR, \f(CR\-\-format\fR \(em supported
+.RS
+alternate database and custom format, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-*\fR, \f(CR\-\-pure\-packages\fR \(em supported
+.RS
+omits the \f(CRFound N matches\fR line, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-#\fR, \f(CR\-\-only\-names\fR \(em supported
+.RS
+bare \f(CRcategory/name\fR lines, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em different
+.RS
+prints nothing at all, keeping only the exit status (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-n\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-nowarn\fR \(em different
+.RS
+accepted; currently have no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em supported
+.RS
+prints the version, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+every flag in NOT YET IMPLEMENTED \(em missing
+.RS
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " eix-update "(1)"

@@ -1,0 +1,361 @@
+.TH GEMATO 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRgemato\fR verifies a full\-tree Manifest, hashes files, checks OpenPGP signatures, and creates and updates Manifest trees. \f(CRgpg\-wrap\fR is refused.
+.SH SYNOPSIS
+.RS
+.nf
+usage: gemato <command> [options] [args]
+commands: verify [\-s] [\-k] [\-K KEYS] [\-P] [\-x] [\-\-require\-secure\-hashes] [PATH...]
+          hash [\-H HASHES] [FILE...]
+          openpgp\-verify [\-K KEYS] [FILE...]
+          openpgp\-verify\-detached [\-K KEYS] SIG DATA
+create|update [\-p PROFILE] [\-H HASHES] [\-s [\-k KEY]] [\-S] [\-c N] [\-f] [\-t] [\-i] [\-x] [PATH...]
+gpg\-wrap is not implemented
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRgemato\fR works on Gentoo Manifest trees: \f(CRverify\fR checks every file under each \f(CRPATH\fR (default \f(CR.\fR) against its Manifest, \f(CRhash\fR prints a Manifest line per file, \f(CRopenpgp\-verify\fR checks clear\-signed files and detached signatures, and \f(CRcreate\fR writes fresh Manifests while \f(CRupdate\fR refreshes them in place. A missing top\-level Manifest fails verification; tampered files are listed with the expected and actual digests.
+.LP
+The subcommands, each with its own flags and one example:
+.SS verify
+.LP
+Checks the files under each \f(CRPATH\fR against the Manifests above them. Without a \f(CRPATH\fR the current directory is checked.
+.TP
+\f(CR\-s\fR
+fail when the top\-level Manifest is not signed
+.TP
+\f(CR\-k\fR
+keep going after a failure instead of stopping at the first one
+.TP
+\f(CR\-K, \-\-keys KEYS\fR
+verify signatures against the key file \f(CRKEYS\fR
+.TP
+\f(CR\-P\fR
+skip the signature check
+.TP
+\f(CR\-x\fR
+stay on one filesystem
+.TP
+\f(CR\-j\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-q\fR
+print nothing; the exit status alone tells whether everything verified
+.TP
+\f(CR\-R, \-W\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-require\-secure\-hashes\fR
+fail when a Manifest uses a hash that is not secure
+.TP
+\f(CR\- \-\-no\-require\-secure\-hashes\fR
+allow Manifests with hashes that are not secure
+.TP
+\f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-debug\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage summary and exit
+.RS
+.nf
+$ rm \-rf /tmp/gmdemo && mkdir \-p /tmp/gmdemo && echo "data one" > /tmp/gmdemo/a.txt && sestante gemato create \-H SHA256 \-q /tmp/gmdemo && sestante gemato verify /tmp/gmdemo
+verified /tmp/gmdemo: 1 files checked
+.fi
+.RE
+.SS hash
+.LP
+Prints one Manifest \f(CRDATA\fR line per file: the name, the size, and every digest. \f(CR\-\fR reads standard input and is shown as \f(CRSTDIN\fR.
+.TP
+\f(CR\-H, \-h, \-\-hashes HASHES\fR
+blank\- or comma\-separated hash names (default \f(CRBLAKE2B SHA512\fR)
+.TP
+\f(CR\-q\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\- \-\-debug\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\- \-\-help\fR
+print the usage summary and exit
+.RS
+.nf
+$ echo hello > /tmp/sig\-test.txt && sestante gemato hash \-H SHA256 /tmp/sig\-test.txt
+DATA /tmp/sig\-test.txt 6 SHA256 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03
+.fi
+.RE
+.SS openpgp\-verify
+.LP
+Checks the clear signatures of the named files (or standard input when none is given) with the system \f(CRgpg\fR.
+.TP
+\f(CR\-K KEYS\fR
+verify against the key file \f(CRKEYS\fR
+.TP
+\f(CR\-q\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-R, \-W\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-debug\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\- \-\-help\fR
+print the usage summary and exit
+.RS
+.nf
+$ echo hello > /tmp/sig\-test.txt && sestante gemato openpgp\-verify /tmp/sig\-test.txt
+/tmp/sig\-test.txt: no signature found: gpg: no valid OpenPGP data found.; gpg: the signature could not be verified.; Please remember that the signature file (.sig or .asc); should be the first file given on the command line.
+.fi
+.RE
+.LP
+The example exits with status \f(CR1\fR: the file carries no signature, so there is nothing to verify.
+.SS openpgp\-verify\-detached
+.LP
+Checks the detached signature \f(CRSIG\fR against the data file \f(CRDATA\fR with the system \f(CRgpg\fR.
+.TP
+\f(CR\-K KEYS\fR
+verify against the key file \f(CRKEYS\fR
+.TP
+\f(CR\-q\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-R, \-W\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-debug\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\- \-\-help\fR
+print the usage summary and exit
+.RS
+.nf
+$ sestante gemato openpgp\-verify\-detached /tmp/sig\-test.txt
+gemato: openpgp\-verify\-detached needs SIG and DATA
+.fi
+.RE
+.LP
+The example exits with status \f(CR2\fR: the subcommand needs exactly the two paths \f(CRSIG DATA\fR.
+.SS create
+.LP
+Writes fresh Manifests under each \f(CRPATH\fR (default \f(CR.\fR), hashing every file. Either \f(CR\-p\fR or \f(CR\-H\fR is required; without one the command fails. A signed top\-level Manifest needs \f(CR\-s\fR (and optionally \f(CR\-k\fR); without signing the Manifest is written unsigned.
+.TP
+\f(CR\-p PROFILE\fR
+Manifest profile: \f(CRdefault\fR, \f(CRebuild\fR or \f(CRold\-ebuild\fR
+.TP
+\f(CR\-H HASHES\fR
+blank\- or comma\-separated hash names, for example \f(CR\-H SHA256\fR
+.TP
+\f(CR\-s\fR
+sign the top\-level Manifest with the system \f(CRgpg\fR
+.TP
+\f(CR\-k KEY\fR
+the key to sign with (only with \f(CR\-s\fR)
+.TP
+\f(CR\-S\fR
+accepted on its own; rejected together with \f(CR\-s\fR
+.TP
+\f(CR\-c N\fR
+compress files of \f(CRN\fR bytes or more
+.TP
+\f(CR\-C FORMAT\fR
+compression format, \f(CRgz\fR only
+.TP
+\f(CR\-f\fR
+rewrite the Manifests even when nothing changed
+.TP
+\f(CR\-t\fR
+write \f(CRTIMESTAMP\fR entries into the top\-level Manifest
+.TP
+\f(CR\-x\fR
+stay on one filesystem
+.TP
+\f(CR\-j\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-q\fR
+print nothing on success
+.TP
+\f(CR\-R, \-W\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-require\-secure\-hashes\fR
+fail when asked to write with a hash that is not secure
+.TP
+\f(CR\- \-\-no\-require\-secure\-hashes\fR
+allow writing with hashes that are not secure
+.TP
+\f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-debug\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage summary and exit
+.RS
+.nf
+$ rm \-rf /tmp/gmdemo && mkdir \-p /tmp/gmdemo && echo "data one" > /tmp/gmdemo/a.txt && sestante gemato create \-H SHA256 /tmp/gmdemo
+/tmp/gmdemo: 1 Manifests written, 0 unchanged, 1 files hashed, 0 reused
+.fi
+.RE
+.SS update
+.LP
+Refreshes the Manifests under each \f(CRPATH\fR (default \f(CR.\fR) in place: only changed files are rehashed. Refuses a \f(CRPATH\fR below the top\-level Manifest (run at the top instead), and refuses to write a signed Manifest unsigned (use \f(CR\-s\fR to sign it). \f(CR\-i\fR needs a \f(CRTIMESTAMP\fR in the top\-level Manifest and is an \f(CRupdate\fR option only.
+.TP
+\f(CR\-p PROFILE\fR
+Manifest profile: \f(CRdefault\fR, \f(CRebuild\fR or \f(CRold\-ebuild\fR
+.TP
+\f(CR\-H HASHES\fR
+blank\- or comma\-separated hash names, for example \f(CR\-H SHA256\fR
+.TP
+\f(CR\-s\fR
+sign the top\-level Manifest with the system \f(CRgpg\fR
+.TP
+\f(CR\-k KEY\fR
+the key to sign with (only with \f(CR\-s\fR)
+.TP
+\f(CR\-S\fR
+accepted on its own; rejected together with \f(CR\-s\fR
+.TP
+\f(CR\-c N\fR
+compress files of \f(CRN\fR bytes or more
+.TP
+\f(CR\-C FORMAT\fR
+compression format, \f(CRgz\fR only
+.TP
+\f(CR\-f\fR
+rewrite the Manifests even when nothing changed
+.TP
+\f(CR\-t\fR
+write \f(CRTIMESTAMP\fR entries into the top\-level Manifest
+.TP
+\f(CR\-i\fR
+incremental update using the top\-level \f(CRTIMESTAMP\fR (\f(CRupdate\fR only)
+.TP
+\f(CR\-x\fR
+stay on one filesystem
+.TP
+\f(CR\-j\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-q\fR
+print nothing on success
+.TP
+\f(CR\-R, \-W\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-require\-secure\-hashes\fR
+fail when asked to write with a hash that is not secure
+.TP
+\f(CR\- \-\-no\-require\-secure\-hashes\fR
+allow writing with hashes that are not secure
+.TP
+\f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
+accepted for compatibility; currently change nothing
+.TP
+\f(CR\- \-\-debug\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage summary and exit
+.RS
+.nf
+$ rm \-rf /tmp/gmdemo && mkdir \-p /tmp/gmdemo && echo "data one" > /tmp/gmdemo/a.txt && sestante gemato create \-H SHA256 \-q /tmp/gmdemo && echo "data two" > /tmp/gmdemo/b.txt && sestante gemato update \-H SHA256 /tmp/gmdemo
+/tmp/gmdemo: 1 Manifests written, 0 unchanged, 2 files hashed, 0 reused
+.fi
+.RE
+.SH OPTIONS
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage summary and exit
+.LP
+Every other flag belongs to one subcommand; see the subsections above. \f(CRgemato\fR takes no global flags besides \f(CR\-h\fR (and \f(CRhelp\fR).
+.SH NOT YET IMPLEMENTED
+The \f(CRgpg\-wrap\fR command is refused: \f(CRgpg\-wrap is not implemented\fR (Gentoo behavior unverified).
+.SH EXAMPLES
+.RS
+.nf
+$ echo hello > /tmp/sig\-test.txt && sestante gemato hash /tmp/sig\-test.txt
+DATA /tmp/sig\-test.txt 6 BLAKE2B f60ce482e5cc1229f39d71313171a8d9f4ca3a87d066bf4b205effb528192a75f14f3271e2c1a90e1de53f275b4d4793eef2f5e31ea90d2ce29d2e481c36435f SHA512 e7c22b994c59d9cf2b48e549b1e24666636045930d3da7c1acb299d1c3b7f931f94aae41edda2c2b207a36e10f8bcb8d45223e54878f5b316e7ce3b6bc019629
+.fi
+.RE
+.RS
+.nf
+$ rm \-rf /tmp/gmdemo && mkdir \-p /tmp/gmdemo && echo "data one" > /tmp/gmdemo/a.txt && sestante gemato create \-H SHA256 \-q /tmp/gmdemo && sestante gemato verify \-q /tmp/gmdemo
+.fi
+.RE
+.LP
+The second example prints nothing and exits with status \f(CR0\fR when every file verified.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CRverify\fR \(em supported
+.RS
+checks files against Manifests, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRhash\fR \(em supported
+.RS
+prints Manifest \f(CRDATA\fR lines, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRopenpgp\-verify\fR, \f(CRopenpgp\-verify\-detached\fR \(em supported
+.RS
+checks signatures with the system \f(CRgpg\fR, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRcreate\fR, \f(CRupdate\fR \(em supported
+.RS
+writes and refreshes Manifests, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-s\fR, \f(CR\-k KEY\fR \(em supported
+.RS
+signs the Manifest, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-P\fR, \f(CR\-x\fR, \f(CR\-q\fR, \f(CR\-K KEYS\fR \(em supported
+.RS
+skip signatures, one filesystem, quiet, key file, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-p PROFILE\fR, \f(CR\-H HASHES\fR, \f(CR\-c N\fR, \f(CR\-C FORMAT\fR, \f(CR\-f\fR, \f(CR\-t\fR, \f(CR\-i\fR \(em supported
+.RS
+profile, hashes, compression, force, timestamp, incremental, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-j\fR, \f(CR\-R\fR, \f(CR\-W\fR, \f(CR\-\-keyserver\fR, \f(CR\-\-proxy\fR, \f(CR\-\-timeout\fR \(em different
+.RS
+accepted; currently change nothing
+.RE
+.IP "\(bu" 4
+\f(CR\-\-require\-secure\-hashes\fR, \f(CR\-\-no\-require\-secure\-hashes\fR \(em supported
+.RS
+controls insecure hashes, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRgpg\-wrap\fR \(em missing
+.RS
+refused with \f(CRgpg\-wrap is not implemented\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage summary, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qmanifest "(1)"

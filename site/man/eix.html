@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eix(1) — search the eix database · portuale</title>
+  <meta name="description" content="Manual page for eix (1): search the eix database">
+  <link rel="canonical" href="https://portuale.org/man/eix.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="eix">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/eix.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>eix(1) — search the eix database</h1>
+<h2 id="name">NAME</h2>
+<p><code>eix</code> searches the index file written by <a href="eix-update.html">eix-update(1)</a> for packages matching the given patterns.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: eix [options] [PATTERN]...  : search the eix database</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>eix</code> matches each pattern against the packages in the eix database (by default <code>&lt;root&gt;/var/cache/eix/portage.eix</code>; see <code>--cache-file</code>) and prints the matches in the normal multi-line form, one line per package with <code>-c</code>, or as bare names with <code>-#</code>. Field flags (<code>-s</code>, <code>-S</code>, <code>-A</code>, <code>-C</code>, <code>-H</code>, <code>-L</code>) choose which fields a pattern is tried on; without one the name is searched. Match flags (<code>-r</code>, <code>--regex-case</code>, <code>-e</code>, <code>-z</code>, <code>-b</code>, <code>--end</code>) choose how the pattern matches; the default is a case-insensitive regular expression, and the flags before a pattern belong to that pattern, so one invocation can mix exact and fuzzy tests. A package must pass every test.</p>
+<p>Installed versions, slots, USE flags and mask reasons come from the installed-package database (VDB) and the profile when available. Exit status is <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-n, --nocolor</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>print nothing; the exit status alone tells whether something matched</dd></dl>
+<dl class="man-opts"><dt><code>-c, --compact</code></dt><dd>print one line per package instead of the normal multi-line form</dd></dl>
+<dl class="man-opts"><dt><code>-N, --normal</code></dt><dd>print the normal multi-line form even when <code>-c</code> is also given</dd></dl>
+<dl class="man-opts"><dt><code>-l, --versionlines</code></dt><dd>in the normal form, print one version per line with its USE flags</dd></dl>
+<dl class="man-opts"><dt><code>-I, --installed</code></dt><dd>only consider installed packages</dd></dl>
+<dl class="man-opts"><dt><code>-s, --name</code></dt><dd>try the pattern on the package name</dd></dl>
+<dl class="man-opts"><dt><code>-S, --description</code></dt><dd>try the pattern on the description</dd></dl>
+<dl class="man-opts"><dt><code>-A, --category-name</code></dt><dd>try the pattern on <code>category/name</code></dd></dl>
+<dl class="man-opts"><dt><code>-C, --category</code></dt><dd>try the pattern on the category</dd></dl>
+<dl class="man-opts"><dt><code>-H, --homepage</code></dt><dd>try the pattern on the homepage</dd></dl>
+<dl class="man-opts"><dt><code>-L, --license</code></dt><dd>try the pattern on the license</dd></dl>
+<dl class="man-opts"><dt><code>-r, --regex</code></dt><dd>the pattern is a regular expression (the default)</dd></dl>
+<dl class="man-opts"><dt><code>- --regex-case</code></dt><dd>the regular expression is case-sensitive (otherwise it is not)</dd></dl>
+<dl class="man-opts"><dt><code>-e, --exact</code></dt><dd>the pattern must equal the whole field</dd></dl>
+<dl class="man-opts"><dt><code>-z, --substring</code></dt><dd>the pattern must occur inside the field</dd></dl>
+<dl class="man-opts"><dt><code>-b, --begin</code></dt><dd>the field must start with the pattern</dd></dl>
+<dl class="man-opts"><dt><code>- --end</code></dt><dd>the field must end with the pattern</dd></dl>
+<dl class="man-opts"><dt><code>- --cache-file FILE</code></dt><dd>read the eix database from <code>FILE</code></dd></dl>
+<dl class="man-opts"><dt><code>- --format FORMAT</code></dt><dd>print each match with the given format string (<code>\n</code> and <code>\t</code> escapes, <code>&lt;field&gt;</code> placeholders)</dd></dl>
+<dl class="man-opts"><dt><code>- -*, --pure-packages</code></dt><dd>print the matches without the <code>Found N matches</code> line</dd></dl>
+<dl class="man-opts"><dt><code>- -#, --only-names</code></dt><dd>print only <code>category/name</code>, one per line</dd></dl>
+<dl class="man-opts"><dt><code>- --nowarn</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>- -y, --any</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -v, --verbose</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -x, --versionsort</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -p, --pattern</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -f, --fuzzy</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -t, -T</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -i, -d, -D, -u, -1, -2</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -O, -J, -U, -a, -o, -!</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -F, --force-color, --color</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --xml, --proto</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -0, --brief, --brief2</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --stable, --testing, --non-masked</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --system, --profile, --world, --selected</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --binary, --overlay, --slot, --fullslot</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --eapi, --use, --deps, --depend, --rdepend</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --pdepend, --bdepend, --idepend, --src-uri</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --dump, --print</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- -R, -Z, -Q, --care, --set</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --multi-installed, --dup-packages, --dup-versions, --slotted, --slots</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --upgrade, --test-obsolete, --pipe, --test-non-matching</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --installed-unstable, --installed-testing, --installed-masked</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --world-file, --world-set, --selected-file, --selected-set</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --restrict-fetch, --restrict-mirror</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --properties-live, --properties-interactive, --properties-virtual</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --open, --close, --and, --not</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<dl class="man-opts"><dt><code>- --in-overlay, --only-in-overlay</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante eix -# -e bash
+app-shells/bash</code></pre>
+<pre><code>$ sestante eix -c -e bash
+[?] app-shells/bash (5.3_p20-r1@18/10/2026 -&gt; 5.3_p20): The standard GNU Bourne again shell</code></pre>
+<p>The compact line shows the installed version with its install date, the marker (<code>[?]</code> here because the installed version differs from the recommended one), and the description.</p>
+<pre><code>$ sestante eix -# -H -z tiswww.case.edu
+app-shells/bash
+sec-keys/openpgp-keys-chetramey
+sys-libs/readline</code></pre>
+<p>The last example searches the homepage field for a substring.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-c</code>, <code>--compact</code></td><td>supported</td><td>one line per package, as in Gentoo (unverified)</td></tr><tr><td><code>-N</code>, <code>--normal</code></td><td>supported</td><td>forces the normal form over <code>-c</code>, as in Gentoo (unverified)</td></tr><tr><td><code>-l</code>, <code>--versionlines</code></td><td>supported</td><td>one version per line, as in Gentoo (unverified)</td></tr><tr><td><code>-I</code>, <code>--installed</code></td><td>supported</td><td>only installed packages, as in Gentoo (unverified)</td></tr><tr><td><code>-s</code>, <code>-S</code>, <code>-A</code>, <code>-C</code>, <code>-H</code>, <code>-L</code></td><td>supported</td><td>field selection, as in Gentoo (unverified)</td></tr><tr><td><code>-r</code>, <code>--regex-case</code>, <code>-e</code>, <code>-z</code>, <code>-b</code>, <code>--end</code></td><td>supported</td><td>match flavors, as in Gentoo (unverified)</td></tr><tr><td><code>--cache-file</code>, <code>--format</code></td><td>supported</td><td>alternate database and custom format, as in Gentoo (unverified)</td></tr><tr><td><code>-*</code>, <code>--pure-packages</code></td><td>supported</td><td>omits the <code>Found N matches</code> line, as in Gentoo (unverified)</td></tr><tr><td><code>-#</code>, <code>--only-names</code></td><td>supported</td><td>bare <code>category/name</code> lines, as in Gentoo (unverified)</td></tr><tr><td><code>-q</code>, <code>--quiet</code></td><td>different</td><td>prints nothing at all, keeping only the exit status (Gentoo behavior unverified)</td></tr><tr><td><code>-n</code>, <code>--nocolor</code>, <code>--nowarn</code></td><td>different</td><td>accepted; currently have no visible effect</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>supported</td><td>prints the version, as in Gentoo (unverified)</td></tr><tr><td>every flag in NOT YET IMPLEMENTED</td><td>missing</td><td>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="eix-update.html">eix-update(1)</a>, and the <code>eix</code> tool from Gentoo app-portage/eix.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

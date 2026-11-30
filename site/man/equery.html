@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>equery(1) — gentoolkit&#x27;s package query tool, installed-package modules only · portuale</title>
+  <meta name="description" content="Manual page for equery (1): gentoolkit&#x27;s package query tool, installed-package modules only">
+  <link rel="canonical" href="https://portuale.org/man/equery.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="equery">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/equery.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>equery(1) — gentoolkit&#x27;s package query tool, installed-package modules only</h1>
+<h2 id="name">NAME</h2>
+<p><code>equery</code> answers one package question per module: which package owns a file, whether installed files are intact, what depends on a package, and the rest. Tree-dependent options answer that they are not implemented.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: equery [-q] [-N] [-C] [-V] &lt;module&gt; [options] &lt;query&gt;...
+modules: belongs(b) check(k) depends(d) depgraph(g) files(f) has(a) hasuse(h) keywords(y) list(l) meta(m) size(s) uses(u) which(w)</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>equery</code> runs the named module with the remaining arguments. The modules read the installed-package database (VDB); <code>depgraph</code>, <code>meta</code>, <code>uses</code>, <code>which</code> and the <code>list</code> tree flags also read the repository tree. Global flags come before the module: <code>-q</code> prints bare rows, <code>-N</code> keeps the headers when standard output is not a terminal, <code>-C</code> is accepted for compatibility, and <code>-V</code> prints the version. Exit status is <code>0</code> when something matched, <code>1</code> when nothing did or a module failed, and <code>2</code> for a usage error.</p>
+<p>The thirteen modules, each with its own flags and one example:</p>
+<h3 id="belongs">belongs</h3>
+<p>Prints the installed package owning each named file. With <code>-f</code> the queries are regular expressions searched in the file list; <code>-e</code> stops at the first match; <code>-n</code> prints the package name without the version.</p>
+<dl class="man-opts"><dt><code>-f, --full-regex</code></dt><dd>the queries are regular expressions</dd></dl>
+<dl class="man-opts"><dt><code>-e, --early-out</code></dt><dd>stop at the first match</dd></dl>
+<dl class="man-opts"><dt><code>-n, --name-only</code></dt><dd>print the package name without the version</dd></dl>
+<dl class="man-opts"><dt><code>- --help</code></dt><dd>print the usage lines and exit</dd></dl>
+<pre><code>$ sestante equery belongs -n /bin/bash
+app-shells/bash</code></pre>
+<h3 id="check">check</h3>
+<p>Checks the files of installed packages against <code>CONTENTS</code> and prints how many failed per package. <code>-o</code> prints only packages with failures.</p>
+<dl class="man-opts"><dt><code>-f, --full-regex</code></dt><dd>the queries are regular expressions</dd></dl>
+<dl class="man-opts"><dt><code>-o, --only-failures</code></dt><dd>print only packages with failed files</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery check app-shells/bash
+app-shells/bash-5.3_p20-r1: failed(0)</code></pre>
+<h3 id="depends">depends</h3>
+<p>Lists the installed packages directly (<code>-D</code> adds indirectly) depending on a query. <code>--depth</code> limits the indirect levels; <code>-F</code> prints each match with the given <code>$name</code>/<code>${name}</code> template (<code>cp</code>, <code>category</code>, <code>name</code>, <code>version</code>, <code>revision</code>, <code>fullversion</code>, <code>slot</code>, <code>repo</code>, <code>keywords</code>, <code>location</code>, <code>mask</code>).</p>
+<dl class="man-opts"><dt><code>-D, --indirect</code></dt><dd>also list indirectly depending packages</dd></dl>
+<dl class="man-opts"><dt><code>- --depth=N</code></dt><dd>only <code>N</code> indirect levels</dd></dl>
+<dl class="man-opts"><dt><code>-F, --format TEMPLATE</code></dt><dd>print each match with the given template</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery depends app-shells/bash
+app-admin/perl-cleaner-2.31-r3
+app-alternatives/sh-0
+app-emulation/virt-what-1.25
+app-text/xmlto-0.0.28-r11</code></pre>
+<p>Only the first matches are shown; the full list follows the installed database on this host.</p>
+<p>Only the first matches are shown; the full list follows the installed database on this host.</p>
+<h3 id="depgraph">depgraph</h3>
+<p>Shows the dependency graph of a package from the repository tree: every version with its direct dependencies, indented by level. <code>--depth</code> walks deeper than the default one level; <code>-l</code> prints the linear form.</p>
+<dl class="man-opts"><dt><code>-A, --no-atom</code></dt><dd>hide the atom each row was resolved from</dd></dl>
+<dl class="man-opts"><dt><code>-M, --no-mask</code></dt><dd>hide the mask column</dd></dl>
+<dl class="man-opts"><dt><code>-U, --no-useflags</code></dt><dd>hide the USE flag column</dd></dl>
+<dl class="man-opts"><dt><code>-l, --linear</code></dt><dd>print the linear form</dd></dl>
+<dl class="man-opts"><dt><code>- --depth=N</code></dt><dd>walk <code>N</code> levels deep (default <code>1</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery depgraph -l app-shells/bash
+
+app-shells/bash-2.05b_p13:
+ [  0]  app-shells/bash-2.05b_p13   
+ [  1]  sys-libs/ncurses-6.5_p20251220   
+ [  1]  virtual/libintl-0-r2   
+ [  1]  sys-libs/readline-8.3_p6-r2   
+
+app-shells/bash-3.0_p22:</code></pre>
+<p>Only the first block is shown; the full graph lists every version in the tree with its dependencies.</p>
+<h3 id="files">files</h3>
+<p>Lists the installed files of a package. <code>-m</code> adds the md5sum, <code>-s</code> the timestamp, <code>-t</code> the entry type; <code>--tree</code> draws a tree; <code>-f</code> keeps only the given comma-separated entry kinds (<code>dir obj sym dev path conf cmd doc man info fifo</code>, except <code>conf</code>).</p>
+<dl class="man-opts"><dt><code>-m, --md5sum</code></dt><dd>also print the md5sum of files</dd></dl>
+<dl class="man-opts"><dt><code>-s, --timestamp</code></dt><dd>also print the modification time</dd></dl>
+<dl class="man-opts"><dt><code>-t, --type</code></dt><dd>also print the entry type</dd></dl>
+<dl class="man-opts"><dt><code>- --tree</code></dt><dd>draw the listing as a tree</dd></dl>
+<dl class="man-opts"><dt><code>-f, --filter RULES</code></dt><dd>only these comma-separated entry kinds</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage lines and exit</dd></dl>
+<pre><code>$ sestante equery files -f obj app-shells/bash
+/bin/bash
+/etc/bash/bash_logout
+/etc/bash/bashrc
+/etc/bash/bashrc.d/10-gentoo-color.bash
+/etc/bash/bashrc.d/10-gentoo-title.bash</code></pre>
+<p>Only the first entries are shown; the full listing holds every installed file of the package.</p>
+<h3 id="has">has</h3>
+<p>Lists installed packages whose environment variable <code>ENV_VAR</code> has the word: with no word, every package where the variable is set. <code>--package</code> restricts the search to one atom; <code>-F</code> prints each match with the given <code>$name</code>/<code>${name}</code> template.</p>
+<dl class="man-opts"><dt><code>- --package ATOM</code></dt><dd>only consider packages matching <code>ATOM</code></dd></dl>
+<dl class="man-opts"><dt><code>-F, --format TEMPLATE</code></dt><dd>print each match with the given template</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery has --package &#x27;app-shells/bash&#x27; USE readline
+app-shells/bash-5.3_p20-r1</code></pre>
+<h3 id="hasuse">hasuse</h3>
+<p>Lists installed packages that have the named USE flags. <code>-F</code> prints each match with the given <code>$name</code>/<code>${name}</code> template.</p>
+<dl class="man-opts"><dt><code>-F, --format TEMPLATE</code></dt><dd>print each match with the given template</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery hasuse -F &#x27;$cpv&#x27; readline
+app-crypt/gnupg-2.5.24-r2
+app-shells/bash-5.3_p20-r1
+app-text/hunspell-1.7.2-r1</code></pre>
+<p>Only the first matches are shown; the full list follows the installed database on this host.</p>
+<h3 id="keywords">keywords</h3>
+<p>Shows the keyword table of every version of a package: the same table as <a href="eshowkw.html">eshowkw(1)</a>, with the same flags.</p>
+<dl class="man-opts"><dt><code>-a, --arch ARCH[,ARCH...]</code></dt><dd>only these architectures (comma separated)</dd></dl>
+<dl class="man-opts"><dt><code>-P, --prefix</code></dt><dd>also show the <code>*-prefixed</code> architectures</dd></dl>
+<dl class="man-opts"><dt><code>-O, --overlays</code></dt><dd>keep the repository column even when every row shares it</dd></dl>
+<dl class="man-opts"><dt><code>-S, --ignore-slot</code></dt><dd>judge redundancy over all slots together</dd></dl>
+<dl class="man-opts"><dt><code>-C, --color</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage lines and exit</dd></dl>
+<pre><code>$ sestante equery keywords -a amd64 app-shells/bash
+Keywords for app-shells/bash:
+                          |   |   u       |  
+                          | a |   n       |  
+                          | m | e u s     | r
+                          | d | a s l     | e
+                          | 6 | p e o     | p</code></pre>
+<p>Only the header rows are shown; the full table lists every version of bash.</p>
+<h3 id="list">list</h3>
+<p>Lists installed packages matching the query. <code>-d</code> keeps only packages with several versions installed; <code>-f</code> treats the query as a regular expression; <code>-e</code> matches the whole package name; <code>-F</code> prints each match with the given <code>$name</code>/<code>${name}</code> template. <code>-p</code> and <code>-o</code> list the tree instead (with <code>-I</code> skipping installed packages, <code>-m</code> adding mask reasons); <code>-i</code> keeps the installed packages in the list.</p>
+<dl class="man-opts"><dt><code>-d, --duplicates</code></dt><dd>only packages installed in several versions</dd></dl>
+<dl class="man-opts"><dt><code>-f, --full-regex</code></dt><dd>the query is a regular expression</dd></dl>
+<dl class="man-opts"><dt><code>-F, --format TEMPLATE</code></dt><dd>print each match with the given template</dd></dl>
+<dl class="man-opts"><dt><code>-e, --exact-name</code></dt><dd>match the whole package name exactly</dd></dl>
+<dl class="man-opts"><dt><code>-i, --include-installed, --installed, --all</code></dt><dd>accepted; the list covers installed packages</dd></dl>
+<dl class="man-opts"><dt><code>-m, --mask-reason</code></dt><dd>with the tree flags, also show why versions are masked</dd></dl>
+<dl class="man-opts"><dt><code>-I, --exclude-installed</code></dt><dd>with the tree flags, skip installed packages</dd></dl>
+<dl class="man-opts"><dt><code>-o, --overlay-tree</code></dt><dd>list the overlay tree instead of installed packages</dd></dl>
+<dl class="man-opts"><dt><code>-p, --portage-tree</code></dt><dd>list the repository tree instead of installed packages</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery list -F &#x27;$cpv&#x27; &#x27;app-shells/*&#x27;
+app-shells/bash-5.3_p20-r1
+app-shells/push-3.4
+app-shells/pwsh-bin-7.6.5
+app-shells/quoter-4.2</code></pre>
+<p>Only the first matches are shown; the full list follows the installed database on this host.</p>
+<h3 id="meta">meta</h3>
+<p>Shows what the tree knows about a package (maintainers, upstream rows, homepage, keywords, license, USE flags, raw <code>metadata.xml</code>), like <a href="epkginfo.html">epkginfo(1)</a>: with no display flag the full report is printed, each flag narrows it to one part, and <code>-r</code> lists the keyword table newest-first. <code>--json</code> is refused by this module.</p>
+<dl class="man-opts"><dt><code>-d, --description</code></dt><dd>only the short description</dd></dl>
+<dl class="man-opts"><dt><code>-k, --keywords</code></dt><dd>only the per-version keyword rows</dd></dl>
+<dl class="man-opts"><dt><code>-l, --license</code></dt><dd>only the license</dd></dl>
+<dl class="man-opts"><dt><code>-m, --maintainer</code></dt><dd>only the maintainer addresses</dd></dl>
+<dl class="man-opts"><dt><code>-H</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-r, --reverse</code></dt><dd>list the keyword table newest-first</dd></dl>
+<dl class="man-opts"><dt><code>-u, --useflags</code></dt><dd>only the local USE flags with their descriptions</dd></dl>
+<dl class="man-opts"><dt><code>-U, --upstream</code></dt><dd>only the upstream rows</dd></dl>
+<dl class="man-opts"><dt><code>-x, --xml</code></dt><dd>only the raw <code>metadata.xml</code></dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery meta -d app-shells/bash
+The standard GNU Bourne again shell</code></pre>
+<h3 id="size">size</h3>
+<p>Prints the file count and total bytes of the installed files of each matching package, with the inaccessible count. <code>-b</code> prints only the byte count; <code>-f</code> treats the query as a regular expression.</p>
+<dl class="man-opts"><dt><code>-b, --bytes</code></dt><dd>print the byte count instead of the human-readable size (in the headed form; piped rows always show bytes)</dd></dl>
+<dl class="man-opts"><dt><code>-f, --full-regex</code></dt><dd>the query is a regular expression</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery size app-shells/bash
+app-shells/bash-5.3_p20-r1: total(53), inaccessible(0), size(4731596)</code></pre>
+<h3 id="uses">uses</h3>
+<p>Shows the USE flags of a package: the final setting and the installed setting. With no flag only the best visible version is shown; <code>-a</code> shows every version; <code>-f</code> also shows forced and masked flags; <code>-i</code> hides the <code>l10n_*</code> flags.</p>
+<dl class="man-opts"><dt><code>-a, --all</code></dt><dd>show the flags of every version, not just the best visible one</dd></dl>
+<dl class="man-opts"><dt><code>-f, --forced-masked</code></dt><dd>also show forced and masked flags</dd></dl>
+<dl class="man-opts"><dt><code>-i, --ignore-l10n</code></dt><dd>hide the <code>l10n_*</code> flags</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery uses -f app-shells/bash
+-afs
+-bashlogger
+-examples
+-mem-scramble
++net
++nls
++pgo
+-plugins
+(+readline)
+-verify-sig</code></pre>
+<h3 id="which">which</h3>
+<p>Prints the path of the best visible ebuild of each query: the masked ones too with <code>-m</code>. With <code>-e</code> and text output the path is printed bare.</p>
+<dl class="man-opts"><dt><code>-m, --include-masked</code></dt><dd>also consider masked versions</dd></dl>
+<dl class="man-opts"><dt><code>-e, --ebuild</code></dt><dd>print the path bare</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<pre><code>$ sestante equery which -e app-shells/bash
+/.gentoo/repos/gentoo/app-shells/bash/bash-5.3_p20-r1.ebuild</code></pre>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>print bare rows without the <code>Searching for</code> headers (automatic when standard output is not a terminal)</dd></dl>
+<dl class="man-opts"><dt><code>-N, --no-pipe</code></dt><dd>keep the headers when standard output is not a terminal</dd></dl>
+<dl class="man-opts"><dt><code>-C, --no-color, --nocolor, --debug</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>-a, --all-packages</code></dt><dd>with <code>depends</code>: needs the repository tree and is not implemented yet</dd></dl>
+<dl class="man-opts"><dt><code>-b, --binpkgs-missing</code></dt><dd>with <code>list</code>: needs the repository tree and is not implemented yet</dd></dl>
+<dl class="man-opts"><dt><code>-I, --exclude-installed</code></dt><dd>with <code>has</code> and <code>hasuse</code>: needs the repository tree and is not implemented yet</dd></dl>
+<dl class="man-opts"><dt><code>-o, --overlay-tree</code></dt><dd>with <code>has</code> and <code>hasuse</code>: needs the repository tree and is not implemented yet</dd></dl>
+<dl class="man-opts"><dt><code>-p, --portage-tree</code></dt><dd>with <code>has</code> and <code>hasuse</code>: needs the repository tree and is not implemented yet</dd></dl>
+<dl class="man-opts"><dt><code>-S, --stablereq</code></dt><dd>with <code>meta</code>: needs bug data and is not implemented yet</dd></dl>
+<dl class="man-opts"><dt><code>- --json</code></dt><dd>refused by the <code>depgraph</code> and <code>meta</code> modules</dd></dl>
+<p>Queries starting with <code>@</code> are rejected (<code>sets are not implemented yet</code>), and the <code>conf</code> filter rule of <code>files -f</code> answers <code>not implemented yet</code>.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante equery list app-shells/bash
+app-shells/bash-5.3_p20-r1</code></pre>
+<pre><code>$ sestante equery size -b app-shells/bash
+app-shells/bash-5.3_p20-r1: total(53), inaccessible(0), size(4731596)</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>global <code>-q</code>, <code>-N</code>, <code>-C</code></td><td>supported</td><td>bare rows, headers, no color, as in Gentoo (unverified)</td></tr><tr><td><code>belongs</code>, <code>-f</code>, <code>-e</code>, <code>-n</code></td><td>supported</td><td>owner lookup and its flags, as in Gentoo (unverified)</td></tr><tr><td><code>check</code>, <code>-f</code>, <code>-o</code></td><td>supported</td><td>integrity check and its flags, as in Gentoo (unverified)</td></tr><tr><td><code>depends</code>, <code>-D</code>, <code>--depth</code>, <code>-F</code></td><td>supported</td><td>dependents and its flags, as in Gentoo (unverified)</td></tr><tr><td><code>depgraph</code>, <code>-A</code>, <code>-M</code>, <code>-U</code>, <code>-l</code>, <code>--depth</code></td><td>supported</td><td>graph walk and its flags, as in Gentoo (unverified)</td></tr><tr><td><code>files</code>, <code>-m</code>, <code>-s</code>, <code>-t</code>, <code>--tree</code>, <code>-f</code></td><td>supported</td><td>file listing and its flags, as in Gentoo (unverified)</td></tr><tr><td><code>has</code>, <code>--package</code>, <code>-F</code></td><td>supported</td><td>environment search and its flags, as in Gentoo (unverified)</td></tr><tr><td><code>hasuse</code>, <code>-F</code></td><td>supported</td><td>flag search and its flags, as in Gentoo (unverified)</td></tr><tr><td><code>keywords</code></td><td>supported</td><td>the same table as <a href="eshowkw.html">eshowkw(1)</a>, as in Gentoo (unverified)</td></tr><tr><td><code>list</code> and its flags</td><td>supported</td><td>installed and tree listings, as in Gentoo (unverified)</td></tr><tr><td><code>meta</code> and its flags</td><td>supported</td><td>tree metadata like <a href="epkginfo.html">epkginfo(1)</a>, as in Gentoo (unverified)</td></tr><tr><td><code>size</code>, <code>-b</code>, <code>-f</code></td><td>supported</td><td>file sizes and its flags, as in Gentoo (unverified)</td></tr><tr><td><code>uses</code>, <code>-a</code>, <code>-f</code>, <code>-i</code></td><td>supported</td><td>flag report and its flags, as in Gentoo (unverified)</td></tr><tr><td><code>which</code>, <code>-m</code>, <code>-e</code></td><td>supported</td><td>best ebuild path and its flags, as in Gentoo (unverified)</td></tr><tr><td>tree-only options and <code>sets</code></td><td>missing</td><td>rejected with <code>needs the repository tree and is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>files -f conf</code>, <code>meta -S</code>, <code>--json</code> in two modules</td><td>missing</td><td>rejected with <code>not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>-C</code>, <code>--no-color</code>, <code>--nocolor</code>, <code>--debug</code>, <code>meta -H</code>, <code>list -i</code></td><td>different</td><td>accepted; currently have no visible effect</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>supported</td><td>prints the version, as in Gentoo (unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="eshowkw.html">eshowkw(1)</a>, <a href="epkginfo.html">epkginfo(1)</a>, and the <code>equery</code> tool from Gentoo app-portage/gentoolkit.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

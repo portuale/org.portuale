@@ -1,0 +1,144 @@
+.TH EUSE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CReuse\fR describes USE flags, lists the installed packages using them, or shows the active ones. It never writes configuration files.
+.SH SYNOPSIS
+.RS
+.nf
+usage: euse [\-g|\-l] \-i|\-I|\-a [flag...]  : describe USE flags (\-i), with the installed packages that use them (\-I), or show the active ones (\-a)
+.fi
+.RE
+.SH DESCRIPTION
+\f(CReuse\fR reads the global and local USE flag descriptions from the repository and the active settings from the root. Exactly one mode is required: \f(CR\-i\fR describes each named flag, \f(CR\-I\fR adds the installed packages whose recorded \f(CRIUSE\fR has the flag, and \f(CR\-a\fR prints the active setting of each named flag. \f(CR\-g\fR and \f(CR\-l\fR restrict the descriptions to global or local ones; by default both are shown.
+.LP
+The forms that would edit \f(CRmake.conf\fR or \f(CRpackage.use\fR are refused: this tool only reads, never writes. Exit status is \f(CR0\fR when something was shown, \f(CR1\fR when nothing matched, and \f(CR2\fR for a usage error or an unreadable database.
+.SH OPTIONS
+.TP
+\f(CR\-i, \-\-info\fR
+describe each named flag (global and local descriptions)
+.TP
+\f(CR\-I, \-\-info\-installed\fR
+describe each named flag and list the installed packages using it
+.TP
+\f(CR\-a, \-\-active\fR
+show the active setting of each named flag
+.TP
+\f(CR\-g, \-\-global\fR
+only global flag descriptions
+.TP
+\f(CR\-l, \-\-local\fR
+only local flag descriptions
+.TP
+\f(CR\-v\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-E, \-\-enable\fR
+refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
+.TP
+\f(CR\-D, \-\-disable\fR
+refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
+.TP
+\f(CR\-R, \-\-remove\fR
+refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
+.TP
+\f(CR\-P, \-\-prune\fR
+refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
+.TP
+\f(CR\-p, \-\-package\fR
+refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
+.SH EXAMPLES
+.RS
+.nf
+$ sestante euse \-i readline
+global use flags (searching: readline)
+************************************************************
+[+  D   ] readline \- Enable support for libreadline, a GNU line\-editing library that almost everyone wants
+
+local use flags (searching: readline)
+************************************************************
+[+  D   ] readline
+    dev\-libs/libpcre: Add support for command line editing to pcretest,
+.fi
+.RE
+.RS
+.nf
+$ sestante euse \-I readline
+global use flags (searching: readline)
+************************************************************
+[+  D   ] readline \- Enable support for libreadline, a GNU line\-editing library that almost everyone wants
+
+Installed packages matching this USE flag: 
+app\-crypt/gnupg\-2.5.24\-r2
+.fi
+.RE
+.LP
+Only the first matching installed package is shown; the full list follows the installed database on this host.
+.RS
+.nf
+$ sestante euse \-a readline
+readline            [+  D   ]
+.fi
+.RE
+.RS
+.nf
+$ sestante euse \-E readline
+euse: this tool does not edit make.conf or package.use; edit them by hand
+.fi
+.RE
+.LP
+The last example exits with status \f(CR2\fR.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-i\fR, \f(CR\-\-info\fR \(em supported
+.RS
+flag descriptions, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-I\fR, \f(CR\-\-info\-installed\fR \(em supported
+.RS
+descriptions plus installed users, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-a\fR, \f(CR\-\-active\fR \(em supported
+.RS
+active settings, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-g\fR, \f(CR\-\-global\fR, \f(CR\-l\fR, \f(CR\-\-local\fR \(em supported
+.RS
+restrict to global or local descriptions, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR \(em different
+.RS
+accepted; currently has no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-E\fR, \f(CR\-D\fR, \f(CR\-R\fR, \f(CR\-P\fR, \f(CR\-p\fR \(em different
+.RS
+Gentoo edits configuration files; sestante refuses and never writes
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em supported
+.RS
+prints the version, as in Gentoo (unverified)
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " quse "(1)"

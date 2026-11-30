@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>enalyze(1) — analyse the installed USE flags and keywords · portuale</title>
+  <meta name="description" content="Manual page for enalyze (1): analyse the installed USE flags and keywords">
+  <link rel="canonical" href="https://portuale.org/man/enalyze.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="enalyze">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/enalyze.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>enalyze(1) — analyse the installed USE flags and keywords</h1>
+<h2 id="name">NAME</h2>
+<p><code>enalyze</code> reports how installed packages use USE flags and keywords, or shows the <code>package.use</code> and <code>package.keywords</code> lines they need. It only reads; whatever would save a file is refused.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: enalyze [-h] [-q] [-V] analyze|rebuild [options] TARGET
+  analyze (a)  use | keywords | packages    report how installed packages use USE flags and keywords
+    -u, --unset         also list unset USE flags
+    -v, --verbose       list the packages too
+    -P, --prepend STR   put STR in front of every line (use and keywords reports: not the packages one)
+    -W, --width N       wrap `packages` lines at N columns [80]
+  rebuild (r)  use | keywords               show the package.use / package.keywords lines the installed packages need
+    -p, --pretend       required: this tool never writes a file
+    -e, --exact         write =cat/pkg-version atoms
+    -s, --slot          write cat/pkg:slot atoms
+    -v, --verbose       more counts</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>enalyze</code> reads the installed-package database (VDB) and the active configuration. <code>analyze use</code> tabulates every USE flag with the system default and the number of installed packages using it; <code>analyze keywords</code> does the same for keywords; <code>analyze packages</code> lists every installed package with its USE flags. <code>rebuild use</code> and <code>rebuild keywords</code> print the <code>package.use</code> and <code>package.keywords</code> lines the installed set needs — but only with <code>-p</code>: without it the command is refused because it would write files, and this tool never writes.</p>
+<p><code>pkguse</code> and <code>unmask</code> targets are not implemented yet. Exit status is <code>0</code> when the report was printed, <code>1</code> when nothing matched, and <code>2</code> for a usage error, a refused write, or an unreadable database.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>print less; with <code>analyze</code> the totals are skipped</dd></dl>
+<dl class="man-opts"><dt><code>-C, --nocolor, --no-color</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>-N, --no-pipe</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>- --debug</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
+<dl class="man-opts"><dt><code>-u, --unset</code></dt><dd>with <code>analyze use</code>, also list unset USE flags</dd></dl>
+<dl class="man-opts"><dt><code>-v, --verbose</code></dt><dd>with <code>analyze</code>, also list the packages; with <code>rebuild</code>, print more counts</dd></dl>
+<dl class="man-opts"><dt><code>-P, --prepend STR</code></dt><dd>put <code>STR</code> in front of every line (<code>use</code> and <code>keywords</code> reports, not <code>packages</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-W, --width N</code></dt><dd>wrap <code>packages</code> lines at <code>N</code> columns (default <code>80</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-G</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>required with <code>rebuild</code>: this tool never writes a file</dd></dl>
+<dl class="man-opts"><dt><code>-e, --exact</code></dt><dd>with <code>rebuild</code>, write <code>=category/package-version</code> atoms</dd></dl>
+<dl class="man-opts"><dt><code>-s, --slot</code></dt><dd>with <code>rebuild</code>, write <code>category/package:slot</code> atoms</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>-p, --prefix</code></dt><dd>with <code>analyze</code>: rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<p>The <code>pkguse</code> and <code>unmask</code> targets are rejected with <code>is not implemented yet</code> (Gentoo behavior unverified), and <code>rebuild</code> without <code>-p</code> is refused because it would write files.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante enalyze analyze use
+ Flag                                 System  #pkgs
++10bit .............................. .......     2
++12bit .............................. .......     1
++24bpp .............................. .......     1
++8bit ............................... .......     1
++X .................................. default   105
+-X .................................. .......     1
++a52 ................................ default     2</code></pre>
+<p>Only the first lines are shown; the full report tabulates every USE flag on the system.</p>
+<pre><code>$ sestante enalyze analyze use -v
+ Flag                                 System  #pkgs   cat/pkg-ver
++10bit .............................. .......     2 media-libs/dav1d-1.5.4
+                                                    media-libs/x265-4.3
++12bit .............................. .......     1 media-libs/x265-4.3
++24bpp .............................. .......     1 net-libs/libvncserver-0.9.15-r1
++8bit ............................... .......     1 media-libs/dav1d-1.5.4
++X .................................. default   105 app-accessibility/at-spi2-core-2.60.7
+                                                    app-admin/keepassxc-2.8.0</code></pre>
+<p>The report is long; only the first flag groups are shown, each with its first two packages.</p>
+<pre><code>$ sestante enalyze rebuild use -p</code></pre>
+<p>The <code>rebuild</code> report opens with a header (omitted here) and then lists the <code>package.use</code> lines the installed packages need, for example <code>app-admin/keepassxc -keyring -network -ssh-agent</code>. The full list follows the installed database on this host.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>analyze use</code>, <code>analyze keywords</code>, <code>analyze packages</code></td><td>supported</td><td>the three reports, as in Gentoo (unverified)</td></tr><tr><td><code>rebuild use</code>, <code>rebuild keywords</code></td><td>supported</td><td>with <code>-p</code> only, as in Gentoo (unverified)</td></tr><tr><td><code>-u</code>, <code>--unset</code></td><td>supported</td><td>also lists unset flags, as in Gentoo (unverified)</td></tr><tr><td><code>-v</code>, <code>--verbose</code></td><td>supported</td><td>lists packages / more counts, as in Gentoo (unverified)</td></tr><tr><td><code>-P</code>, <code>--prepend</code></td><td>supported</td><td>prefixes every line, as in Gentoo (unverified)</td></tr><tr><td><code>-W</code>, <code>--width</code></td><td>supported</td><td>wraps <code>packages</code> lines, as in Gentoo (unverified)</td></tr><tr><td><code>-q</code>, <code>--quiet</code></td><td>supported</td><td>prints less, as in Gentoo (unverified)</td></tr><tr><td><code>-C</code>, <code>--nocolor</code>, <code>--no-color</code>, <code>-N</code>, <code>--no-pipe</code>, <code>-G</code></td><td>different</td><td>accepted; currently have no visible effect</td></tr><tr><td><code>--prefix</code>, <code>pkguse</code>, <code>unmask</code></td><td>missing</td><td>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>rebuild</code> without <code>-p</code></td><td>different</td><td>refused because it would write files; Gentoo writes them (unverified)</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>supported</td><td>prints the version, as in Gentoo (unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="quse.html">quse(1)</a>, <a href="euse.html">euse(1)</a>, and the <code>enalyze</code> tool from Gentoo app-portage/enalyze.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

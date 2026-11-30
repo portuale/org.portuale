@@ -1,0 +1,179 @@
+.TH ENALYZE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRenalyze\fR reports how installed packages use USE flags and keywords, or shows the \f(CRpackage.use\fR and \f(CRpackage.keywords\fR lines they need. It only reads; whatever would save a file is refused.
+.SH SYNOPSIS
+.RS
+.nf
+usage: enalyze [\-h] [\-q] [\-V] analyze|rebuild [options] TARGET
+  analyze (a)  use | keywords | packages    report how installed packages use USE flags and keywords
+    \-u, \-\-unset         also list unset USE flags
+    \-v, \-\-verbose       list the packages too
+    \-P, \-\-prepend STR   put STR in front of every line (use and keywords reports: not the packages one)
+    \-W, \-\-width N       wrap `packages` lines at N columns [80]
+  rebuild (r)  use | keywords               show the package.use / package.keywords lines the installed packages need
+    \-p, \-\-pretend       required: this tool never writes a file
+    \-e, \-\-exact         write =cat/pkg\-version atoms
+    \-s, \-\-slot          write cat/pkg:slot atoms
+    \-v, \-\-verbose       more counts
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRenalyze\fR reads the installed\-package database (VDB) and the active configuration. \f(CRanalyze use\fR tabulates every USE flag with the system default and the number of installed packages using it; \f(CRanalyze keywords\fR does the same for keywords; \f(CRanalyze packages\fR lists every installed package with its USE flags. \f(CRrebuild use\fR and \f(CRrebuild keywords\fR print the \f(CRpackage.use\fR and \f(CRpackage.keywords\fR lines the installed set needs — but only with \f(CR\-p\fR: without it the command is refused because it would write files, and this tool never writes.
+.LP
+\f(CRpkguse\fR and \f(CRunmask\fR targets are not implemented yet. Exit status is \f(CR0\fR when the report was printed, \f(CR1\fR when nothing matched, and \f(CR2\fR for a usage error, a refused write, or an unreadable database.
+.SH OPTIONS
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.TP
+\f(CR\-q, \-\-quiet\fR
+print less; with \f(CRanalyze\fR the totals are skipped
+.TP
+\f(CR\-C, \-\-nocolor, \-\-no\-color\fR
+accepted for compatibility; output is never colored
+.TP
+\f(CR\-N, \-\-no\-pipe\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\- \-\-debug\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.TP
+\f(CR\-u, \-\-unset\fR
+with \f(CRanalyze use\fR, also list unset USE flags
+.TP
+\f(CR\-v, \-\-verbose\fR
+with \f(CRanalyze\fR, also list the packages; with \f(CRrebuild\fR, print more counts
+.TP
+\f(CR\-P, \-\-prepend STR\fR
+put \f(CRSTR\fR in front of every line (\f(CRuse\fR and \f(CRkeywords\fR reports, not \f(CRpackages\fR)
+.TP
+\f(CR\-W, \-\-width N\fR
+wrap \f(CRpackages\fR lines at \f(CRN\fR columns (default \f(CR80\fR)
+.TP
+\f(CR\-G\fR
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-p, \-\-pretend\fR
+required with \f(CRrebuild\fR: this tool never writes a file
+.TP
+\f(CR\-e, \-\-exact\fR
+with \f(CRrebuild\fR, write \f(CR=category/package\-version\fR atoms
+.TP
+\f(CR\-s, \-\-slot\fR
+with \f(CRrebuild\fR, write \f(CRcategory/package:slot\fR atoms
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-p, \-\-prefix\fR
+with \f(CRanalyze\fR: rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.LP
+The \f(CRpkguse\fR and \f(CRunmask\fR targets are rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified), and \f(CRrebuild\fR without \f(CR\-p\fR is refused because it would write files.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante enalyze analyze use
+ Flag                                 System  #pkgs
++10bit .............................. .......     2
++12bit .............................. .......     1
++24bpp .............................. .......     1
++8bit ............................... .......     1
++X .................................. default   105
+\-X .................................. .......     1
++a52 ................................ default     2
+.fi
+.RE
+.LP
+Only the first lines are shown; the full report tabulates every USE flag on the system.
+.RS
+.nf
+$ sestante enalyze analyze use \-v
+ Flag                                 System  #pkgs   cat/pkg\-ver
++10bit .............................. .......     2 media\-libs/dav1d\-1.5.4
+                                                    media\-libs/x265\-4.3
++12bit .............................. .......     1 media\-libs/x265\-4.3
++24bpp .............................. .......     1 net\-libs/libvncserver\-0.9.15\-r1
++8bit ............................... .......     1 media\-libs/dav1d\-1.5.4
++X .................................. default   105 app\-accessibility/at\-spi2\-core\-2.60.7
+                                                    app\-admin/keepassxc\-2.8.0
+.fi
+.RE
+.LP
+The report is long; only the first flag groups are shown, each with its first two packages.
+.RS
+.nf
+$ sestante enalyze rebuild use \-p
+.fi
+.RE
+.LP
+The \f(CRrebuild\fR report opens with a header (omitted here) and then lists the \f(CRpackage.use\fR lines the installed packages need, for example \f(CRapp\-admin/keepassxc \-keyring \-network \-ssh\-agent\fR. The full list follows the installed database on this host.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CRanalyze use\fR, \f(CRanalyze keywords\fR, \f(CRanalyze packages\fR \(em supported
+.RS
+the three reports, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRrebuild use\fR, \f(CRrebuild keywords\fR \(em supported
+.RS
+with \f(CR\-p\fR only, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-u\fR, \f(CR\-\-unset\fR \(em supported
+.RS
+also lists unset flags, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-v\fR, \f(CR\-\-verbose\fR \(em supported
+.RS
+lists packages / more counts, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-P\fR, \f(CR\-\-prepend\fR \(em supported
+.RS
+prefixes every line, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-W\fR, \f(CR\-\-width\fR \(em supported
+.RS
+wraps \f(CRpackages\fR lines, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em supported
+.RS
+prints less, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-C\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-no\-color\fR, \f(CR\-N\fR, \f(CR\-\-no\-pipe\fR, \f(CR\-G\fR \(em different
+.RS
+accepted; currently have no visible effect
+.RE
+.IP "\(bu" 4
+\f(CR\-\-prefix\fR, \f(CRpkguse\fR, \f(CRunmask\fR \(em missing
+.RS
+rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CRrebuild\fR without \f(CR\-p\fR \(em different
+.RS
+refused because it would write files; Gentoo writes them (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em supported
+.RS
+prints the version, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " quse "(1), " euse "(1)"
