@@ -3,8 +3,10 @@ DEST ?= user@portuale.org:/var/www/portuale.org/
 PORTUALE ?= ../portuale
 
 .PHONY: serve index bench diagrams man man-check deploy deploy-dry
+PORT ?= 8000
+BIND ?= 127.0.0.1
 serve:
-	cd site && python3 -m http.server 8000
+	python3 -m http.server $(PORT) --bind $(BIND) --directory site
 
 # Regenerate the docs search index from the portuale repo's main branch.
 # man also rebuilds man.html + man-index.json (single call, no double traversal).
