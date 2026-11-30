@@ -1,4 +1,4 @@
-.TH EIX 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH EIX 1 "2026-11-30" "Portuale portage-3.0.83.0-344-g421ee774" "User Commands"
 .SH NAME
 \f(CReix\fR searches the index file written by \fBeix\-update\fR(1) for packages matching the given patterns.
 .SH SYNOPSIS
@@ -10,11 +10,17 @@ usage: eix [options] [PATTERN]...  : search the eix database
 .SH DESCRIPTION
 \f(CReix\fR matches each pattern against the packages in the eix database (by default \f(CR<root>/var/cache/eix/portage.eix\fR; see \f(CR\-\-cache\-file\fR) and prints the matches in the normal multi\-line form, one line per package with \f(CR\-c\fR, or as bare names with \f(CR\-#\fR. Field flags (\f(CR\-s\fR, \f(CR\-S\fR, \f(CR\-A\fR, \f(CR\-C\fR, \f(CR\-H\fR, \f(CR\-L\fR) choose which fields a pattern is tried on; without one the name is searched. Match flags (\f(CR\-r\fR, \f(CR\-\-regex\-case\fR, \f(CR\-e\fR, \f(CR\-z\fR, \f(CR\-b\fR, \f(CR\-\-end\fR) choose how the pattern matches; the default is a case\-insensitive regular expression, and the flags before a pattern belong to that pattern, so one invocation can mix exact and fuzzy tests. A package must pass every test.
 .LP
-Installed versions, slots, USE flags and mask reasons come from the installed\-package database (VDB) and the profile when available. Exit status is \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+Installed versions, slots, USE flags and mask reasons come from the installed\-package database (VDB) and the profile when available. The leading status mark is colored on a terminal unless disabled; \f(CR\-\-json\fR, \f(CR\-\-format\fR and \f(CR\-\-only\-names\fR output never carries color. Exit status is \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
 .SH OPTIONS
 .TP
 \f(CR\-n, \-\-nocolor\fR
-accepted for compatibility; output is never colored
+never use color, even on a terminal
+.TP
+\f(CR\-F, \-\-force\-color\fR
+always use color, even when piped
+.TP
+\f(CR\- \-\-color always|never|auto\fR
+\f(CRalways\fR/\f(CRnever\fR force color on/off; \f(CRauto\fR (the default) colors only on a terminal without \f(CRNO_COLOR\fR; overrides \f(CR\-F\fR/\f(CR\-n\fR
 .TP
 \f(CR\-q, \-\-quiet\fR
 print nothing; the exit status alone tells whether something matched
@@ -111,9 +117,6 @@ rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
 rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
 .TP
 \f(CR\- \-O, \-J, \-U, \-a, \-o, \-!\fR
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
-.TP
-\f(CR\- \-F, \-\-force\-color, \-\-color\fR
 rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
 .TP
 \f(CR\- \-\-xml, \-\-proto\fR
@@ -243,9 +246,24 @@ bare \f(CRcategory/name\fR lines, as in Gentoo (unverified)
 prints nothing at all, keeping only the exit status (Gentoo behavior unverified)
 .RE
 .IP "\(bu" 4
-\f(CR\-n\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-nowarn\fR \(em different
+\f(CR\-n\fR, \f(CR\-\-nocolor\fR \(em supported
 .RS
-accepted; currently have no visible effect
+forces color off, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-F\fR, \f(CR\-\-force\-color\fR, \f(CR\-\-color\fR \(em supported
+.RS
+force color on/off/\f(CRauto\fR; \f(CRNO_COLOR\fR suppresses unless forced; last of \f(CR\-F\fR/\f(CR\-n\fR wins, \f(CR\-\-color\fR overrides both, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+a bad \f(CR\-\-color\fR value \(em different
+.RS
+exits \f(CR2\fR; Gentoo accepts it and colors
+.RE
+.IP "\(bu" 4
+\f(CR\-\-nowarn\fR \(em different
+.RS
+accepted; currently has no visible effect
 .RE
 .IP "\(bu" 4
 \f(CR\-V\fR, \f(CR\-\-version\fR \(em supported

@@ -26,12 +26,16 @@ can mix exact and fuzzy tests. A package must pass every test.
 
 Installed versions, slots, USE flags and mask reasons come from the
 installed-package database (VDB) and the profile when available.
+The leading status mark is colored on a terminal unless disabled;
+`--json`, `--format` and `--only-names` output never carries color.
 Exit status is `0` when something matched, `1` when nothing matched,
 and `2` for a bad command line or an unreadable database.
 
 ## OPTIONS
 
-- `-n, --nocolor` — accepted for compatibility; output is never colored
+- `-n, --nocolor` — never use color, even on a terminal
+- `-F, --force-color` — always use color, even when piped
+- `- --color always|never|auto` — `always`/`never` force color on/off; `auto` (the default) colors only on a terminal without `NO_COLOR`; overrides `-F`/`-n`
 - `-q, --quiet` — print nothing; the exit status alone tells whether something matched
 - `-c, --compact` — print one line per package instead of the normal multi-line form
 - `-N, --normal` — print the normal multi-line form even when `-c` is also given
@@ -67,7 +71,6 @@ and `2` for a bad command line or an unreadable database.
 - `- -t, -T` — rejected with `is not implemented yet` (Gentoo behavior unverified)
 - `- -i, -d, -D, -u, -1, -2` — rejected with `is not implemented yet` (Gentoo behavior unverified)
 - `- -O, -J, -U, -a, -o, -!` — rejected with `is not implemented yet` (Gentoo behavior unverified)
-- `- -F, --force-color, --color` — rejected with `is not implemented yet` (Gentoo behavior unverified)
 - `- --xml, --proto` — rejected with `is not implemented yet` (Gentoo behavior unverified)
 - `- -0, --brief, --brief2` — rejected with `is not implemented yet` (Gentoo behavior unverified)
 - `- --stable, --testing, --non-masked` — rejected with `is not implemented yet` (Gentoo behavior unverified)
@@ -125,7 +128,10 @@ The last example searches the homepage field for a substring.
 | `-*`, `--pure-packages` | supported | omits the `Found N matches` line, as in Gentoo (unverified) |
 | `-#`, `--only-names` | supported | bare `category/name` lines, as in Gentoo (unverified) |
 | `-q`, `--quiet` | different | prints nothing at all, keeping only the exit status (Gentoo behavior unverified) |
-| `-n`, `--nocolor`, `--nowarn` | different | accepted; currently have no visible effect |
+| `-n`, `--nocolor` | supported | forces color off, as in Gentoo (unverified) |
+| `-F`, `--force-color`, `--color` | supported | force color on/off/`auto`; `NO_COLOR` suppresses unless forced; last of `-F`/`-n` wins, `--color` overrides both, as in Gentoo (unverified) |
+| a bad `--color` value | different | exits `2`; Gentoo accepts it and colors |
+| `--nowarn` | different | accepted; currently has no visible effect |
 | `-V`, `--version` | supported | prints the version, as in Gentoo (unverified) |
 | every flag in NOT YET IMPLEMENTED | missing | rejected with `is not implemented yet` (Gentoo behavior unverified) |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |

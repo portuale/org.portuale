@@ -47,7 +47,6 @@
 <p>The applets, in the order <code>sestante</code> with no arguments prints them:</p>
 <pre><code>etc-update
 dispatch-conf
-eclean
 eclean-dist
 eclean-pkg
 eread
@@ -99,13 +98,13 @@ qwhich</code></pre>
 {&quot;cpv&quot;:&quot;app-shells/bash-5.3_p20-r1&quot;,&quot;slot&quot;:&quot;0&quot;,&quot;repo&quot;:&quot;gentoo&quot;}</code></pre>
 <pre><code>$ sestante
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] &lt;applet&gt; [args]
-applets: etc-update dispatch-conf eclean eclean-dist eclean-pkg eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich</code></pre>
+applets: etc-update dispatch-conf eclean-dist eclean-pkg eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich</code></pre>
 <pre><code>$ sestante qlist nosuchpkg-xyz; echo &quot;exit=$?&quot;
 exit=1
 $ sestante frobnicate; echo &quot;exit=$?&quot;
 sestante: unknown applet &quot;frobnicate&quot;
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] &lt;applet&gt; [args]
-applets: etc-update dispatch-conf eclean eclean-dist eclean-pkg eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc-update dispatch-conf eclean-dist eclean-pkg eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 exit=2</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>multicall dispatch</td><td>different</td><td>Gentoo ships one binary per tool; sestante dispatches on the first argument or <code>argv[0]</code></td></tr><tr><td>shared options</td><td>different</td><td>given after the applet name and shared by every applet; a shared option before the applet name fails as an unknown applet</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>missing</td><td>no version flag; <code>qlist</code> and <code>qfile</code> reject <code>-V</code> (other applets unverified)</td></tr></tbody></table></div>

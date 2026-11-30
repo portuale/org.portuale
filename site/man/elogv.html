@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>elogv(1) — list elog files with message counts · portuale</title>
-  <meta name="description" content="Manual page for elogv (1): list elog files with message counts">
+  <title>elogv(1) — browse elog files with message counts · portuale</title>
+  <meta name="description" content="Manual page for elogv (1): browse elog files with message counts">
   <link rel="canonical" href="https://portuale.org/man/elogv.html">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/style.css">
@@ -37,19 +37,30 @@
   <main id="main" data-man-search data-man-name="elogv">
     <div class="container">
       <p class="man-generated">Generated from <code>man/elogv.md</code>. <a href="/man.html">All man pages</a>.</p>
-      <h1>elogv(1) — list elog files with message counts</h1>
+      <h1>elogv(1) — browse elog files with message counts</h1>
 <h2 id="name">NAME</h2>
-<p><code>sestante elogv</code> lists the elog files with the number of <code>INFO</code>/<code>WARN</code>/<code>ERROR</code>/<code>LOG</code>/<code>QA</code> messages each one holds.</p>
+<p><code>sestante elogv</code> lists the elog files with the number of <code>INFO</code>/<code>WARN</code>/<code>ERROR</code>/<code>LOG</code>/<code>QA</code> messages each one holds, and on a terminal opens a viewer to browse them.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<pre><code>usage: elogv [-f TEXT]  : list the elog files with the number of INFO/WARN/ERROR/LOG/QA messages</code></pre>
+<pre><code>usage: elogv [-f TEXT] [--help]</code></pre>
 <h2 id="description">DESCRIPTION</h2>
-<p><code>elogv</code> summarizes every elog file: one line per file with the count of each message class. <code>-f</code> keeps only the files whose text matches. This applet only lists; the interactive viewer flags belong to Gentoo&#x27;s <code>elogv</code> and are rejected here.</p>
+<p>Without a terminal, with <code>--json</code>, or with <code>-f TEXT</code>, <code>elogv</code> summarizes every elog file: one line per file with the count of each message class. <code>-f</code> keeps only the files whose text matches.</p>
+<p>On a terminal (standard input and standard output are both a terminal) with no <code>--json</code> and no <code>-f</code>, <code>elogv</code> opens the full-screen viewer instead: a search box at the top, a table of the log files in the upper half with one row per log, and the full text of the selected log in the lower half. The last line shows the position, how many logs are shown out of the total, the number of elog files, the sort order, the filter, and the key hints.</p>
+<p>Each row shows <code>Category</code>, <code>Package</code>, <code>Type</code> and <code>Date</code>. <code>Type</code> is the highest message class the file holds (<code>ERROR</code>, <code>WARN</code>, <code>LOG</code>, <code>QA</code>, <code>INFO</code>, in that order). The table starts sorted by <code>Date</code>, newest first. Packages named in the world file print in bold; every other package prints normally. The viewer keeps no memory: every restart resets the sort, the search and the selection, and nothing is written anywhere. The list refreshes while it is open, so logs that appear in the filesystem show up, keeping the selected log when it is still there.</p>
 <p>Exit status is <code>0</code> when something was listed and <code>1</code> when nothing matched.</p>
 <h2 id="options">OPTIONS</h2>
-<dl class="man-opts"><dt><code>-f, --filter TEXT</code></dt><dd>only list files containing <code>TEXT</code></dd></dl>
+<dl class="man-opts"><dt><code>-f, --filter TEXT</code></dt><dd>only list files containing <code>TEXT</code> (no viewer)</dd></dl>
 <dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<p>Viewer keys:</p>
+<pre><code>/             edit the search (filters on category/package); Enter or Esc ends it, Ctrl-U clears it
+j, k, arrows  move the selection
+f, b, PgDn, PgUp  move the selection by ten
+g, G, Home, End   first and last log
+a, p, c, t   sort by Category, Package, Type, Date (press again to reverse)
+r             reverse the current order
+Space         scroll the selected log by one page (wraps at the end)
+q, Esc        quit</code></pre>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
-<p>None parked: the interactive viewer flags are rejected (they belong to the interactive viewer; sestante only lists), not queued.</p>
+<p>Compressed logs are not read, and the viewer has no in-TUI help screen: the keys above are the whole interface.</p>
 <h2 id="examples">EXAMPLES</h2>
 <pre><code>$ sestante elogv
 dev-libs/elogmsgpkg-1.0  2026-10-11 21:10:55  INFO=0 WARN=1 ERROR=0 LOG=1 QA=0
@@ -58,7 +69,7 @@ dev-libs/elogmsgpkg-1.0  2026-10-11 20:53:44  INFO=0 WARN=1 ERROR=0 LOG=1 QA=0</
 media-libs/mesa-26.0.4  2026-04-02 19:32:26  INFO=0 WARN=1 ERROR=0 LOG=0 QA=0
 media-libs/mesa-26.0.3  2026-03-21 14:00:03  INFO=0 WARN=1 ERROR=0 LOG=0 QA=0</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
-<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-f</code>, <code>--filter</code></td><td>supported</td><td>text filter, as in Gentoo (unverified)</td></tr><tr><td>viewer flags</td><td>different</td><td>rejected: Gentoo&#x27;s <code>elogv</code> is an interactive viewer; sestante only lists</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-f</code>, <code>--filter</code></td><td>supported</td><td>text filter, as in Gentoo (unverified)</td></tr><tr><td>viewer</td><td>different</td><td>one viewer joining Gentoo&#x27;s <code>elogv</code> and <code>elogviewer</code>; columns, keys and status line per this page</td></tr><tr><td><code>Type</code> column</td><td>different</td><td>highest class present; Gentoo&#x27;s viewers order classes differently (unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
 <h2 id="common-options">COMMON OPTIONS</h2>
 <p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
 <p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>

@@ -3,19 +3,19 @@
 ## NAME
 
 `sestante eclean-dist` deletes stale source tarballs from the
-download directory. It is `eclean` with the action fixed to
-`distfiles`: all options are documented in eclean(1).
+download directory. Its options are listed below; `eclean-pkg`
+cleans binary packages instead.
 
 ## SYNOPSIS
 
 ```
-usage: eclean distfiles|packages [-p] [-d] [-n] [-t TIME] [-s SIZE] [-f] [-e FILE] [-q]  (also eclean-dist, eclean-pkg)
+usage: eclean-dist [-p] [-d] [-n] [-t TIME] [-s SIZE] [-f] [-e FILE] [-q]
+       eclean-pkg [-p] [-d] [-n] [-t TIME] [-e FILE] [-q]
 ```
 
 ## DESCRIPTION
 
-`eclean-dist` behaves exactly like `sestante eclean distfiles`:
-without `-p` the unreferenced files are deleted with no prompt, so
+Without `-p` the unreferenced files are deleted with no prompt, so
 `-p` shows first what would go. Files a package index names are never
 removed.
 
@@ -59,7 +59,7 @@ $ sestante eclean-dist -p -t 30d
 
 | Option | Status | Notes |
 | --- | --- | --- |
-| all options | supported | identical to `eclean distfiles`; see eclean(1) |
+| all options | supported | identical to `eclean-dist` in Gentoo gentoolkit (unverified) |
 | `-i`, `--interactive` | different | refused: sestante never prompts; Gentoo asks per file |
 
 ## COMMON OPTIONS
@@ -84,4 +84,4 @@ line or an unreadable database.
 
 ## SEE ALSO
 
-sestante(1), eclean(1), eclean-pkg(1), and the `eclean` tool from Gentoo gentoolkit.
+sestante(1), eclean-pkg(1), and the `eclean` tool from Gentoo gentoolkit.

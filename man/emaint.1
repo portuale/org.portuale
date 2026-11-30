@@ -1,4 +1,4 @@
-.TH EMAINT 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH EMAINT 1 "2026-11-30" "Portuale portage-3.0.83.0-344-g421ee774" "User Commands"
 .SH NAME
 \f(CRemaint\fR checks the package manager's own state files and, with \f(CR\-\-fix\fR, repairs them.
 .SH SYNOPSIS
@@ -6,27 +6,41 @@
 .nf
 usage: emaint [\-c|\-\-check] [\-f|\-\-fix] [\-t DAYS] world|cleanresume|cleanconfmem|logs|merges|binhost
        emaint [\-c|\-\-check] [\-f|\-\-fix] [\-t DAYS] all
+       emaint sync [\-a|\-\-auto] [\-A|\-\-allrepos] [\-r|\-\-repo NAME]...
 .fi
 .RE
 .SH DESCRIPTION
 \f(CRemaint\fR runs one or more named commands against the state under the root: \f(CRworld\fR checks the world file for entries with no installed package, \f(CRcleanresume\fR finds stale resume lists, \f(CRcleanconfmem\fR finds stale config\-file backups, \f(CRlogs\fR lists build logs older than the limit, \f(CRmerges\fR checks the merge history, and \f(CRbinhost\fR checks the binary\-package index. Giving \f(CRall\fR runs every command in the order \f(CRbinhost\fR, \f(CRcleanconfmem\fR, \f(CRcleanresume\fR, \f(CRlogs\fR, \f(CRmerges\fR, \f(CRworld\fR.
 .LP
-With neither \f(CR\-\-check\fR nor \f(CR\-\-fix\fR the findings are only listed. \f(CR\-\-check\fR exits \f(CR1\fR when a command found something stale; \f(CR\-\-fix\fR removes what can be repaired and reports \f(CRremoved\fR instead of \f(CRstale\fR. \f(CR\-\-check\fR and \f(CR\-\-fix\fR cannot be combined. Package moves (\f(CRmovebin\fR, \f(CRmoveinst\fR) are applied by portuale itself on every run and syncing is out of scope, so those commands are refused. Exit status is \f(CR0\fR when nothing is wrong or everything was fixed, \f(CR1\fR when \f(CR\-\-check\fR found problems, and \f(CR2\fR for a usage error or a file that cannot be read or written.
+With neither \f(CR\-\-check\fR nor \f(CR\-\-fix\fR the findings are only listed. \f(CR\-\-check\fR exits \f(CR1\fR when a command found something stale; \f(CR\-\-fix\fR removes what can be repaired and reports \f(CRremoved\fR instead of \f(CRstale\fR. \f(CR\-\-check\fR and \f(CR\-\-fix\fR cannot be combined. Package moves (\f(CRmovebin\fR, \f(CRmoveinst\fR) are applied by portuale itself on every run, so those commands are refused.
+.LP
+\f(CRemaint sync\fR syncs the repositories named in \f(CRetc/portage/repos.conf\fR below the root, using the \f(CRsync\-type\fR each section declares (\f(CRgit\fR, \f(CRrsync\fR, or \f(CRwebrsync\fR through \f(CRemerge\-webrsync\fR), and records the run in \f(CRvar/cache/sestante/last\-sync\fR. It writes at once: there is no \f(CR\-\-check\fR and no dry run, and \f(CR\-\-check\fR/\f(CR\-\-fix\fR cannot be combined with it. Without a selection it syncs the repositories whose \f(CRauto\-sync\fR is not \f(CRno\fR or \f(CRfalse\fR; \f(CR\-A\fR syncs every repository with a \f(CRsync\-type\fR, and \f(CR\-r\fR names one (repeatably). Signature checks run when the repository asks for them (\f(CRsync\-git\-verify\-commit\-signature\fR, \f(CRsync\-openpgp\-key\-path\fR). Every repository path stays below the root: anything else exits \f(CR2\fR before anything runs.
+.LP
+Exit status is \f(CR0\fR when nothing is wrong or everything was fixed, \f(CR1\fR when \f(CR\-\-check\fR found problems, and \f(CR2\fR for a usage error or a file that cannot be read or written.
 .SH OPTIONS
 .TP
 \f(CR\-c, \-\-check\fR
-list the findings and exit \f(CR1\fR when something is stale
+list the findings and exit \f(CR1\fR when something is stale (not with \f(CRsync\fR)
 .TP
 \f(CR\-f, \-\-fix\fR
-remove what can be repaired, reporting \f(CRremoved\fR instead of \f(CRstale\fR
+remove what can be repaired, reporting \f(CRremoved\fR instead of \f(CRstale\fR (not with \f(CRsync\fR)
 .TP
 \f(CR\-t, \-\-time, \-\-clean\-logs\-older\-than DAYS\fR
 with \f(CRlogs\fR, only files older than \f(CRDAYS\fR days (default \f(CR7\fR); \f(CR0\fR lists every file
 .TP
+\f(CR\-a, \-\-auto\fR
+with \f(CRsync\fR, sync the \f(CRauto\-sync\fR repositories (the default); cannot be combined with \f(CR\-A\fR or \f(CR\-r\fR
+.TP
+\f(CR\-A, \-\-allrepos\fR
+with \f(CRsync\fR, sync every repository with a \f(CRsync\-type\fR
+.TP
+\f(CR\-r, \-\-repo NAME\fR
+with \f(CRsync\fR, sync the repository \f(CRNAME\fR (repeatable)
+.TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-The \f(CRmovebin\fR and \f(CRmoveinst\fR commands are refused: portuale applies package moves itself on every run. The \f(CRsync\fR command is refused too: syncing is out of scope for portuale, so for sestante as well.
+The \f(CRmovebin\fR and \f(CRmoveinst\fR commands are refused: portuale applies package moves itself on every run. Portuale's own \f(CR\-\-sync\fR stays a non\-goal; only the sestante \f(CRsync\fR command above syncs.
 .SH EXAMPLES
 .RS
 .nf
@@ -51,6 +65,14 @@ $ sestante emaint \-\-check binhost
 binhost: stale: /.gentoo/cache/binpkgs/Packages: the index is missing
 .fi
 .RE
+.RS
+.nf
+$ sestante emaint sync \-\-root /tmp/r
+sync: synced: gentoo: git file:///srv/repos/gentoo
+.fi
+.RE
+.LP
+With a \f(CRrepos.conf\fR whose \f(CRgentoo\fR section declares \f(CRsync\-type = git\fR, the command clones or fast\-forwards the tree below the root and appends the run to \f(CRvar/cache/sestante/last\-sync\fR, exiting \f(CR0\fR.
 .SH DIFFERENCES FROM GENTOO
 .IP "\(bu" 4
 \f(CR\-c\fR, \f(CR\-\-check\fR \(em supported
@@ -78,9 +100,24 @@ long form of \f(CR\-t\fR for the log age limit (Gentoo behavior unverified)
 the state commands, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-\f(CRmovebin\fR, \f(CRmoveinst\fR, \f(CRsync\fR \(em different
+\f(CRsync\fR, \f(CR\-a\fR, \f(CR\-A\fR, \f(CR\-r\fR \(em supported
 .RS
-refused: moves are applied by portuale itself, syncing is out of scope
+syncs \f(CRrepos.conf\fR repositories as child processes with a \f(CRlast\-sync\fR stamp, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRsync\fR dry run \(em different
+.RS
+none: \f(CRsync\fR writes at once, and \f(CR\-\-check\fR/\f(CR\-\-fix\fR cannot be combined with it
+.RE
+.IP "\(bu" 4
+\f(CRsync\fR outside \f(CR\-\-root\fR \(em different
+.RS
+refused with exit \f(CR2\fR before anything runs
+.RE
+.IP "\(bu" 4
+\f(CRmovebin\fR, \f(CRmoveinst\fR \(em different
+.RS
+refused: moves are applied by portuale itself
 .RE
 .IP "\(bu" 4
 \f(CR\-h\fR, \f(CR\-\-help\fR \(em supported

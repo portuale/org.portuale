@@ -3,19 +3,19 @@
 ## NAME
 
 `sestante eclean-pkg` deletes stale binary packages from the package
-directory. It is `eclean` with the action fixed to `packages`: all
-options are documented in eclean(1).
+directory. Its options are listed below; `eclean-dist`
+cleans distfiles instead.
 
 ## SYNOPSIS
 
 ```
-usage: eclean distfiles|packages [-p] [-d] [-n] [-t TIME] [-s SIZE] [-f] [-e FILE] [-q]  (also eclean-dist, eclean-pkg)
+usage: eclean-dist [-p] [-d] [-n] [-t TIME] [-s SIZE] [-f] [-e FILE] [-q]
+       eclean-pkg [-p] [-d] [-n] [-t TIME] [-e FILE] [-q]
 ```
 
 ## DESCRIPTION
 
-`eclean-pkg` behaves exactly like `sestante eclean packages`:
-without `-p` the unreferenced packages are deleted with no prompt, so
+Without `-p` the unreferenced packages are deleted with no prompt, so
 `-p` shows first what would go. Files a package index names are never
 removed.
 
@@ -55,7 +55,7 @@ $ sestante eclean-pkg -p -n
 
 | Option | Status | Notes |
 | --- | --- | --- |
-| all options | supported | identical to `eclean packages`; see eclean(1) |
+| all options | supported | identical to `eclean-pkg` in Gentoo gentoolkit (unverified) |
 | `-i`, `--interactive` | different | refused: sestante never prompts; Gentoo asks per file |
 
 ## COMMON OPTIONS
@@ -80,4 +80,4 @@ line or an unreadable database.
 
 ## SEE ALSO
 
-sestante(1), eclean(1), eclean-dist(1), and the `eclean` tool from Gentoo gentoolkit.
+sestante(1), eclean-dist(1), and the `eclean` tool from Gentoo gentoolkit.

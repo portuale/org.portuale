@@ -1,14 +1,15 @@
-.TH ECLEAN-PKG 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH ECLEAN-PKG 1 "2026-11-30" "Portuale portage-3.0.83.0-344-g421ee774" "User Commands"
 .SH NAME
-\f(CRsestante eclean\-pkg\fR deletes stale binary packages from the package directory. It is \f(CReclean\fR with the action fixed to \f(CRpackages\fR: all options are documented in \fBeclean\fR(1).
+\f(CRsestante eclean\-pkg\fR deletes stale binary packages from the package directory. Its options are listed below; \f(CReclean\-dist\fR cleans distfiles instead.
 .SH SYNOPSIS
 .RS
 .nf
-usage: eclean distfiles|packages [\-p] [\-d] [\-n] [\-t TIME] [\-s SIZE] [\-f] [\-e FILE] [\-q]  (also eclean\-dist, eclean\-pkg)
+usage: eclean\-dist [\-p] [\-d] [\-n] [\-t TIME] [\-s SIZE] [\-f] [\-e FILE] [\-q]
+       eclean\-pkg [\-p] [\-d] [\-n] [\-t TIME] [\-e FILE] [\-q]
 .fi
 .RE
 .SH DESCRIPTION
-\f(CReclean\-pkg\fR behaves exactly like \f(CRsestante eclean packages\fR: without \f(CR\-p\fR the unreferenced packages are deleted with no prompt, so \f(CR\-p\fR shows first what would go. Files a package index names are never removed.
+Without \f(CR\-p\fR the unreferenced packages are deleted with no prompt, so \f(CR\-p\fR shows first what would go. Files a package index names are never removed.
 .LP
 Exit status is \f(CR0\fR when done (even when nothing needed cleaning) and \f(CR2\fR for a usage error, a missing directory, or a file that could not be removed.
 .SH OPTIONS
@@ -60,7 +61,7 @@ $ sestante eclean\-pkg \-p \-n
 .IP "\(bu" 4
 all options \(em supported
 .RS
-identical to \f(CReclean packages\fR; see \fBeclean\fR(1)
+identical to \f(CReclean\-pkg\fR in Gentoo gentoolkit (unverified)
 .RE
 .IP "\(bu" 4
 \f(CR\-i\fR, \f(CR\-\-interactive\fR \(em different
@@ -74,4 +75,4 @@ Every \f(CRsestante\fR applet accepts the same shared options, given after the a
 .LP
 The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
 .SH SEE ALSO
-.BR sestante "(1), " eclean "(1), " eclean-dist "(1)"
+.BR sestante "(1), " eclean-dist "(1)"

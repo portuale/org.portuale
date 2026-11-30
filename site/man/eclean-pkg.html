@@ -39,11 +39,12 @@
       <p class="man-generated">Generated from <code>man/eclean-pkg.md</code>. <a href="/man.html">All man pages</a>.</p>
       <h1>eclean-pkg(1) — clean stale binary packages</h1>
 <h2 id="name">NAME</h2>
-<p><code>sestante eclean-pkg</code> deletes stale binary packages from the package directory. It is <code>eclean</code> with the action fixed to <code>packages</code>: all options are documented in <a href="eclean.html">eclean(1)</a>.</p>
+<p><code>sestante eclean-pkg</code> deletes stale binary packages from the package directory. Its options are listed below; <code>eclean-dist</code> cleans distfiles instead.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<pre><code>usage: eclean distfiles|packages [-p] [-d] [-n] [-t TIME] [-s SIZE] [-f] [-e FILE] [-q]  (also eclean-dist, eclean-pkg)</code></pre>
+<pre><code>usage: eclean-dist [-p] [-d] [-n] [-t TIME] [-s SIZE] [-f] [-e FILE] [-q]
+       eclean-pkg [-p] [-d] [-n] [-t TIME] [-e FILE] [-q]</code></pre>
 <h2 id="description">DESCRIPTION</h2>
-<p><code>eclean-pkg</code> behaves exactly like <code>sestante eclean packages</code>: without <code>-p</code> the unreferenced packages are deleted with no prompt, so <code>-p</code> shows first what would go. Files a package index names are never removed.</p>
+<p>Without <code>-p</code> the unreferenced packages are deleted with no prompt, so <code>-p</code> shows first what would go. Files a package index names are never removed.</p>
 <p>Exit status is <code>0</code> when done (even when nothing needed cleaning) and <code>2</code> for a usage error, a missing directory, or a file that could not be removed.</p>
 <h2 id="options">OPTIONS</h2>
 <dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>list what would be deleted without deleting it</dd></dl>
@@ -63,13 +64,13 @@
 <pre><code>$ sestante eclean-pkg -p -n
  * Total space that would be freed in packages directory: 0 KiB</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
-<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>all options</td><td>supported</td><td>identical to <code>eclean packages</code>; see <a href="eclean.html">eclean(1)</a></td></tr><tr><td><code>-i</code>, <code>--interactive</code></td><td>different</td><td>refused: sestante never prompts; Gentoo asks per file</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>all options</td><td>supported</td><td>identical to <code>eclean-pkg</code> in Gentoo gentoolkit (unverified)</td></tr><tr><td><code>-i</code>, <code>--interactive</code></td><td>different</td><td>refused: sestante never prompts; Gentoo asks per file</td></tr></tbody></table></div>
 <h2 id="common-options">COMMON OPTIONS</h2>
 <p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
 <p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
 <p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
 <h2 id="see-also">SEE ALSO</h2>
-<p><a href="sestante.html">sestante(1)</a>, <a href="eclean.html">eclean(1)</a>, <a href="eclean-dist.html">eclean-dist(1)</a>, and the <code>eclean</code> tool from Gentoo gentoolkit.</p>
+<p><a href="sestante.html">sestante(1)</a>, <a href="eclean-dist.html">eclean-dist(1)</a>, and the <code>eclean</code> tool from Gentoo gentoolkit.</p>
     </div>
   </main>
 
