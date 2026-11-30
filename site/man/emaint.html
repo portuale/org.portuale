@@ -41,7 +41,8 @@
 <h2 id="name">NAME</h2>
 <p><code>emaint</code> checks the package manager&#x27;s own state files and, with <code>--fix</code>, repairs them.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<pre><code>usage: emaint [-c|--check] [-f|--fix] [-t DAYS] world|cleanresume|cleanconfmem|logs|merges|binhost</code></pre>
+<pre><code>usage: emaint [-c|--check] [-f|--fix] [-t DAYS] world|cleanresume|cleanconfmem|logs|merges|binhost
+       emaint [-c|--check] [-f|--fix] [-t DAYS] all</code></pre>
 <h2 id="description">DESCRIPTION</h2>
 <p><code>emaint</code> runs one or more named commands against the state under the root: <code>world</code> checks the world file for entries with no installed package, <code>cleanresume</code> finds stale resume lists, <code>cleanconfmem</code> finds stale config-file backups, <code>logs</code> lists build logs older than the limit, <code>merges</code> checks the merge history, and <code>binhost</code> checks the binary-package index. Giving <code>all</code> runs every command in the order <code>binhost</code>, <code>cleanconfmem</code>, <code>cleanresume</code>, <code>logs</code>, <code>merges</code>, <code>world</code>.</p>
 <p>With neither <code>--check</code> nor <code>--fix</code> the findings are only listed. <code>--check</code> exits <code>1</code> when a command found something stale; <code>--fix</code> removes what can be repaired and reports <code>removed</code> instead of <code>stale</code>. <code>--check</code> and <code>--fix</code> cannot be combined. Package moves (<code>movebin</code>, <code>moveinst</code>) are applied by portuale itself on every run and syncing is out of scope, so those commands are refused. Exit status is <code>0</code> when nothing is wrong or everything was fixed, <code>1</code> when <code>--check</code> found problems, and <code>2</code> for a usage error or a file that cannot be read or written.</p>

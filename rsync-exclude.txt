@@ -9,5 +9,6 @@ graft/
 README.md
 tools/
 docs/superpowers/
+.superpowers/
 Makefile
 rsync-exclude.txt

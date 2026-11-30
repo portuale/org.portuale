@@ -9,6 +9,7 @@
 
 ```
 usage: emaint [-c|--check] [-f|--fix] [-t DAYS] world|cleanresume|cleanconfmem|logs|merges|binhost
+       emaint [-c|--check] [-f|--fix] [-t DAYS] all
 ```
 
 ## DESCRIPTION

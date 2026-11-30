@@ -83,9 +83,6 @@ app-text/xmlto-0.0.28-r11
 Only the first matches are shown; the full list follows the
 installed database on this host.
 
-Only the first matches are shown; the full list follows the
-installed database on this host.
-
 ### depgraph
 
 Shows the dependency graph of a package from the repository

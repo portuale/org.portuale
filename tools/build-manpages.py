@@ -688,7 +688,7 @@ def _check_one(path, binary):
                     print(f"{path}: warning: `sestante {doc['name']} --help` failed; "
                           f"SYNOPSIS drift not checked", file=sys.stderr)
                 elif got != want:
-                    fail(f"SYNOPSIS drift: page has {want!r}, " f"`--help` has {got!r}");
+                    fail(f"SYNOPSIS drift: page has {want!r}, " f"`--help` has {got!r}")
                     errors += 1
             except (subprocess.SubprocessError, OSError) as e:
                 print(f"{path}: warning: cannot run sestante: {e}", file=sys.stderr)

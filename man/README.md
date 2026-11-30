@@ -19,6 +19,9 @@ run: adding a page is adding one `.md` file, never editing a count.
 - `| Option | Status | Notes |` delta tables (header + `| --- |` line).
 - Fenced ` ``` ` blocks, inline `**bold**`, `` `code` ``, `*italic*`,
   `tool(1)` tokens (→ `TOOL.html` links). Anything else is a `path:line` error.
+- `###` subsections (`.SS` in roff, `<h3>` in HTML) are allowed inside any
+  section for long pages (one per `equery` module, one per `gemato`
+  subcommand); `####` and deeper are rejected.
 
 ## man-check contract
 

@@ -60,6 +60,7 @@ Prints one Manifest `DATA` line per file: the name, the size, and
 every digest. `-` reads standard input and is shown as `STDIN`.
 
 - `-H, -h, --hashes HASHES` — blank- or comma-separated hash names (default `BLAKE2B SHA512`)
+- `-j` — accepted for compatibility; currently changes nothing
 - `-q` — accepted for compatibility; currently changes nothing
 - `- --debug` — accepted for compatibility; currently changes nothing
 - `- --help` — print the usage summary and exit
@@ -129,7 +130,7 @@ unsigned.
 - `-x` — stay on one filesystem
 - `-j` — accepted for compatibility; currently changes nothing
 - `-q` — print nothing on success
-- `-R, -W` — accepted for compatibility; currently change nothing
+- `-K, -R, -W` — accepted for compatibility; currently change nothing
 - `- --require-secure-hashes` — fail when asked to write with a hash that is not secure
 - `- --no-require-secure-hashes` — allow writing with hashes that are not secure
 - `- --keyserver, --proxy, --timeout` — accepted for compatibility; currently change nothing
@@ -163,7 +164,7 @@ only.
 - `-x` — stay on one filesystem
 - `-j` — accepted for compatibility; currently changes nothing
 - `-q` — print nothing on success
-- `-R, -W` — accepted for compatibility; currently change nothing
+- `-K, -R, -W` — accepted for compatibility; currently change nothing
 - `- --require-secure-hashes` — fail when asked to write with a hash that is not secure
 - `- --no-require-secure-hashes` — allow writing with hashes that are not secure
 - `- --keyserver, --proxy, --timeout` — accepted for compatibility; currently change nothing
@@ -212,7 +213,7 @@ every file verified.
 | `-s`, `-k KEY` | supported | signs the Manifest, as in Gentoo (unverified) |
 | `-P`, `-x`, `-q`, `-K KEYS` | supported | skip signatures, one filesystem, quiet, key file, as in Gentoo (unverified) |
 | `-p PROFILE`, `-H HASHES`, `-c N`, `-C FORMAT`, `-f`, `-t`, `-i` | supported | profile, hashes, compression, force, timestamp, incremental, as in Gentoo (unverified) |
-| `-j`, `-R`, `-W`, `--keyserver`, `--proxy`, `--timeout` | different | accepted; currently change nothing |
+| `-j`, `-R`, `-W`, `--keyserver`, `--proxy`, `--timeout` | different | accepted; currently change nothing (`-K` likewise in `create`, `update`, `hash`; a key file in `verify`, `openpgp-verify`) |
 | `--require-secure-hashes`, `--no-require-secure-hashes` | supported | controls insecure hashes, as in Gentoo (unverified) |
 | `gpg-wrap` | missing | refused with `gpg-wrap is not implemented` (Gentoo behavior unverified) |
 | `-h`, `--help` | supported | prints the usage summary, as in Gentoo |

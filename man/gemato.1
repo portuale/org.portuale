@@ -72,6 +72,9 @@ Prints one Manifest \f(CRDATA\fR line per file: the name, the size, and every di
 \f(CR\-H, \-h, \-\-hashes HASHES\fR
 blank\- or comma\-separated hash names (default \f(CRBLAKE2B SHA512\fR)
 .TP
+\f(CR\-j\fR
+accepted for compatibility; currently changes nothing
+.TP
 \f(CR\-q\fR
 accepted for compatibility; currently changes nothing
 .TP
@@ -184,7 +187,7 @@ accepted for compatibility; currently changes nothing
 \f(CR\-q\fR
 print nothing on success
 .TP
-\f(CR\-R, \-W\fR
+\f(CR\-K, \-R, \-W\fR
 accepted for compatibility; currently change nothing
 .TP
 \f(CR\- \-\-require\-secure\-hashes\fR
@@ -250,7 +253,7 @@ accepted for compatibility; currently changes nothing
 \f(CR\-q\fR
 print nothing on success
 .TP
-\f(CR\-R, \-W\fR
+\f(CR\-K, \-R, \-W\fR
 accepted for compatibility; currently change nothing
 .TP
 \f(CR\- \-\-require\-secure\-hashes\fR
@@ -334,7 +337,7 @@ profile, hashes, compression, force, timestamp, incremental, as in Gentoo (unver
 .IP "\(bu" 4
 \f(CR\-j\fR, \f(CR\-R\fR, \f(CR\-W\fR, \f(CR\-\-keyserver\fR, \f(CR\-\-proxy\fR, \f(CR\-\-timeout\fR \(em different
 .RS
-accepted; currently change nothing
+accepted; currently change nothing (\f(CR\-K\fR likewise in \f(CRcreate\fR, \f(CRupdate\fR, \f(CRhash\fR; a key file in \f(CRverify\fR, \f(CRopenpgp\-verify\fR)
 .RE
 .IP "\(bu" 4
 \f(CR\-\-require\-secure\-hashes\fR, \f(CR\-\-no\-require\-secure\-hashes\fR \(em supported
