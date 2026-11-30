@@ -6,17 +6,29 @@
   <url><loc>https://portuale.org/compare.html</loc></url>
   <url><loc>https://portuale.org/docs.html</loc></url>
   <url><loc>https://portuale.org/man.html</loc></url>
+  <url><loc>https://portuale.org/man/catalyst.html</loc></url>
+  <url><loc>https://portuale.org/man/crossdev.html</loc></url>
+  <url><loc>https://portuale.org/man/dispatch-conf.html</loc></url>
+  <url><loc>https://portuale.org/man/eclean-dist.html</loc></url>
+  <url><loc>https://portuale.org/man/eclean-pkg.html</loc></url>
+  <url><loc>https://portuale.org/man/eclean.html</loc></url>
   <url><loc>https://portuale.org/man/eix-update.html</loc></url>
   <url><loc>https://portuale.org/man/eix.html</loc></url>
+  <url><loc>https://portuale.org/man/elogv.html</loc></url>
   <url><loc>https://portuale.org/man/emaint.html</loc></url>
+  <url><loc>https://portuale.org/man/emirrordist.html</loc></url>
   <url><loc>https://portuale.org/man/enalyze.html</loc></url>
+  <url><loc>https://portuale.org/man/env-update.html</loc></url>
   <url><loc>https://portuale.org/man/epkginfo.html</loc></url>
   <url><loc>https://portuale.org/man/equery.html</loc></url>
+  <url><loc>https://portuale.org/man/eread.html</loc></url>
   <url><loc>https://portuale.org/man/eshowkw.html</loc></url>
+  <url><loc>https://portuale.org/man/etc-update.html</loc></url>
   <url><loc>https://portuale.org/man/euse.html</loc></url>
   <url><loc>https://portuale.org/man/gemato.html</loc></url>
   <url><loc>https://portuale.org/man/genlop.html</loc></url>
   <url><loc>https://portuale.org/man/imlate.html</loc></url>
+  <url><loc>https://portuale.org/man/mirrorselect.html</loc></url>
   <url><loc>https://portuale.org/man/qatom.html</loc></url>
   <url><loc>https://portuale.org/man/qcheck.html</loc></url>
   <url><loc>https://portuale.org/man/qdepends.html</loc></url>
@@ -34,5 +46,6 @@
   <url><loc>https://portuale.org/man/quse.html</loc></url>
   <url><loc>https://portuale.org/man/qwhich.html</loc></url>
   <url><loc>https://portuale.org/man/qxpak.html</loc></url>
+  <url><loc>https://portuale.org/man/revdep-rebuild.html</loc></url>
   <url><loc>https://portuale.org/man/sestante.html</loc></url>
 </urlset>

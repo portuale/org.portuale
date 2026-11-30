@@ -1,0 +1,113 @@
+.TH MIRRORSELECT 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante mirrorselect\fR downloads a test file from candidate mirrors, ranks them by speed, and prints the best \f(CRGENTOO_MIRRORS\fR line, optionally writing it to \f(CRmake.conf\fR.
+.SH SYNOPSIS
+.RS
+.nf
+usage: mirrorselect \-m FILE [\-s N] [\-b BYTES] [\-t SECONDS] [\-D] [\-H|\-F] [\-c COUNTRY] [\-R REGION] [\-o] [\-w] [\-q]
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRmirrorselect\fR reads the mirror list from \f(CR\-m\fR (required), fetches a probe of \f(CR\-b\fR bytes from up to \f(CR\-s\fR servers with a \f(CR\-t\fR second timeout each, and prints the winners as a \f(CRGENTOO_MIRRORS\fR line. \f(CR\-H\fR keeps only HTTP mirrors, \f(CR\-F\fR only FTP ones; \f(CR\-D\fR does a deep (slower, full\-file) test. \f(CR\-o\fR prints the line only, while \f(CR\-w\fR appends it to \f(CRmake.conf\fR under the root (refusing symlinks that escape the root).
+.LP
+Exit status is \f(CR0\fR when a mirror was chosen, \f(CR1\fR when none answered, and \f(CR2\fR for a usage error.
+.SH OPTIONS
+.TP
+\f(CR\-m, \-\-mirror\-list FILE\fR
+the mirror list file (required)
+.TP
+\f(CR\-s, \-\-servers N\fR
+probe at most \f(CRN\fR servers
+.TP
+\f(CR\-b, \-\-blocksize BYTES\fR
+probe size in bytes
+.TP
+\f(CR\-t, \-\-timeout SECONDS\fR
+timeout per server in seconds
+.TP
+\f(CR\-D, \-\-deep\fR
+deep test: fetch the whole file instead of the probe
+.TP
+\f(CR\-H, \-\-http\fR
+HTTP mirrors only (cannot be combined with \f(CR\-F\fR)
+.TP
+\f(CR\-F, \-\-ftp\fR
+FTP mirrors only (cannot be combined with \f(CR\-H\fR)
+.TP
+\f(CR\-c, \-\-country COUNTRY\fR
+only mirrors in \f(CRCOUNTRY\fR
+.TP
+\f(CR\-R, \-\-region REGION\fR
+only mirrors in \f(CRREGION\fR
+.TP
+\f(CR\-o, \-\-output\fR
+print the \f(CRGENTOO_MIRRORS\fR line only
+.TP
+\f(CR\-w, \-\-write\fR
+append the line to \f(CRmake.conf\fR
+.TP
+\f(CR\-q, \-\-quiet\fR
+print less
+.TP
+\f(CR\-i, \-\-interactive\fR
+accepted for compatibility; the ranking is printed, nothing is asked
+.TP
+\f(CR\-r, \-\-rsync\fR
+accepted for compatibility; rsync mirrors are listed, nothing else changes
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None: every flag the applet accepts is handled.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante mirrorselect \-\-help
+usage: mirrorselect \-m FILE [\-s N] [\-b BYTES] [\-t SECONDS] [\-D] [\-H|\-F] [\-c COUNTRY] [\-R REGION] [\-o] [\-w] [\-q]
+.fi
+.RE
+.RS
+.nf
+$ sestante mirrorselect \-m /nonexistent
+mirrorselect: /nonexistent: No such file or directory (os error 2)
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-m\fR, \f(CR\-s\fR, \f(CR\-b\fR, \f(CR\-t\fR \(em supported
+.RS
+mirror list and probing, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-H\fR, \f(CR\-F\fR, \f(CR\-D\fR \(em supported
+.RS
+protocol filter and deep test, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-R\fR \(em supported
+.RS
+country and region filter, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-o\fR, \f(CR\-w\fR \(em supported
+.RS
+print only, or append to \f(CRmake.conf\fR, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-i\fR, \f(CR\-r\fR \(em different
+.RS
+accepted; no interactive or rsync handling beyond listing
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1)"

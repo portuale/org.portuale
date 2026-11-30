@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dispatch-conf(1) — handle configuration file updates one by one · portuale</title>
+  <meta name="description" content="Manual page for dispatch-conf (1): handle configuration file updates one by one">
+  <link rel="canonical" href="https://portuale.org/man/dispatch-conf.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="dispatch-conf">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/dispatch-conf.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>dispatch-conf(1) — handle configuration file updates one by one</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante dispatch-conf</code> shows each pending configuration update as a diff and lets you pick what happens to it.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: dispatch-conf [--list] [--auto] [--protect-mask=DIR] [-h|--help] [--version] [config dirs]</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>dispatch-conf</code> scans the configuration directories (or the given ones) for pending updates. <code>--list</code> only lists them. <code>--auto</code> handles them without asking. On a terminal, each update is shown as a diff and you choose: <code>u</code> uses the new file (the current one is archived), <code>z</code> deletes the update, <code>s</code> (or <code>n</code>) skips it, <code>q</code> quits leaving the rest pending. <code>m</code> (merge) and <code>e</code> (edit) print <code>not implemented</code>. Without a terminal nothing is written: <code>--auto</code> or a terminal is needed. <code>--answers</code> is a test hook standing in for the terminal.</p>
+<p>Exit status is <code>0</code> when updates were listed or handled and <code>1</code> when there is nothing to do.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>--list</code></dt><dd>list the pending updates without handling them (cannot be combined with <code>--auto</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--auto</code></dt><dd>handle the updates without asking (cannot be combined with <code>--list</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--protect-mask=DIR</code></dt><dd>skip updates under <code>DIR</code> (repeatable)</dd></dl>
+<dl class="man-opts"><dt><code>--answers TEXT</code></dt><dd>test hook: answers the prompts from <code>TEXT</code> instead of the terminal</dd></dl>
+<dl class="man-opts"><dt><code>--version</code></dt><dd>print the version and exit</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>The prompt answers <code>m</code> (merge) and <code>e</code> (edit) print <code>not implemented</code> instead of merging or editing.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante dispatch-conf --list</code></pre>
+<p>No updates are pending on this host: the command prints nothing and exits <code>0</code>.</p>
+<pre><code>$ sestante dispatch-conf --version</code></pre>
+<p>Prints the applet version (<code>dispatch-conf (sestante) ...</code>) and exits.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>--list</code>, <code>--auto</code></td><td>supported</td><td>list or handle without asking, as in Gentoo (unverified)</td></tr><tr><td><code>--protect-mask</code></td><td>supported</td><td>skipped directories, as in Gentoo (unverified)</td></tr><tr><td>interactive <code>u</code>/<code>z</code>/<code>s</code>/<code>q</code></td><td>supported</td><td>same answers as Gentoo (unverified)</td></tr><tr><td>interactive <code>m</code>/<code>e</code></td><td>missing</td><td>print <code>not implemented</code>; Gentoo merges or edits</td></tr><tr><td><code>--answers</code></td><td>extra</td><td>test hook with no Gentoo equivalent</td></tr><tr><td><code>--version</code></td><td>supported</td><td>prints the version, as in Gentoo (unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="etc-update.html">etc-update(1)</a>, and the <code>dispatch-conf</code> tool from Gentoo Portage.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

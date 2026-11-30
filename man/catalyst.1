@@ -1,0 +1,96 @@
+.TH CATALYST 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante catalyst\fR checks a stage spec file, shows the catalyst configuration, or prints the build plan. It never builds: this applet only checks, shows and plans.
+.SH SYNOPSIS
+.RS
+.nf
+usage: catalyst [\-f SPEC] [\-\-check] [\-\-show\-config] [\-\-plan] [\-c CONF] [\-C key=value]... [\-d] [\-v] [\-V]
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRcatalyst\fR works in three read\-only modes. \f(CR\-\-check\fR validates the stage spec (\f(CR\-f\fR is required with it) and reports every problem with its key, line and kind. \f(CR\-\-show\-config\fR prints the effective \f(CRcatalyst.conf\fR with \f(CR\-c\fR and \f(CR\-C\fR applied. \f(CR\-\-plan\fR prints the build steps the spec would run. Asking for anything else — including a bare \f(CR\-f SPEC\fR — is refused with \f(CRis not done\fR.
+.LP
+Exit status is \f(CR0\fR when the check is clean (or the show/plan printed) and \f(CR2\fR for a usage error or a refused action.
+.SH OPTIONS
+.TP
+\f(CR\-f, \-\-file SPEC\fR
+the stage spec file to check or plan
+.TP
+\f(CR\-\-check\fR
+validate the spec (the default when \f(CR\-f\fR is given without \f(CR\-\-show\-config\fR or \f(CR\-\-plan\fR)
+.TP
+\f(CR\-\-show\-config\fR
+print the effective configuration and exit
+.TP
+\f(CR\-\-plan\fR
+print the build steps the spec would run
+.TP
+\f(CR\-c, \-\-config CONF\fR
+read configuration from \f(CRCONF\fR
+.TP
+\f(CR\-C, \-\-cli key=value\fR
+set one configuration key (repeatable)
+.TP
+\f(CR\-s, \-\-snapshot SNAP\fR
+use snapshot \f(CRSNAP\fR
+.TP
+\f(CR\-a, \-\-clear\-autoresume\fR
+clear autoresume state handling
+.TP
+\f(CR\-p, \-\-purge\fR
+purge handling
+.TP
+\f(CR\-P, \-\-purgeonly\fR
+purge\-only handling
+.TP
+\f(CR\-d, \-\-debug\fR
+debug output
+.TP
+\f(CR\-v, \-\-verbose\fR
+verbose output
+.TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None parked: building is refused by design (this applet only checks, shows and plans), not queued.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante catalyst \-\-check
+catalyst: a spec file (\-f) is needed
+usage: catalyst [\-f SPEC] [\-\-check] [\-\-show\-config] [\-\-plan] [\-c CONF] [\-C key=value]... [\-d] [\-v] [\-V]
+.fi
+.RE
+.RS
+.nf
+$ sestante catalyst \-\-help
+usage: catalyst [\-f SPEC] [\-\-check] [\-\-show\-config] [\-\-plan] [\-c CONF] [\-C key=value]... [\-d] [\-v] [\-V]
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-f\fR, \f(CR\-\-check\fR, \f(CR\-\-show\-config\fR, \f(CR\-\-plan\fR \(em supported
+.RS
+the read\-only subset (unverified against Gentoo flag spellings)
+.RE
+.IP "\(bu" 4
+build actions \(em missing
+.RS
+refused: Gentoo's \f(CRcatalyst\fR builds stages; sestante only checks, shows and plans
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1)"

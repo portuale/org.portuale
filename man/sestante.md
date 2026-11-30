@@ -25,7 +25,20 @@ depending on what it reports.
 The applets, in the order `sestante` with no arguments prints them:
 
 ```
+etc-update
+dispatch-conf
+eclean
+eclean-dist
+eclean-pkg
+eread
+elogv
+revdep-rebuild
+env-update
+catalyst
+crossdev
+mirrorselect
 emaint
+emirrordist
 gemato
 qtegrity
 qmanifest
@@ -80,7 +93,7 @@ $ sestante qlist --json -I app-shells/bash
 ```
 $ sestante
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] <applet> [args]
-applets: emaint gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc-update dispatch-conf eclean eclean-dist eclean-pkg eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 ```
 
 ```
@@ -89,7 +102,7 @@ exit=1
 $ sestante frobnicate; echo "exit=$?"
 sestante: unknown applet "frobnicate"
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] <applet> [args]
-applets: emaint gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc-update dispatch-conf eclean eclean-dist eclean-pkg eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 exit=2
 ```
 

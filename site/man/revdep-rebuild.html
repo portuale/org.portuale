@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>revdep-rebuild(1) — list broken reverse dependencies · portuale</title>
+  <meta name="description" content="Manual page for revdep-rebuild (1): list broken reverse dependencies">
+  <link rel="canonical" href="https://portuale.org/man/revdep-rebuild.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="revdep-rebuild">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/revdep-rebuild.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>revdep-rebuild(1) — list broken reverse dependencies</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante revdep-rebuild</code> lists the installed ELF files with a missing library and the packages to rebuild.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: revdep-rebuild -p  : list the installed ELF files with a missing library and the packages to rebuild</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>revdep-rebuild</code> scans <code>/lib</code>, <code>/usr/lib</code>, <code>/lib64</code> and <code>/usr/lib64</code> for installed ELF files whose needed libraries are gone, and reports the owning packages so they can be rebuilt. <code>-p</code> is required: without it the original would run the package manager, and sestante never runs the package manager.</p>
+<p>Exit status is <code>0</code> when nothing is broken and <code>1</code> when something is.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>required: list the breakage without rebuilding anything</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None: the rebuild itself is out of scope by design (sestante never runs the package manager), not queued.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante revdep-rebuild -p
+broken: /lib/firmware/ath10k/WCN3990/hw1.0/wlanmdsp.mbn (sys-kernel/linux-firmware-20261019) needs CORE_USER.so
+packages to rebuild:
+  sys-kernel/linux-firmware:0</code></pre>
+<pre><code>$ sestante revdep-rebuild
+revdep-rebuild: without -p this would run emerge, and sestante never runs the package manager</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-p</code>, <code>--pretend</code></td><td>different</td><td>required here; in Gentoo it only previews the rebuild (unverified)</td></tr><tr><td>rebuild</td><td>missing</td><td>refused: Gentoo rebuilds through emerge; sestante only lists</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="qcheck.html">qcheck(1)</a>, and the <code>revdep-rebuild</code> tool from Gentoo gentoolkit.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

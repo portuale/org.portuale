@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mirrorselect(1) — benchmark mirrors and pick the fastest · portuale</title>
+  <meta name="description" content="Manual page for mirrorselect (1): benchmark mirrors and pick the fastest">
+  <link rel="canonical" href="https://portuale.org/man/mirrorselect.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="mirrorselect">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/mirrorselect.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>mirrorselect(1) — benchmark mirrors and pick the fastest</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante mirrorselect</code> downloads a test file from candidate mirrors, ranks them by speed, and prints the best <code>GENTOO_MIRRORS</code> line, optionally writing it to <code>make.conf</code>.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: mirrorselect -m FILE [-s N] [-b BYTES] [-t SECONDS] [-D] [-H|-F] [-c COUNTRY] [-R REGION] [-o] [-w] [-q]</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>mirrorselect</code> reads the mirror list from <code>-m</code> (required), fetches a probe of <code>-b</code> bytes from up to <code>-s</code> servers with a <code>-t</code> second timeout each, and prints the winners as a <code>GENTOO_MIRRORS</code> line. <code>-H</code> keeps only HTTP mirrors, <code>-F</code> only FTP ones; <code>-D</code> does a deep (slower, full-file) test. <code>-o</code> prints the line only, while <code>-w</code> appends it to <code>make.conf</code> under the root (refusing symlinks that escape the root).</p>
+<p>Exit status is <code>0</code> when a mirror was chosen, <code>1</code> when none answered, and <code>2</code> for a usage error.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-m, --mirror-list FILE</code></dt><dd>the mirror list file (required)</dd></dl>
+<dl class="man-opts"><dt><code>-s, --servers N</code></dt><dd>probe at most <code>N</code> servers</dd></dl>
+<dl class="man-opts"><dt><code>-b, --blocksize BYTES</code></dt><dd>probe size in bytes</dd></dl>
+<dl class="man-opts"><dt><code>-t, --timeout SECONDS</code></dt><dd>timeout per server in seconds</dd></dl>
+<dl class="man-opts"><dt><code>-D, --deep</code></dt><dd>deep test: fetch the whole file instead of the probe</dd></dl>
+<dl class="man-opts"><dt><code>-H, --http</code></dt><dd>HTTP mirrors only (cannot be combined with <code>-F</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-F, --ftp</code></dt><dd>FTP mirrors only (cannot be combined with <code>-H</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-c, --country COUNTRY</code></dt><dd>only mirrors in <code>COUNTRY</code></dd></dl>
+<dl class="man-opts"><dt><code>-R, --region REGION</code></dt><dd>only mirrors in <code>REGION</code></dd></dl>
+<dl class="man-opts"><dt><code>-o, --output</code></dt><dd>print the <code>GENTOO_MIRRORS</code> line only</dd></dl>
+<dl class="man-opts"><dt><code>-w, --write</code></dt><dd>append the line to <code>make.conf</code></dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>print less</dd></dl>
+<dl class="man-opts"><dt><code>-i, --interactive</code></dt><dd>accepted for compatibility; the ranking is printed, nothing is asked</dd></dl>
+<dl class="man-opts"><dt><code>-r, --rsync</code></dt><dd>accepted for compatibility; rsync mirrors are listed, nothing else changes</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None: every flag the applet accepts is handled.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante mirrorselect --help
+usage: mirrorselect -m FILE [-s N] [-b BYTES] [-t SECONDS] [-D] [-H|-F] [-c COUNTRY] [-R REGION] [-o] [-w] [-q]</code></pre>
+<pre><code>$ sestante mirrorselect -m /nonexistent
+mirrorselect: /nonexistent: No such file or directory (os error 2)</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-m</code>, <code>-s</code>, <code>-b</code>, <code>-t</code></td><td>supported</td><td>mirror list and probing, as in Gentoo (unverified)</td></tr><tr><td><code>-H</code>, <code>-F</code>, <code>-D</code></td><td>supported</td><td>protocol filter and deep test, as in Gentoo (unverified)</td></tr><tr><td><code>-c</code>, <code>-R</code></td><td>supported</td><td>country and region filter, as in Gentoo (unverified)</td></tr><tr><td><code>-o</code>, <code>-w</code></td><td>supported</td><td>print only, or append to <code>make.conf</code>, as in Gentoo (unverified)</td></tr><tr><td><code>-i</code>, <code>-r</code></td><td>different</td><td>accepted; no interactive or rsync handling beyond listing</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a> and the <code>mirrorselect</code> tool from Gentoo.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

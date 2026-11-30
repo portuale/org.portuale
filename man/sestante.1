@@ -13,7 +13,20 @@ sestante <applet> [\-\-vdb=files|sqlite:PATH|redb:PATH] [\-\-host=NAME] [\-\-jso
 The applets, in the order \f(CRsestante\fR with no arguments prints them:
 .RS
 .nf
+etc\-update
+dispatch\-conf
+eclean
+eclean\-dist
+eclean\-pkg
+eread
+elogv
+revdep\-rebuild
+env\-update
+catalyst
+crossdev
+mirrorselect
 emaint
+emirrordist
 gemato
 qtegrity
 qmanifest
@@ -71,7 +84,7 @@ $ sestante qlist \-\-json \-I app\-shells/bash
 .nf
 $ sestante
 usage: sestante [\-\-vdb=files|sqlite:PATH|redb:PATH] [\-\-host=NAME] [\-\-json] [\-\-root=PATH] <applet> [args]
-applets: emaint gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix\-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc\-update dispatch\-conf eclean eclean\-dist eclean\-pkg eread elogv revdep\-rebuild env\-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix\-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 .fi
 .RE
 .RS
@@ -81,7 +94,7 @@ exit=1
 $ sestante frobnicate; echo "exit=$?"
 sestante: unknown applet "frobnicate"
 usage: sestante [\-\-vdb=files|sqlite:PATH|redb:PATH] [\-\-host=NAME] [\-\-json] [\-\-root=PATH] <applet> [args]
-applets: emaint gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix\-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc\-update dispatch\-conf eclean eclean\-dist eclean\-pkg eread elogv revdep\-rebuild env\-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix\-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 exit=2
 .fi
 .RE

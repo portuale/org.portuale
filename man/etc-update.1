@@ -1,0 +1,98 @@
+.TH ETC-UPDATE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante etc\-update\fR scans the configuration files for pending updates and, with \f(CR\-\-automode\fR or \f(CR\-\-preen\fR, handles them without asking.
+.SH SYNOPSIS
+.RS
+.nf
+usage: etc\-update [\-p|\-\-preen] [\-q|\-\-quiet] [\-\-automode \-3|\-5|\-7] [\-\-protect\-mask=DIR] [\-h|\-\-help] [\-V|\-\-version] [paths to scan]
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRetc\-update\fR compares each configuration file with its pending updates. With no mode it lists what needs attention and changes nothing. \f(CR\-\-preen\fR merges the updates that differ only in comments and white space. \f(CR\-\-automode \-3\fR and \f(CR\-5\fR replace every target with its newest update, \f(CR\-\-automode \-7\fR removes every update. \f(CR\-\-preen\fR and \f(CR\-\-automode\fR cannot be combined, and \f(CR\-9\fR is refused (it asks for confirmation in the original and sestante never prompts: use \f(CR\-7\fR).
+.LP
+Exit status is \f(CR0\fR when updates were listed or handled and \f(CR1\fR when there is nothing to do.
+.SH OPTIONS
+.TP
+\f(CR\-p, \-\-preen\fR
+merge updates that differ only in comments and white space
+.TP
+\f(CR\-q, \-\-quiet\fR
+print less
+.TP
+\f(CR\-\-automode \-3|\-5|\-7\fR
+\f(CR\-3\fR/\f(CR\-5\fR: replace every target with its newest update; \f(CR\-7\fR: remove every update
+.TP
+\f(CR\-\-protect\-mask=DIR\fR
+skip updates under \f(CRDIR\fR
+.TP
+\f(CR\-v, \-\-verbose\fR
+verbose output
+.TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+.TP
+\f(CR\-\-automode \-9\fR
+refused: asks for confirmation in the original and sestante never prompts; use \f(CR\-7\fR
+.SH EXAMPLES
+.RS
+.nf
+$ sestante etc\-update
+.fi
+.RE
+.LP
+No updates are pending on this host: the command prints nothing and exits \f(CR1\fR.
+.RS
+.nf
+$ sestante etc\-update \-V
+.fi
+.RE
+.LP
+Prints the applet version (\f(CRetc\-update (sestante) ...\fR) and exits.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-p\fR, \f(CR\-\-preen\fR \(em supported
+.RS
+comment/whitespace merge, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-automode \-3\fR, \f(CR\-5\fR, \f(CR\-7\fR \(em supported
+.RS
+replace or remove updates, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-automode \-9\fR \(em different
+.RS
+refused: asks for confirmation in Gentoo; sestante never prompts
+.RE
+.IP "\(bu" 4
+\f(CR\-\-protect\-mask\fR \(em supported
+.RS
+skipped directories, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em supported
+.RS
+prints the version, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR, \f(CR\-\-quiet\fR \(em supported
+.RS
+quieter output, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " dispatch-conf "(1)"

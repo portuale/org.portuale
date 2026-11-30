@@ -1,0 +1,55 @@
+.TH EREAD 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante eread\fR lists the elog files, newest first, or prints one of them.
+.SH SYNOPSIS
+.RS
+.nf
+usage: eread [N|FILE]  : list the elog files, newest first, or print one
+.fi
+.RE
+.SH DESCRIPTION
+\f(CReread\fR reads the elog files kept for package build logs. With no argument it lists them, newest first; with a number it prints that entry of the list, and with a path it prints that file.
+.LP
+Exit status is \f(CR0\fR when something was shown and \f(CR1\fR when there are no elog files.
+.SH OPTIONS
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None: \f(CReread\fR takes no options besides \f(CR\-\-help\fR.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante eread
+  1  dev\-libs/elogmsgpkg\-1.0  2026\-10\-11 21:10:55
+  2  dev\-libs/elogmsgpkg\-1.0  2026\-10\-11 20:53:44
+  3  acct\-user/nginx\-0\-r2  2026\-10\-08 15:11:07
+.fi
+.RE
+.RS
+.nf
+$ sestante eread 1
+LOG: install
+this package needs manual configuration
+see /usr/share/doc for details
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR[N or FILE]\fR \(em supported
+.RS
+list, or print one entry, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " elogv "(1)"

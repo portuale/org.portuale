@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eclean-dist(1) — clean stale distfiles · portuale</title>
+  <meta name="description" content="Manual page for eclean-dist (1): clean stale distfiles">
+  <link rel="canonical" href="https://portuale.org/man/eclean-dist.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="eclean-dist">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/eclean-dist.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>eclean-dist(1) — clean stale distfiles</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante eclean-dist</code> deletes stale source tarballs from the download directory. It is <code>eclean</code> with the action fixed to <code>distfiles</code>: all options are documented in <a href="eclean.html">eclean(1)</a>.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: eclean distfiles|packages [-p] [-d] [-n] [-t TIME] [-s SIZE] [-f] [-e FILE] [-q]  (also eclean-dist, eclean-pkg)</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>eclean-dist</code> behaves exactly like <code>sestante eclean distfiles</code>: without <code>-p</code> the unreferenced files are deleted with no prompt, so <code>-p</code> shows first what would go. Files a package index names are never removed.</p>
+<p>Exit status is <code>0</code> when done (even when nothing needed cleaning) and <code>2</code> for a usage error, a missing directory, or a file that could not be removed.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>list what would be deleted without deleting it</dd></dl>
+<dl class="man-opts"><dt><code>-d, -D, --deep, --destructive</code></dt><dd>also delete files that look usable but are not referenced (use with care)</dd></dl>
+<dl class="man-opts"><dt><code>-t, --time-limit TIME</code></dt><dd>only consider files older than <code>TIME</code></dd></dl>
+<dl class="man-opts"><dt><code>-n, --package-names</code></dt><dd>print <code>category/package</code> names instead of file names</dd></dl>
+<dl class="man-opts"><dt><code>-e, --exclude-file FILE</code></dt><dd>skip files whose path matches any regular expression listed in <code>FILE</code> (one per line)</dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>print less</dd></dl>
+<dl class="man-opts"><dt><code>-C, --nocolor</code></dt><dd>do not use color (output is never colored)</dd></dl>
+<dl class="man-opts"><dt><code>-f, --fetch-restricted</code></dt><dd>also delete fetch-restricted files</dd></dl>
+<dl class="man-opts"><dt><code>-s, --size-limit SIZE</code></dt><dd>only consider files larger than <code>SIZE</code> (a number and one of <code>G M K B</code>, e.g. <code>10M</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<dl class="man-opts"><dt><code>-i, --interactive</code></dt><dd>refused: sestante never prompts; use <code>-p</code> to look first</dd></dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante eclean-dist -p
+ [   2 MiB ] 7z2606-linux-x64.tar.xz
+ [   1 MiB ] 7z2606-src.tar.xz
+ [ 102 KiB ] ARM_NEON_2_x86_SSE-a15b489e1222b2087007546b4912e21293ea86ff.tar.gz</code></pre>
+<pre><code>$ sestante eclean-dist -p -t 30d
+ [ 102 KiB ] ARM_NEON_2_x86_SSE-a15b489e1222b2087007546b4912e21293ea86ff.tar.gz
+ [  89 KiB ] FP16-4dfe081cf6bcd15db339cf2680b9281b8451eeb3.zip</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>all options</td><td>supported</td><td>identical to <code>eclean distfiles</code>; see <a href="eclean.html">eclean(1)</a></td></tr><tr><td><code>-i</code>, <code>--interactive</code></td><td>different</td><td>refused: sestante never prompts; Gentoo asks per file</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="eclean.html">eclean(1)</a>, <a href="eclean-pkg.html">eclean-pkg(1)</a>, and the <code>eclean</code> tool from Gentoo gentoolkit.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>env-update(1) — regenerate the system environment files · portuale</title>
+  <meta name="description" content="Manual page for env-update (1): regenerate the system environment files">
+  <link rel="canonical" href="https://portuale.org/man/env-update.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="env-update">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/env-update.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>env-update(1) — regenerate the system environment files</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante env-update</code> regenerates the loader configuration and the shell environment files from the installed packages.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: env-update [-n|--no-ldconfig] [-c|--check]</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>env-update</code> rebuilds the files the dynamic loader and the login shells read (<code>ld.so.conf</code>, <code>profile.env</code> and friends) from the <code>env.d</code> directories of the installed packages. <code>--check</code> only reports whether files would change. A failing <code>ldconfig</code> is only a warning.</p>
+<p>Exit status is <code>0</code> when done (or, with <code>--check</code>, nothing to change), <code>1</code> when <code>--check</code> found files that would change, and <code>2</code> for a usage error or a file that cannot be read or written.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>-n, --no-ldconfig</code></dt><dd>skip running <code>ldconfig</code> after writing the files</dd></dl>
+<dl class="man-opts"><dt><code>-c, --check</code></dt><dd>report whether files would change without writing them</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None: every flag the applet accepts is handled.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante env-update --check</code></pre>
+<p>Nothing needs changing, so the command prints nothing and exits <code>0</code>. A host with pending changes would exit <code>1</code> instead.</p>
+<pre><code>$ sestante env-update -n --check</code></pre>
+<p>Same report without running <code>ldconfig</code> afterwards.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-n</code>, <code>--no-ldconfig</code></td><td>supported</td><td>skips <code>ldconfig</code>, as in Gentoo (unverified)</td></tr><tr><td><code>-c</code>, <code>--check</code></td><td>extra</td><td>no Gentoo equivalent (unverified); reports pending changes with exit <code>1</code></td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a> and the <code>env-update</code> tool from Gentoo Portage.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

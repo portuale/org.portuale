@@ -1,0 +1,99 @@
+.TH EMIRRORDIST 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRsestante emirrordist\fR checks that a distfiles directory holds what the repository Manifests name. Nothing is ever fetched: a missing or damaged distfile is reported, and a real run that would have to fetch stops with exit \f(CR2\fR.
+.SH SYNOPSIS
+.RS
+.nf
+usage: emirrordist \-\-distfiles DIR [\-\-repo NAME] [\-\-dry\-run] [\-\-delete] [\-\-recycle\-dir DIR] [\-\-layout\-conf FILE] [\-\-whitelist\-from FILE] [\-\-success\-log F] [\-\-failure\-log F] [\-\-deletion\-log F]
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRemirrordist\fR walks the Manifests of \f(CR\-\-repo\fR (default: the main repository) and compares each named distfile with the file under \f(CR\-\-distfiles\fR (required), following \f(CRlayout.conf\fR (flat or hashed layout). With \f(CR\-\-dry\-run\fR (the safe default to reach for first) it only reports; \f(CR\-\-delete\fR also removes the files no Manifest names. Logs record successes, failures and deletions.
+.LP
+Exit status is \f(CR0\fR when the directory holds what the Manifests name, \f(CR1\fR when a dry run found a missing or bad distfile, and \f(CR2\fR for a usage error, an I/O error, an unsupported layout, or a real run that would need a fetch.
+.SH OPTIONS
+.TP
+\f(CR\-\-distfiles DIR\fR
+the distfiles directory to check (required)
+.TP
+\f(CR\-\-repo NAME\fR
+check the Manifests of repository \f(CRNAME\fR
+.TP
+\f(CR\-\-dry\-run\fR
+report only; change and delete nothing
+.TP
+\f(CR\-\-delete\fR
+delete the files no Manifest names
+.TP
+\f(CR\-\-recycle\-dir DIR\fR
+move deleted files to \f(CRDIR\fR instead of removing them
+.TP
+\f(CR\-\-layout\-conf FILE\fR
+read the directory layout from \f(CRFILE\fR
+.TP
+\f(CR\-\-whitelist\-from FILE\fR
+never delete the files listed in \f(CRFILE\fR
+.TP
+\f(CR\-\-success\-log F\fR, \f(CR\-\-failure\-log F\fR, \f(CR\-\-deletion\-log F\fR
+write the reports to \f(CRF\fR
+.TP
+\f(CR\-\-changed\-log\fR, \f(CR\-\-scheduled\-deletion\-log\fR, \f(CR\-j\fR, \f(CR\-\-jobs\fR, \f(CR\-\-fetch\-log\-dir\fR, \f(CR\-\-distfiles\-db\fR, \f(CR\-\-distfiles\-local\fR, \f(CR\-\-restrict\-mirror\-exemptions\fR, \f(CR\-\-deletion\-db\fR, \f(CR\-\-deletion\-delay\fR, \f(CR\-\-temp\-dir\fR, \f(CR\-\-recycle\-db\fR, \f(CR\-\-recycle\-deletion\-delay\fR, \f(CR\-\-load\-average\fR, \f(CR\-\-tries\fR
+accepted and ignored: scheduling and database options of the original that change nothing here
+.TP
+\f(CR\-\-mirror\fR, \f(CR\-\-ignore\-use\fR, \f(CR\-\-verify\-existing\-digest\fR
+accepted for compatibility; change nothing
+.TP
+\f(CR\-v, \-\-verbose\fR
+verbose output
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None parked: fetching is refused by design (a real run that would have to fetch stops with exit \f(CR2\fR), not queued.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante emirrordist \-\-distfiles /nonexistent \-\-dry\-run
+emirrordist: /nonexistent: no such directory
+.fi
+.RE
+.RS
+.nf
+$ sestante emirrordist \-\-help
+usage: emirrordist \-\-distfiles DIR [\-\-repo NAME] [\-\-dry\-run] [\-\-delete] [\-\-recycle\-dir DIR] [\-\-layout\-conf FILE] [\-\-whitelist\-from FILE] [\-\-success\-log F] [\-\-failure\-log F] [\-\-deletion\-log F]
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CR\-\-distfiles\fR, \f(CR\-\-repo\fR \(em supported
+.RS
+what and where to check (unverified against Gentoo spellings)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-dry\-run\fR, \f(CR\-\-delete\fR \(em supported
+.RS
+report, or report and delete, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+fetching \(em missing
+.RS
+refused: Gentoo fetches missing files; sestante reports them and stops with exit \f(CR2\fR
+.RE
+.IP "\(bu" 4
+scheduling/database flags \(em different
+.RS
+accepted and ignored; they change nothing here
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage line, as in Gentoo
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1)"
