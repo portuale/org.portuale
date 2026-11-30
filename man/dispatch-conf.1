@@ -1,4 +1,4 @@
-.TH DISPATCH-CONF 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH DISPATCH-CONF 1 "2026-11-30" "Portuale portage-3.0.83.0-342-g35745a69" "User Commands"
 .SH NAME
 \f(CRsestante dispatch\-conf\fR shows each pending configuration update as a diff and lets you pick what happens to it.
 .SH SYNOPSIS
@@ -8,9 +8,13 @@ usage: dispatch\-conf [\-\-list] [\-\-auto] [\-\-protect\-mask=DIR] [\-h|\-\-hel
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRdispatch\-conf\fR scans the configuration directories (or the given ones) for pending updates. \f(CR\-\-list\fR only lists them. \f(CR\-\-auto\fR handles them without asking. On a terminal, each update is shown as a diff and you choose: \f(CRu\fR uses the new file (the current one is archived), \f(CRz\fR deletes the update, \f(CRs\fR (or \f(CRn\fR) skips it, \f(CRq\fR quits leaving the rest pending. \f(CRm\fR (merge) and \f(CRe\fR (edit) print \f(CRnot implemented\fR. Without a terminal nothing is written: \f(CR\-\-auto\fR or a terminal is needed. \f(CR\-\-answers\fR is a test hook standing in for the terminal.
+\f(CRdispatch\-conf\fR scans the configuration directories (or the given ones) for pending updates. \f(CR\-\-list\fR only lists them. \f(CR\-\-auto\fR handles them without asking. On a terminal, each update is shown as a diff and you choose: \f(CRu\fR uses the shown file (the current one is archived), \f(CRz\fR deletes the update, \f(CRs\fR (or \f(CRn\fR) skips it, \f(CRm\fR merges the current and new files and asks again, \f(CRt\fR toggles the view between the new and the merged file, \f(CRl\fR shows the new file against the merged one once, \f(CRe\fR edits the shown file (\f(CR$EDITOR\fR, \f(CRnano\fR when unset) and asks again, \f(CRq\fR quits leaving the rest pending, \f(CRh\fR shows the help. An update identical to the target is applied without asking. Without a terminal nothing is written: \f(CR\-\-auto\fR or a terminal is needed. \f(CR\-\-answers\fR is a test hook standing in for the terminal.
 .LP
-Exit status is \f(CR0\fR when updates were listed or handled and \f(CR1\fR when there is nothing to do.
+\f(CR\-\-auto\fR applies, per target and oldest first: an update identical to the target is removed; an update differing only by CVS keywords is applied when \f(CRreplace\-cvs\fR is \f(CRyes\fR (the default); an update differing only by white space or comments is applied when \f(CRauto\-merge\fR is \f(CRyes\fR (the default, also spelled \f(CRreplace\-wscomments\fR); an update for a masked target or for a target equal to its archived copy is applied when \f(CRreplace\-unmodified\fR is \f(CRyes\fR; an update identical to the archived \f(CR.dist\fR copy is dropped when \f(CRignore\-previously\-merged\fR is \f(CRyes\fR. A target listed in \f(CRfrozen\-files\fR has its updates deleted automatically and is reported at the end. Anything else stays pending. Before a replacement the current file is copied to \f(CR<archive\-dir>/<path>\fR and the applied update to \f(CR<archive\-dir>/<path>.dist\fR (the last version that came with the package, even when a merged file was installed). Applied diffs are appended to \f(CRlog\-file\fR when set.
+.LP
+\f(CRuse\-rcs=yes\fR exits 2: RCS archives are not supported, the archive is always plain files. Configuration lives in \f(CRetc/dispatch\-conf.conf\fR below the root: \f(CRarchive\-dir\fR (default \f(CRetc/config\-archive\fR), \f(CRreplace\-cvs\fR (default \f(CRyes\fR), \f(CRreplace\-wscomments\fR/\f(CRauto\-merge\fR (default \f(CRyes\fR), \f(CRreplace\-unmodified\fR (default \f(CRno\fR), \f(CRignore\-previously\-merged\fR (default \f(CRno\fR), \f(CRlog\-file\fR (unset by default), \f(CRfrozen\-files\fR (space\-separated, unset by default), \f(CRmerge\fR (default \f(CRsdiff \-\-suppress\-common\-lines \-\-output='%s' '%s' '%s'\fR with output, old and new file). \f(CRdiff\fR, \f(CRpager\fR and \f(CRless\-opts\fR are accepted and ignored: the diff shown is internal. Replaced files and their \f(CR.dist\fR copies are kept under the archive directory.
+.LP
+Exit status is \f(CR0\fR when updates were listed or handled, \f(CR1\fR when there is nothing to do, and \f(CR2\fR for a usage or I/O error.
 .SH OPTIONS
 .TP
 \f(CR\-\-list\fR
@@ -31,7 +35,10 @@ print the version and exit
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-The prompt answers \f(CRm\fR (merge) and \f(CRe\fR (edit) print \f(CRnot implemented\fR instead of merging or editing.
+files; RCS needs external \f(CRrcs\fR/\f(CRci\fR/\f(CRco\fR binaries
+.TP
+\f(CRuse\-rcs=yes\fR
+refused with exit 2: the archive is always plain
 .SH EXAMPLES
 .RS
 .nf
@@ -59,14 +66,39 @@ list or handle without asking, as in Gentoo (unverified)
 skipped directories, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-interactive \f(CRu\fR/\f(CRz\fR/\f(CRs\fR/\f(CRq\fR \(em supported
+interactive \f(CRu\fR/\f(CRz\fR/\f(CRs\fR/\f(CRq\fR/\f(CRn\fR/\f(CRh\fR \(em supported
 .RS
 same answers as Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-interactive \f(CRm\fR/\f(CRe\fR \(em missing
+interactive \f(CRm\fR/\f(CRt\fR/\f(CRl\fR \(em supported
 .RS
-print \f(CRnot implemented\fR; Gentoo merges or edits
+merge via the \f(CRmerge\fR template, toggle and look at the merged file, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+interactive \f(CRe\fR \(em supported
+.RS
+edits via \f(CR$EDITOR\fR, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRdispatch\-conf.conf\fR keys \(em supported
+.RS
+\f(CRarchive\-dir\fR, \f(CRreplace\-cvs\fR, \f(CRreplace\-wscomments\fR/\f(CRauto\-merge\fR, \f(CRreplace\-unmodified\fR, \f(CRignore\-previously\-merged\fR, \f(CRlog\-file\fR, \f(CRfrozen\-files\fR, \f(CRmerge\fR; \f(CRdiff\fR/\f(CRpager\fR/\f(CRless\-opts\fR accepted and ignored
+.RE
+.IP "\(bu" 4
+\f(CRuse\-rcs=yes\fR \(em refused
+.RS
+exits 2; the archive is always plain files
+.RE
+.IP "\(bu" 4
+\f(CRlog\-file\fR \(em differs
+.RS
+appended forever and created mode 0600; Gentoo truncates it per session (keeping \f(CR.old\fR) with mode 0600
+.RE
+.IP "\(bu" 4
+archive rotation \(em differs
+.RS
+only the latest copy is kept; Gentoo keeps \f(CR.1\fR…\f(CR.9\fR and a \f(CR.dist.new\fR step
 .RE
 .IP "\(bu" 4
 \f(CR\-\-answers\fR \(em extra
@@ -81,7 +113,7 @@ prints the version, as in Gentoo (unverified)
 .IP "\(bu" 4
 \f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
 .RS
-prints the usage line, as in Gentoo
+prints the usage line and exit
 .RE
 .SH COMMON OPTIONS
 Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
