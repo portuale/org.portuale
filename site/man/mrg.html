@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mrg(1) — a modern front end for the Portuale package manager · portuale</title>
+  <meta name="description" content="Manual page for mrg (1): a modern front end for the Portuale package manager">
+  <link rel="canonical" href="https://portuale.org/man/mrg.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="mrg">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/mrg.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>mrg(1) — a modern front end for the Portuale package manager</h1>
+<h2 id="name">NAME</h2>
+<p><code>mrg</code> accepts emerge&#x27;s own options, with the same spellings, and runs the same resolver and merge code as <a href="emerge.html">emerge(1)</a>. Only the options described here are specific to <code>mrg</code>.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>mrg [OPTIONS] [ATOM]...</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>mrg</code> drives portuale&#x27;s emerge code path through a clap option surface: the same resolver and merge, plus remote merge over SSH (<code>--remote-*</code>), selectable VDB backends (<code>--vdb-backend</code>, <code>--vdb-path</code>), and future options (<code>--future-options</code>). See <code>portuale mrg --help</code> for the full list, including the <code>--remote-*</code> options.</p>
+<p>The backend is chosen only when asked for; <code>mrg</code> never detects a database on its own. The first of these that is set wins: <code>--vdb-backend</code>, then <code>PORTUALE_VDB_BACKEND</code> in the environment, then <code>PORTUALE_VDB_BACKEND</code> in <a href="make.conf.5.html">make.conf(5)</a>, then <code>files</code>. The path follows the same order with <code>--vdb-path</code> / <code>PORTUALE_VDB_PATH</code>, defaulting to <code>ROOT/var/lib/portage/vdb.sqlite</code> or <code>vdb.redb</code>. A database that does not exist is an error: make it first with <code>portuale vdb convert</code> (see <a href="portuale-vdb.html">portuale-vdb(1)</a>).</p>
+<p>Exit status is <code>0</code> on success and <code>1</code> on failure.</p>
+<h2 id="options">OPTIONS</h2>
+<h3 id="actions">Actions</h3>
+<dl class="man-opts"><dt><code>--clean</code></dt><dd>remove all objects from the package cache (dangerous)</dd></dl>
+<dl class="man-opts"><dt><code>--config</code></dt><dd>run the pkg_config phase for a package</dd></dl>
+<dl class="man-opts"><dt><code>-c, --depclean</code></dt><dd>remove unused packages from the system</dd></dl>
+<dl class="man-opts"><dt><code>--info</code></dt><dd>show system information for the package manager</dd></dl>
+<dl class="man-opts"><dt><code>--check-world</code></dt><dd>list the <code>@world</code> slots no visible ebuild satisfies (exit 1 if any)</dd></dl>
+<dl class="man-opts"><dt><code>--plan-world[=&lt;update|emptytree&gt;]</code></dt><dd>list what <code>@world</code> would install, without the resolver</dd></dl>
+<dl class="man-opts"><dt><code>--list-sets</code></dt><dd>show all sets</dd></dl>
+<dl class="man-opts"><dt><code>--regen</code></dt><dd>regenerate metadata cache, no questions asked</dd></dl>
+<dl class="man-opts"><dt><code>-s, --search</code></dt><dd>search for a package by name (<code>-S</code> also matches descriptions)</dd></dl>
+<dl class="man-opts"><dt><code>--status</code></dt><dd>show portage&#x27;s view of the world</dd></dl>
+<dl class="man-opts"><dt><code>--sync</code></dt><dd>sync the repos</dd></dl>
+<dl class="man-opts"><dt><code>-C, --unmerge</code></dt><dd>remove packages from the system</dd></dl>
+<dl class="man-opts"><dt><code>-V, --version</code></dt><dd>show the version of the package manager</dd></dl>
+<h3 id="resolver-and-merge-options">Resolver and merge options</h3>
+<dl class="man-opts"><dt><code>-B, --buildpkgonly</code></dt><dd>build binary packages only (never merge)</dd></dl>
+<dl class="man-opts"><dt><code>-e, --emptytree</code></dt><dd>reinstall every atom in the resolved set, deep</dd></dl>
+<dl class="man-opts"><dt><code>-f, --fetchonly</code></dt><dd>only fetch the distribution files</dd></dl>
+<dl class="man-opts"><dt><code>--noconfmem</code></dt><dd>no CONFIG_PROTECT support</dd></dl>
+<dl class="man-opts"><dt><code>--newrepo</code></dt><dd>reinstall packages whose repository has changed</dd></dl>
+<dl class="man-opts"><dt><code>-N, --newuse</code></dt><dd>reinstall packages whose USE have changed</dd></dl>
+<dl class="man-opts"><dt><code>-O, --nodeps</code></dt><dd>skip dependency resolution entirely</dd></dl>
+<dl class="man-opts"><dt><code>-n, --noreplace</code></dt><dd>do not reinstall already-installed packages</dd></dl>
+<dl class="man-opts"><dt><code>--nospinner</code></dt><dd>suppress the spinner</dd></dl>
+<dl class="man-opts"><dt><code>-o, --onlydeps</code></dt><dd>only merge the dependencies, not the packages</dd></dl>
+<dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>only show what would be done (dry run)</dd></dl>
+<dl class="man-opts"><dt><code>-r, --resume</code></dt><dd>resume the last merge operation (<code>--skipfirst</code> drops entry 1)</dd></dl>
+<dl class="man-opts"><dt><code>-t, --tree</code></dt><dd>display the dependency tree</dd></dl>
+<dl class="man-opts"><dt><code>-u, --update</code></dt><dd>update packages to the best available version</dd></dl>
+<dl class="man-opts"><dt><code>-a, --ask</code></dt><dd>prompt before performing any actions (<code>--read-news</code> with it)</dd></dl>
+<dl class="man-opts"><dt><code>-b, --buildpkg</code></dt><dd>build binary packages (<code>--fail-clean</code> cleans temp files after failure)</dd></dl>
+<dl class="man-opts"><dt><code>-W, --deselect</code></dt><dd>remove atoms/sets from the world file</dd></dl>
+<dl class="man-opts"><dt><code>--fuzzy-search</code></dt><dd>enable fuzzy search (<code>--search-similarity N</code> sets the minimum similarity %)</dd></dl>
+<dl class="man-opts"><dt><code>-g, --getbinpkg</code> / <code>-G, --getbinpkgonly</code></dt><dd>fetch binary packages (only)</dd></dl>
+<dl class="man-opts"><dt><code>--ignore-world</code></dt><dd>ignore the <code>@world</code> set and its dependencies</dd></dl>
+<dl class="man-opts"><dt><code>--keep-going</code></dt><dd>continue as much as possible after an error</dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>reduced output (<code>--quiet-build</code> redirects to logs, <code>--quiet-fail</code> hides the log)</dd></dl>
+<dl class="man-opts"><dt><code>-w, --select</code></dt><dd>add specified packages to the world set</dd></dl>
+<dl class="man-opts"><dt><code>--use-ebuild-visibility</code></dt><dd>use ebuild metadata for visibility checks on binpkgs</dd></dl>
+<dl class="man-opts"><dt><code>-k, --usepkg</code> / <code>-K, --usepkgonly</code></dt><dd>use binary packages (only)</dd></dl>
+<dl class="man-opts"><dt><code>--usepkg-exclude-live</code></dt><dd>do not use binary packages for live ebuilds</dd></dl>
+<dl class="man-opts"><dt><code>-v, --verbose</code></dt><dd>verbose output</dd></dl>
+<dl class="man-opts"><dt><code>--with-test-deps</code></dt><dd>pull in test deps for matched packages</dd></dl>
+<dl class="man-opts"><dt><code>--color &lt;y|n&gt;</code></dt><dd>enable or disable color output</dd></dl>
+<dl class="man-opts"><dt><code>--misspell-suggestions &lt;y|n&gt;</code></dt><dd>enable package name misspell suggestions</dd></dl>
+<dl class="man-opts"><dt><code>--with-bdeps &lt;y|n&gt;</code> / <code>--with-bdeps-auto &lt;y|n&gt;</code></dt><dd>include / auto-include build-time dependencies</dd></dl>
+<dl class="man-opts"><dt><code>--search-index &lt;y|n&gt;</code></dt><dd>enable or disable indexed search</dd></dl>
+<dl class="man-opts"><dt><code>--backtrack N</code></dt><dd>how many times to backtrack if dep calculation fails</dd></dl>
+<dl class="man-opts"><dt><code>--solver &lt;portage|pubgrub&gt;</code></dt><dd>which dependency solver resolves the graph (default <code>portage</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--config-root DIR</code></dt><dd>specify the portage configuration location</dd></dl>
+<dl class="man-opts"><dt><code>--prefix DIR</code> / <code>--root DIR</code> / <code>--sysroot DIR</code></dt><dd>installation prefix, target root, build-dep sysroot</dd></dl>
+<dl class="man-opts"><dt><code>--quickpkg-direct-root DIR</code></dt><dd>root to use as the quickpkg-direct source</dd></dl>
+<dl class="man-opts"><dt><code>-D, --deep[=N]</code></dt><dd>how deep to recurse into dependencies</dd></dl>
+<dl class="man-opts"><dt><code>-j, --jobs[=N]</code></dt><dd>number of packages to build simultaneously</dd></dl>
+<dl class="man-opts"><dt><code>-l, --load-average[=N]</code></dt><dd>no new builds when the load average is at least this</dd></dl>
+<dl class="man-opts"><dt><code>-d, --debug</code></dt><dd>enable debug output</dd></dl>
+<dl class="man-opts"><dt><code>-X, --exclude ATOMS</code></dt><dd>space-separated atoms to exclude entirely</dd></dl>
+<dl class="man-opts"><dt><code>--reinstall-atoms ATOMS</code></dt><dd>atoms to treat as if they were not installed</dd></dl>
+<dl class="man-opts"><dt><code>--rebuild-exclude ATOMS</code> / <code>--rebuild-ignore ATOMS</code></dt><dd>atoms to never rebuild / never trigger on</dd></dl>
+<dl class="man-opts"><dt><code>--usepkg-exclude ATOMS</code> / <code>--usepkg-include ATOMS</code></dt><dd>atoms to ignore / use from binary packages</dd></dl>
+<dl class="man-opts"><dt><code>--getbinpkg-exclude ATOMS</code> / <code>--getbinpkg-include ATOMS</code></dt><dd>atoms to not fetch / fetch from remote repos</dd></dl>
+<dl class="man-opts"><dt><code>--buildpkg-exclude ATOMS</code></dt><dd>space-separated atoms to never build as binpkgs</dd></dl>
+<dl class="man-opts"><dt><code>--useoldpkg-atoms ATOMS</code></dt><dd>atoms to prefer old binpkgs over newer ebuilds</dd></dl>
+<h3 id="remote-merge-remote">Remote merge (<code>--remote-*</code>)</h3>
+<p>With <code>--remote-hostname</code>, <code>mrg</code> installs gpkg binary packages on a client over SSH; the client needs no package manager and no internet access. A <code>client:</code> VDB always stays a files tree: combining it with <code>--vdb-backend</code> or <code>--vdb-path</code> is an error.</p>
+<dl class="man-opts"><dt><code>--remote-hostname HOST</code></dt><dd>remote client hostname (selects remote execution)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-user USER</code></dt><dd>SSH login user on the client (must own the target ROOT)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-port N</code></dt><dd>SSH port on the client (default <code>22</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-key-file FILE</code></dt><dd>private key file (ssh-agent recommended)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-timeout N</code></dt><dd>seconds to wait for the SSH connection (default <code>10</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-ssh-args ARGS</code></dt><dd>extra arguments passed to every ssh invocation</dd></dl>
+<dl class="man-opts"><dt><code>--remote-strict-host-key-checking &lt;accept-new|yes|no&gt;</code></dt><dd>host-key policy (default trust-on-first-use)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-max-clock-skew N</code></dt><dd>abort if clocks differ by more seconds (default <code>900</code>, <code>0</code> disables)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-root DIR</code></dt><dd>target ROOT on the client (default <code>/</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-workdir DIR</code></dt><dd>per-unit work area on the client (default <code>/var/tmp/portage-remote</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-transport &lt;ssh|local&gt;</code></dt><dd>how files reach the client (default <code>ssh</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-binpkg FILE</code></dt><dd>bundle, stream and unpack one explicit binpkg file (bypasses resolution)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-config-protect LIST</code></dt><dd>CONFIG_PROTECT list for the client merge (default <code>/etc</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-config-protect-mask LIST</code></dt><dd>CONFIG_PROTECT_MASK list (default <code>/etc/env.d</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-etc-portage &lt;server:path|client:path&gt;</code></dt><dd>where /etc/portage resolves from (default <code>client:/etc/portage</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-vdb &lt;server:path|client:path&gt;</code></dt><dd>where the client installed-db lives (default <code>client:&lt;root&gt;/var/db/pkg</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-edb &lt;server:path&gt;</code></dt><dd>binhost-index cache side, informational (default <code>server:&lt;root&gt;/var/cache/edb</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-ledger-dir DIR</code></dt><dd>server ledger directory override</dd></dl>
+<dl class="man-opts"><dt><code>--remote-require-ledger-match</code></dt><dd>enforce ledger provenance match before merging</dd></dl>
+<dl class="man-opts"><dt><code>--remote-portuale-binary FILE</code></dt><dd>portuale binary to install and verify on the client (default: this binary)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-portuale-dir DIR</code></dt><dd>client directory holding the portuale binary</dd></dl>
+<h3 id="vdb-selection-and-future-options">VDB selection and future options</h3>
+<dl class="man-opts"><dt><code>--vdb-backend &lt;files|sqlite|redb&gt;</code></dt><dd>installed-package database backend (default <code>files</code>); also <code>PORTUALE_VDB_BACKEND</code></dd></dl>
+<dl class="man-opts"><dt><code>--vdb-path PATH</code></dt><dd>database file for sqlite/redb (default <code>&lt;ROOT&gt;/var/lib/portage/vdb.sqlite</code> or <code>vdb.redb</code>); also <code>PORTUALE_VDB_PATH</code>; ignored with <code>files</code></dd></dl>
+<dl class="man-opts"><dt><code>--future-options name[,other=value]</code></dt><dd>switch on behaviour that is not a plain option yet (see docs/future-options.md); also <code>PORTUALE_FUTURE_OPTIONS</code></dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print help</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p><code>mrg</code> documents its own surface; anything it accepts but does not do yet is reported at run time, not parked here.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ portuale mrg --pretend sys-apps/portage
+[gentoo] Local copy of remote index is up-to-date and will be used.
+
+These are the packages that would be merged, in order:
+
+Calculating dependencies ... done!</code></pre>
+<pre><code>$ portuale mrg --list-sets
+changed-deps
+changed-subslot
+deprecated-live-rebuild
+downgrade
+golang-rebuild
+installed</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>emerge-style options</td><td>supported</td><td>same spellings as Portage emerge, driving the same code path</td></tr><tr><td><code>--remote-*</code></td><td>extra</td><td>no Gentoo equivalent: merge over SSH onto a bare client</td></tr><tr><td><code>--vdb-backend</code>, <code>--vdb-path</code></td><td>extra</td><td>sqlite/redb backends; Gentoo (and <code>emerge</code>) always use the files tree</td></tr><tr><td><code>--future-options</code></td><td>extra</td><td>no Gentoo equivalent: opt-in alpha behaviour</td></tr><tr><td><code>--sync</code></td><td>supported</td><td>syncs the repos (unlike <code>emerge --sync</code>, which refuses)</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p><code>mrg</code> takes no shared multicall options beyond its own flags; the VDB backend and path follow <code>--vdb-backend</code>, then <code>PORTUALE_VDB_BACKEND</code>, then <code>make.conf(5)</code>, then <code>files</code> (and likewise for <code>--vdb-path</code>).</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="portuale.html">portuale(1)</a>, <a href="emerge.html">emerge(1)</a>, <a href="portuale-vdb.html">portuale-vdb(1)</a>, <a href="portuale-portageq.html">portuale-portageq(1)</a>, <a href="make.conf.5.html">make.conf(5)</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,334 @@
+.TH MRG 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRmrg\fR accepts emerge's own options, with the same spellings, and runs the same resolver and merge code as \fBemerge\fR(1). Only the options described here are specific to \f(CRmrg\fR.
+.SH SYNOPSIS
+.RS
+.nf
+mrg [OPTIONS] [ATOM]...
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRmrg\fR drives portuale's emerge code path through a clap option surface: the same resolver and merge, plus remote merge over SSH (\f(CR\-\-remote\-*\fR), selectable VDB backends (\f(CR\-\-vdb\-backend\fR, \f(CR\-\-vdb\-path\fR), and future options (\f(CR\-\-future\-options\fR). See \f(CRportuale mrg \-\-help\fR for the full list, including the \f(CR\-\-remote\-*\fR options.
+.LP
+The backend is chosen only when asked for; \f(CRmrg\fR never detects a database on its own. The first of these that is set wins: \f(CR\-\-vdb\-backend\fR, then \f(CRPORTUALE_VDB_BACKEND\fR in the environment, then \f(CRPORTUALE_VDB_BACKEND\fR in \fBmake.conf\fR(5), then \f(CRfiles\fR. The path follows the same order with \f(CR\-\-vdb\-path\fR / \f(CRPORTUALE_VDB_PATH\fR, defaulting to \f(CRROOT/var/lib/portage/vdb.sqlite\fR or \f(CRvdb.redb\fR. A database that does not exist is an error: make it first with \f(CRportuale vdb convert\fR (see \fBportuale\-vdb\fR(1)).
+.LP
+Exit status is \f(CR0\fR on success and \f(CR1\fR on failure.
+.SH OPTIONS
+.SS Actions
+.TP
+\f(CR\-\-clean\fR
+remove all objects from the package cache (dangerous)
+.TP
+\f(CR\-\-config\fR
+run the pkg_config phase for a package
+.TP
+\f(CR\-c, \-\-depclean\fR
+remove unused packages from the system
+.TP
+\f(CR\-\-info\fR
+show system information for the package manager
+.TP
+\f(CR\-\-check\-world\fR
+list the \f(CR@world\fR slots no visible ebuild satisfies (exit 1 if any)
+.TP
+\f(CR\-\-plan\-world[=<update|emptytree>]\fR
+list what \f(CR@world\fR would install, without the resolver
+.TP
+\f(CR\-\-list\-sets\fR
+show all sets
+.TP
+\f(CR\-\-regen\fR
+regenerate metadata cache, no questions asked
+.TP
+\f(CR\-s, \-\-search\fR
+search for a package by name (\f(CR\-S\fR also matches descriptions)
+.TP
+\f(CR\-\-status\fR
+show portage's view of the world
+.TP
+\f(CR\-\-sync\fR
+sync the repos
+.TP
+\f(CR\-C, \-\-unmerge\fR
+remove packages from the system
+.TP
+\f(CR\-V, \-\-version\fR
+show the version of the package manager
+.SS Resolver and merge options
+.TP
+\f(CR\-B, \-\-buildpkgonly\fR
+build binary packages only (never merge)
+.TP
+\f(CR\-e, \-\-emptytree\fR
+reinstall every atom in the resolved set, deep
+.TP
+\f(CR\-f, \-\-fetchonly\fR
+only fetch the distribution files
+.TP
+\f(CR\-\-noconfmem\fR
+no CONFIG_PROTECT support
+.TP
+\f(CR\-\-newrepo\fR
+reinstall packages whose repository has changed
+.TP
+\f(CR\-N, \-\-newuse\fR
+reinstall packages whose USE have changed
+.TP
+\f(CR\-O, \-\-nodeps\fR
+skip dependency resolution entirely
+.TP
+\f(CR\-n, \-\-noreplace\fR
+do not reinstall already\-installed packages
+.TP
+\f(CR\-\-nospinner\fR
+suppress the spinner
+.TP
+\f(CR\-o, \-\-onlydeps\fR
+only merge the dependencies, not the packages
+.TP
+\f(CR\-p, \-\-pretend\fR
+only show what would be done (dry run)
+.TP
+\f(CR\-r, \-\-resume\fR
+resume the last merge operation (\f(CR\-\-skipfirst\fR drops entry 1)
+.TP
+\f(CR\-t, \-\-tree\fR
+display the dependency tree
+.TP
+\f(CR\-u, \-\-update\fR
+update packages to the best available version
+.TP
+\f(CR\-a, \-\-ask\fR
+prompt before performing any actions (\f(CR\-\-read\-news\fR with it)
+.TP
+\f(CR\-b, \-\-buildpkg\fR
+build binary packages (\f(CR\-\-fail\-clean\fR cleans temp files after failure)
+.TP
+\f(CR\-W, \-\-deselect\fR
+remove atoms/sets from the world file
+.TP
+\f(CR\-\-fuzzy\-search\fR
+enable fuzzy search (\f(CR\-\-search\-similarity N\fR sets the minimum similarity %)
+.TP
+\f(CR\-g, \-\-getbinpkg\fR / \f(CR\-G, \-\-getbinpkgonly\fR
+fetch binary packages (only)
+.TP
+\f(CR\-\-ignore\-world\fR
+ignore the \f(CR@world\fR set and its dependencies
+.TP
+\f(CR\-\-keep\-going\fR
+continue as much as possible after an error
+.TP
+\f(CR\-q, \-\-quiet\fR
+reduced output (\f(CR\-\-quiet\-build\fR redirects to logs, \f(CR\-\-quiet\-fail\fR hides the log)
+.TP
+\f(CR\-w, \-\-select\fR
+add specified packages to the world set
+.TP
+\f(CR\-\-use\-ebuild\-visibility\fR
+use ebuild metadata for visibility checks on binpkgs
+.TP
+\f(CR\-k, \-\-usepkg\fR / \f(CR\-K, \-\-usepkgonly\fR
+use binary packages (only)
+.TP
+\f(CR\-\-usepkg\-exclude\-live\fR
+do not use binary packages for live ebuilds
+.TP
+\f(CR\-v, \-\-verbose\fR
+verbose output
+.TP
+\f(CR\-\-with\-test\-deps\fR
+pull in test deps for matched packages
+.TP
+\f(CR\-\-color <y|n>\fR
+enable or disable color output
+.TP
+\f(CR\-\-misspell\-suggestions <y|n>\fR
+enable package name misspell suggestions
+.TP
+\f(CR\-\-with\-bdeps <y|n>\fR / \f(CR\-\-with\-bdeps\-auto <y|n>\fR
+include / auto\-include build\-time dependencies
+.TP
+\f(CR\-\-search\-index <y|n>\fR
+enable or disable indexed search
+.TP
+\f(CR\-\-backtrack N\fR
+how many times to backtrack if dep calculation fails
+.TP
+\f(CR\-\-solver <portage|pubgrub>\fR
+which dependency solver resolves the graph (default \f(CRportage\fR)
+.TP
+\f(CR\-\-config\-root DIR\fR
+specify the portage configuration location
+.TP
+\f(CR\-\-prefix DIR\fR / \f(CR\-\-root DIR\fR / \f(CR\-\-sysroot DIR\fR
+installation prefix, target root, build\-dep sysroot
+.TP
+\f(CR\-\-quickpkg\-direct\-root DIR\fR
+root to use as the quickpkg\-direct source
+.TP
+\f(CR\-D, \-\-deep[=N]\fR
+how deep to recurse into dependencies
+.TP
+\f(CR\-j, \-\-jobs[=N]\fR
+number of packages to build simultaneously
+.TP
+\f(CR\-l, \-\-load\-average[=N]\fR
+no new builds when the load average is at least this
+.TP
+\f(CR\-d, \-\-debug\fR
+enable debug output
+.TP
+\f(CR\-X, \-\-exclude ATOMS\fR
+space\-separated atoms to exclude entirely
+.TP
+\f(CR\-\-reinstall\-atoms ATOMS\fR
+atoms to treat as if they were not installed
+.TP
+\f(CR\-\-rebuild\-exclude ATOMS\fR / \f(CR\-\-rebuild\-ignore ATOMS\fR
+atoms to never rebuild / never trigger on
+.TP
+\f(CR\-\-usepkg\-exclude ATOMS\fR / \f(CR\-\-usepkg\-include ATOMS\fR
+atoms to ignore / use from binary packages
+.TP
+\f(CR\-\-getbinpkg\-exclude ATOMS\fR / \f(CR\-\-getbinpkg\-include ATOMS\fR
+atoms to not fetch / fetch from remote repos
+.TP
+\f(CR\-\-buildpkg\-exclude ATOMS\fR
+space\-separated atoms to never build as binpkgs
+.TP
+\f(CR\-\-useoldpkg\-atoms ATOMS\fR
+atoms to prefer old binpkgs over newer ebuilds
+.SS Remote merge (\f(CR\-\-remote\-*\fR)
+.LP
+With \f(CR\-\-remote\-hostname\fR, \f(CRmrg\fR installs gpkg binary packages on a client over SSH; the client needs no package manager and no internet access. A \f(CRclient:\fR VDB always stays a files tree: combining it with \f(CR\-\-vdb\-backend\fR or \f(CR\-\-vdb\-path\fR is an error.
+.TP
+\f(CR\-\-remote\-hostname HOST\fR
+remote client hostname (selects remote execution)
+.TP
+\f(CR\-\-remote\-user USER\fR
+SSH login user on the client (must own the target ROOT)
+.TP
+\f(CR\-\-remote\-port N\fR
+SSH port on the client (default \f(CR22\fR)
+.TP
+\f(CR\-\-remote\-key\-file FILE\fR
+private key file (ssh\-agent recommended)
+.TP
+\f(CR\-\-remote\-timeout N\fR
+seconds to wait for the SSH connection (default \f(CR10\fR)
+.TP
+\f(CR\-\-remote\-ssh\-args ARGS\fR
+extra arguments passed to every ssh invocation
+.TP
+\f(CR\-\-remote\-strict\-host\-key\-checking <accept\-new|yes|no>\fR
+host\-key policy (default trust\-on\-first\-use)
+.TP
+\f(CR\-\-remote\-max\-clock\-skew N\fR
+abort if clocks differ by more seconds (default \f(CR900\fR, \f(CR0\fR disables)
+.TP
+\f(CR\-\-remote\-root DIR\fR
+target ROOT on the client (default \f(CR/\fR)
+.TP
+\f(CR\-\-remote\-workdir DIR\fR
+per\-unit work area on the client (default \f(CR/var/tmp/portage\-remote\fR)
+.TP
+\f(CR\-\-remote\-transport <ssh|local>\fR
+how files reach the client (default \f(CRssh\fR)
+.TP
+\f(CR\-\-remote\-binpkg FILE\fR
+bundle, stream and unpack one explicit binpkg file (bypasses resolution)
+.TP
+\f(CR\-\-remote\-config\-protect LIST\fR
+CONFIG_PROTECT list for the client merge (default \f(CR/etc\fR)
+.TP
+\f(CR\-\-remote\-config\-protect\-mask LIST\fR
+CONFIG_PROTECT_MASK list (default \f(CR/etc/env.d\fR)
+.TP
+\f(CR\-\-remote\-etc\-portage <server:path|client:path>\fR
+where /etc/portage resolves from (default \f(CRclient:/etc/portage\fR)
+.TP
+\f(CR\-\-remote\-vdb <server:path|client:path>\fR
+where the client installed\-db lives (default \f(CRclient:<root>/var/db/pkg\fR)
+.TP
+\f(CR\-\-remote\-edb <server:path>\fR
+binhost\-index cache side, informational (default \f(CRserver:<root>/var/cache/edb\fR)
+.TP
+\f(CR\-\-remote\-ledger\-dir DIR\fR
+server ledger directory override
+.TP
+\f(CR\-\-remote\-require\-ledger\-match\fR
+enforce ledger provenance match before merging
+.TP
+\f(CR\-\-remote\-portuale\-binary FILE\fR
+portuale binary to install and verify on the client (default: this binary)
+.TP
+\f(CR\-\-remote\-portuale\-dir DIR\fR
+client directory holding the portuale binary
+.SS VDB selection and future options
+.TP
+\f(CR\-\-vdb\-backend <files|sqlite|redb>\fR
+installed\-package database backend (default \f(CRfiles\fR); also \f(CRPORTUALE_VDB_BACKEND\fR
+.TP
+\f(CR\-\-vdb\-path PATH\fR
+database file for sqlite/redb (default \f(CR<ROOT>/var/lib/portage/vdb.sqlite\fR or \f(CRvdb.redb\fR); also \f(CRPORTUALE_VDB_PATH\fR; ignored with \f(CRfiles\fR
+.TP
+\f(CR\-\-future\-options name[,other=value]\fR
+switch on behaviour that is not a plain option yet (see docs/future\-options.md); also \f(CRPORTUALE_FUTURE_OPTIONS\fR
+.TP
+\f(CR\-h, \-\-help\fR
+print help
+.SH NOT YET IMPLEMENTED
+\f(CRmrg\fR documents its own surface; anything it accepts but does not do yet is reported at run time, not parked here.
+.SH EXAMPLES
+.RS
+.nf
+$ portuale mrg \-\-pretend sys\-apps/portage
+[gentoo] Local copy of remote index is up\-to\-date and will be used.
+
+These are the packages that would be merged, in order:
+
+Calculating dependencies ... done!
+.fi
+.RE
+.RS
+.nf
+$ portuale mrg \-\-list\-sets
+changed\-deps
+changed\-subslot
+deprecated\-live\-rebuild
+downgrade
+golang\-rebuild
+installed
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+emerge\-style options \(em supported
+.RS
+same spellings as Portage emerge, driving the same code path
+.RE
+.IP "\(bu" 4
+\f(CR\-\-remote\-*\fR \(em extra
+.RS
+no Gentoo equivalent: merge over SSH onto a bare client
+.RE
+.IP "\(bu" 4
+\f(CR\-\-vdb\-backend\fR, \f(CR\-\-vdb\-path\fR \(em extra
+.RS
+sqlite/redb backends; Gentoo (and \f(CRemerge\fR) always use the files tree
+.RE
+.IP "\(bu" 4
+\f(CR\-\-future\-options\fR \(em extra
+.RS
+no Gentoo equivalent: opt\-in alpha behaviour
+.RE
+.IP "\(bu" 4
+\f(CR\-\-sync\fR \(em supported
+.RS
+syncs the repos (unlike \f(CRemerge \-\-sync\fR, which refuses)
+.RE
+.SH COMMON OPTIONS
+\f(CRmrg\fR takes no shared multicall options beyond its own flags; the VDB backend and path follow \f(CR\-\-vdb\-backend\fR, then \f(CRPORTUALE_VDB_BACKEND\fR, then \f(CRmake.conf(5)\fR, then \f(CRfiles\fR (and likewise for \f(CR\-\-vdb\-path\fR).
+.SH SEE ALSO
+.BR portuale "(1), " emerge "(1), " portuale-vdb "(1), " portuale-portageq "(1), " make.conf "(5)"

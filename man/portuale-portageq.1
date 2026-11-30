@@ -1,0 +1,63 @@
+.TH PORTUALE-PORTAGEQ 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRportuale portageq\fR answers \f(CRhas_version\fR / \f(CRbest_version\fR over the installed\-package database. Those are the only portageq commands.
+.SH SYNOPSIS
+.RS
+.nf
+usage: portuale portageq {has_version|best_version} <eroot> <atom>
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRhas_version\fR prints nothing and exits \f(CR0\fR when some installed version satisfies the atom, \f(CR1\fR when none does. \f(CRbest_version\fR prints \f(CRcategory/package\-version\fR for the best installed match (an empty line when nothing matches) and exits \f(CR0\fR. An invalid atom exits \f(CR2\fR for \f(CRhas_version\fR and \f(CR1\fR for \f(CRbest_version\fR (without Portage's traceback); an ambiguous package name exits \f(CR1\fR.
+.LP
+A standalone \f(CRportageq\fR follows make.conf for the backend, as the applets do; any \f(CRPORTUALE_VDB_BACKEND\fR exported by a parent \f(CRmrg\fR wins without resolving the config (see \fBportuale\-vdb\fR(1)).
+.LP
+Exit status is \f(CR0\fR when the answer is yes (or printed), \f(CR1\fR when no installed version satisfies, \f(CR2\fR for usage and backend errors.
+.SH OPTIONS
+.TP
+\f(CRhas_version\fR
+print nothing; exit \f(CR0\fR iff some installed version satisfies the atom
+.TP
+\f(CRbest_version\fR
+print the best installed match (empty line if none)
+.TP
+\f(CR<eroot>\fR
+the root whose installed packages are read
+.TP
+\f(CR<atom>\fR
+the atom to match (USE deps are not allowed in EAPI 1)
+.SH NOT YET IMPLEMENTED
+Every other portageq command is missing: only \f(CRhas_version\fR and \f(CRbest_version\fR exist.
+.SH EXAMPLES
+.RS
+.nf
+$ portuale portageq best_version / sys\-apps/portage
+sys\-apps/portage\-3.0.83\-r1
+.fi
+.RE
+.RS
+.nf
+$ portuale portageq has_version / sys\-apps/portage; echo "rc=$?"
+rc=0
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CRhas_version\fR, \f(CRbest_version\fR \(em supported
+.RS
+same answers and exit codes as Portage, minus the traceback (unverified)
+.RE
+.IP "\(bu" 4
+invalid atom \(em different
+.RS
+\f(CRhas_version\fR exits \f(CR2\fR, \f(CRbest_version\fR \f(CR1\fR, without Portage's traceback
+.RE
+.IP "\(bu" 4
+other portageq commands \(em missing
+.RS
+only these two exist
+.RE
+.SH COMMON OPTIONS
+\f(CRportageq\fR takes no shared multicall options beyond its own command and arguments.
+.SH SEE ALSO
+.BR portuale "(1), " mrg "(1), " portuale-vdb "(1)"

@@ -1,0 +1,57 @@
+.TH PORTUALE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRportuale\fR is a drop\-in Rust reimplementation of Gentoo's Portage package manager: the same behaviour, one static binary, checked against the Python original by a shared black\-box test suite.
+.SH SYNOPSIS
+.RS
+.nf
+portuale <applet> [args ...]   run an applet by name
+<applet> [args ...]            run via an 'emerge' / 'ebuild' / 'mrg' symlink beside the binary
+portuale \-\-help                show this message
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRportuale\fR is a multicall binary: it behaves as \f(CRemerge\fR, \f(CRebuild\fR, \f(CRmrg\fR, \f(CRvdb\fR or \f(CRportageq\fR depending on \f(CRargv[0]\fR (a symlink beside it) or on an explicit first argument. \f(CRemerge\fR resolves dependencies and builds, merges or unmerges packages; \f(CRebuild\fR runs individual build phases on one ebuild file; \f(CRmrg\fR is a relaxed re\-take of the emerge option surface driving the same code path; \f(CRvdb\fR converts or verifies the installed\-package database between backends; \f(CRportageq\fR answers \f(CRhas_version\fR / \f(CRbest_version\fR queries.
+.LP
+\f(CRemerge \-\-sync\fR is a permanent non\-goal: it prints that functionality has moved to \f(CRemaint sync\fR and exits \f(CR1\fR. Repository syncing is out of scope for portuale.
+.LP
+Exit status is \f(CR0\fR on success and \f(CR1\fR on failure; see each applet page for the exact codes.
+.SH OPTIONS
+.TP
+\f(CR\-\-help\fR
+show the applet list and exit
+.SH NOT YET IMPLEMENTED
+The multicall layer itself parks nothing; each applet page lists the flags it still rejects.
+.SH EXAMPLES
+.RS
+.nf
+$ portuale emerge \-\-pretend sys\-apps/portage
+[gentoo] Local copy of remote index is up\-to\-date and will be used.
+
+These are the packages that would be merged, in order:
+
+Calculating dependencies ... done!
+
+[binary   Rg   ] sys\-apps/portage\-3.0.83\-r1\-5
+.fi
+.RE
+.RS
+.nf
+$ portuale \-\-help
+portuale: a multicall binary \-\- runs as `emerge`, `ebuild`, `mrg`, `vdb`, or `portageq` depending on how it is invoked
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+multicall dispatch \(em different
+.RS
+Gentoo ships one binary per tool; portuale dispatches on the first argument or \f(CRargv[0]\fR
+.RE
+.IP "\(bu" 4
+\f(CRemerge \-\-sync\fR \(em missing
+.RS
+prints that functionality moved to \f(CRemaint sync\fR; exits \f(CR1\fR
+.RE
+.SH COMMON OPTIONS
+Shared options live on each applet, not on the multicall layer: see \fBemerge\fR(1), \fBebuild\fR(1), \fBmrg\fR(1), \fBportuale\-vdb\fR(1) and \fBportuale\-portageq\fR(1).
+.SH SEE ALSO
+.BR emerge "(1), " ebuild "(1), " mrg "(1), " portuale-vdb "(1), " portuale-portageq "(1)"

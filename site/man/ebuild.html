@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ebuild(1) — run individual build phases on one ebuild file · portuale</title>
+  <meta name="description" content="Manual page for ebuild (1): run individual build phases on one ebuild file">
+  <link rel="canonical" href="https://portuale.org/man/ebuild.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="ebuild">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/ebuild.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>ebuild(1) — run individual build phases on one ebuild file</h1>
+<h2 id="name">NAME</h2>
+<p><code>ebuild</code> runs individual build phases (unpack, prepare, configure, compile, test, install) and standalone actions on one ebuild file.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>ebuild &lt;ebuild file&gt; &lt;command&gt; [command ...]
+ebuild --help</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>ebuild</code> takes an ebuild file and one or more commands. The actionmap phase chain (unpack, prepare, configure, compile, test, install), the standalone phases (pretend, setup and the rest), and merge / qmerge / unmerge / package / config / info / prerm / postrm run for real under the real shell (bash by default, brush with <code>--shell brush</code>). Any other Portage command (clean, digest, manifest and the rest) is recognized and accepted but not yet implemented: a no-op dry run.</p>
+<p>Every other Portage ebuild option is recognized by name but not yet implemented: using one reports which option it is, instead of a generic error.</p>
+<p>Exit status is <code>0</code> on success and <code>2</code> on a usage error.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>--force</code></dt><dd>regenerate digests (with the digest/manifest commands)</dd></dl>
+<dl class="man-opts"><dt><code>--color y|n</code></dt><dd>enable or disable color output</dd></dl>
+<dl class="man-opts"><dt><code>--debug</code></dt><dd>show debug output (as Portage: sets PORTAGE_DEBUG, so bin/ebuild.sh runs <code>set -x</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--ignore-default-opts</code></dt><dd>do not use the EBUILD_DEFAULT_OPTS environment variable</dd></dl>
+<dl class="man-opts"><dt><code>--skip-manifest</code></dt><dd>skip all manifest checks</dd></dl>
+<dl class="man-opts"><dt><code>--shell bash|brush</code></dt><dd>real shell backend for phase/hook execution (default: <code>bash</code>; portuale extension)</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>show the help message and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p><code>clean</code>, <code>digest</code>, <code>manifest</code> and the remaining Portage commands are recognized and accepted, but a no-op dry run; every other Portage <code>bin/ebuild</code> option is recognized by name and reported as not yet implemented.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ portuale ebuild /var/db/repos/gentoo/app-shells/bash/bash-5.3_p20-r1.ebuild pretend</code></pre>
+<p>The <code>pretend</code> phase prints nothing and exits <code>0</code> on success.</p>
+<pre><code>$ portuale ebuild --help
+ebuild: command-line interface to the Portuale package manager</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>phase chain, merge/unmerge/package</td><td>supported</td><td>run for real, as in Portage (unverified phase by phase)</td></tr><tr><td><code>clean</code>, <code>digest</code>, <code>manifest</code></td><td>missing</td><td>accepted no-op dry run; Gentoo runs them</td></tr><tr><td>other <code>bin/ebuild</code> options</td><td>different</td><td>recognized by name and reported, instead of a generic error</td></tr><tr><td><code>--shell</code></td><td>extra</td><td>no Gentoo equivalent: pick the phase-execution shell</td></tr><tr><td><code>--skip-manifest</code></td><td>supported</td><td>skips manifest checks, as in Portage (unverified)</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p><code>ebuild</code> takes no shared multicall options beyond its own flags.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="portuale.html">portuale(1)</a>, <a href="emerge.html">emerge(1)</a>, <a href="ebuild.5.html">ebuild(5)</a>, and the <code>ebuild</code> tool from Gentoo Portage.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

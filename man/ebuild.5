@@ -1,0 +1,46 @@
+.TH EBUILD 5 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRebuild\fR files describe how to fetch, build and install one package version; atoms address packages in dependencies and on command lines. Portuale runs the ebuild phases and resolves the full atom grammar; only EAPI 5 and later are supported.
+.SH SYNOPSIS
+.RS
+.nf
+>=category/package\-1.2.3:SLOT::repo[useflag]
+.fi
+.RE
+.LP
+An atom names bounds on a package: an optional operator (\f(CR>\fR, \f(CR>=\fR, \f(CR=\fR, \f(CR<=\fR, \f(CR<\fR, \f(CR~\fR), the \f(CRcategory/package\fR, an optional \f(CR\-version\fR with an optional revision (\f(CR\-r1\fR), an optional \f(CR:SLOT\fR (with sub\-slot and slot operators), an optional \f(CR::repo\fR, and an optional \f(CR[USE]\fR dependency with \f(CR!\fR, \f(CR?\fR, \f(CR=\fR and \f(CR*\fR modifiers, \f(CR||\fR groups and every \f(CR*DEPEND\fR key.
+.SH DESCRIPTION
+The atom grammar covers specificity ranking, slot and sub\-slot dependencies, USE dependencies, blockers (\f(CR!\fR and \f(CR!!\fR), \f(CR||\fR (\f(CRany\-of\fR) groups, \f(CRREQUIRED_USE\fR, \f(CRUSE_EXPAND\fR flags and keyword, license, properties and restrict masking. Ebuild metadata (EAPI, \f(CRDESCRIPTION\fR, \f(CRHOMEPAGE\fR, \f(CRSRC_URI\fR, \f(CRLICENSE\fR, \f(CRSLOT\fR, \f(CRKEYWORDS\fR, \f(CRIUSE\fR, \f(CRDEPEND\fR/\f(CRRDEPEND\fR/\f(CRBDEPEND\fR/\f(CRPDEPEND\fR/\f(CRIDEPEND\fR) drives resolution; the phase functions (\f(CRpkg_setup\fR, \f(CRsrc_unpack\fR, \f(CRsrc_prepare\fR, \f(CRsrc_configure\fR, \f(CRsrc_compile\fR, \f(CRsrc_test\fR, \f(CRsrc_install\fR, \f(CRpkg_preinst\fR, \f(CRpkg_postinst\fR and the rest) run under the real shell.
+.SH EXAMPLES
+.RS
+.nf
+>=dev\-lang/python\-2.2.1\-r2
+<dev\-lang/python\-2.0
+x11\-libs/qt:3
+=sys\-apps/portage\-3.0.83\-r1
+.fi
+.RE
+.RS
+.nf
+$ portuale portageq best_version / '>=sys\-apps/portage\-3.0'
+sys\-apps/portage\-3.0.83\-r1
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+atom grammar \(em supported
+.RS
+full grammar, same matching as Portage (packages/atoms covered by the shared test suite)
+.RE
+.IP "\(bu" 4
+EAPI 0–4 and 6 \(em missing
+.RS
+no longer used in the Gentoo tree; only EAPI 5 and later run
+.RE
+.IP "\(bu" 4
+ebuild phases \(em supported
+.RS
+the full phase chain over unmodified \f(CRbin/*.sh\fR scripts
+.RE
+.SH SEE ALSO
+.BR ebuild "(1), " emerge "(1), " portuale-portageq "(1)"

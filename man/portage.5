@@ -1,0 +1,56 @@
+.TH PORTAGE 5 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRportage\fR describes where the configuration, the repositories, the build area and the installed\-package database live.
+.SH SYNOPSIS
+.RS
+.nf
+/etc/portage/          configuration (make.conf, package.*, sets, color.map)
+/var/db/repos/        ebuild repositories (the tree)
+/var/cache/distfiles/ downloaded source tarballs
+/var/cache/binpkgs/   binary packages
+/var/db/pkg/          installed\-package database (files backend)
+/var/lib/portage/     sqlite/redb databases, world files
+.fi
+.RE
+.SH DESCRIPTION
+\f(CR/etc/portage/\fR holds \f(CRmake.conf\fR (see \fBmake.conf\fR(5)), the \f(CRpackage.*\fR refinements, \f(CRsets/\fR, \f(CRcolor.map\fR (see \fBcolor.map\fR(5)) and \f(CRbinrepos.conf\fR. \f(CR/var/db/repos/\fR holds the ebuild repositories, one directory per repo with \f(CRmetadata/layout.conf\fR, profiles and the \f(CRcategory/package/\fR ebuild tree. \f(CR/var/db/pkg/\fR is the files\-backend VDB: one \f(CRcategory/package\-version/\fR directory per installed package with \f(CRCONTENTS\fR, the ebuild environment and metadata fields. \f(CR/var/lib/portage/\fR holds the \f(CRworld\fR and \f(CRworld_sets\fR files and, for the database backends, \f(CRvdb.sqlite\fR or \f(CRvdb.redb\fR (see \fBportuale\-vdb\fR(1)).
+.SH EXAMPLES
+.RS
+.nf
+$ ls /var/db/pkg/app\-shells/ | head \-3
+bash\-5.3_p20\-r1
+push\-3.4
+pwsh\-bin\-7.6.5
+.fi
+.RE
+.RS
+.nf
+$ ls /var/db/pkg/app\-shells/bash\-5.3_p20\-r1 | head \-8
+BDEPEND
+BINPKGMD5
+BUILD_ID
+BUILD_TIME
+CATEGORY
+CBUILD
+CFLAGS
+CHOST
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+tree and config layout \(em supported
+.RS
+same paths, honoured the same way (unverified path by path)
+.RE
+.IP "\(bu" 4
+VDB files layout \(em supported
+.RS
+same \f(CRCONTENTS\fR\-based entries portuale merges against
+.RE
+.IP "\(bu" 4
+sqlite/redb databases \(em extra
+.RS
+no Gentoo equivalent: single\-file backends under \f(CR/var/lib/portage/\fR
+.RE
+.SH SEE ALSO
+.BR portuale-vdb "(1), " make.conf "(5), " color.map "(5)"

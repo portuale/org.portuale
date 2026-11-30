@@ -1,0 +1,84 @@
+.TH EBUILD 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRebuild\fR runs individual build phases (unpack, prepare, configure, compile, test, install) and standalone actions on one ebuild file.
+.SH SYNOPSIS
+.RS
+.nf
+ebuild <ebuild file> <command> [command ...]
+ebuild \-\-help
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRebuild\fR takes an ebuild file and one or more commands. The actionmap phase chain (unpack, prepare, configure, compile, test, install), the standalone phases (pretend, setup and the rest), and merge / qmerge / unmerge / package / config / info / prerm / postrm run for real under the real shell (bash by default, brush with \f(CR\-\-shell brush\fR). Any other Portage command (clean, digest, manifest and the rest) is recognized and accepted but not yet implemented: a no\-op dry run.
+.LP
+Every other Portage ebuild option is recognized by name but not yet implemented: using one reports which option it is, instead of a generic error.
+.LP
+Exit status is \f(CR0\fR on success and \f(CR2\fR on a usage error.
+.SH OPTIONS
+.TP
+\f(CR\-\-force\fR
+regenerate digests (with the digest/manifest commands)
+.TP
+\f(CR\-\-color y|n\fR
+enable or disable color output
+.TP
+\f(CR\-\-debug\fR
+show debug output (as Portage: sets PORTAGE_DEBUG, so bin/ebuild.sh runs \f(CRset \-x\fR)
+.TP
+\f(CR\-\-ignore\-default\-opts\fR
+do not use the EBUILD_DEFAULT_OPTS environment variable
+.TP
+\f(CR\-\-skip\-manifest\fR
+skip all manifest checks
+.TP
+\f(CR\-\-shell bash|brush\fR
+real shell backend for phase/hook execution (default: \f(CRbash\fR; portuale extension)
+.TP
+\f(CR\-h, \-\-help\fR
+show the help message and exit
+.SH NOT YET IMPLEMENTED
+\f(CRclean\fR, \f(CRdigest\fR, \f(CRmanifest\fR and the remaining Portage commands are recognized and accepted, but a no\-op dry run; every other Portage \f(CRbin/ebuild\fR option is recognized by name and reported as not yet implemented.
+.SH EXAMPLES
+.RS
+.nf
+$ portuale ebuild /var/db/repos/gentoo/app\-shells/bash/bash\-5.3_p20\-r1.ebuild pretend
+.fi
+.RE
+.LP
+The \f(CRpretend\fR phase prints nothing and exits \f(CR0\fR on success.
+.RS
+.nf
+$ portuale ebuild \-\-help
+ebuild: command\-line interface to the Portuale package manager
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+phase chain, merge/unmerge/package \(em supported
+.RS
+run for real, as in Portage (unverified phase by phase)
+.RE
+.IP "\(bu" 4
+\f(CRclean\fR, \f(CRdigest\fR, \f(CRmanifest\fR \(em missing
+.RS
+accepted no\-op dry run; Gentoo runs them
+.RE
+.IP "\(bu" 4
+other \f(CRbin/ebuild\fR options \(em different
+.RS
+recognized by name and reported, instead of a generic error
+.RE
+.IP "\(bu" 4
+\f(CR\-\-shell\fR \(em extra
+.RS
+no Gentoo equivalent: pick the phase\-execution shell
+.RE
+.IP "\(bu" 4
+\f(CR\-\-skip\-manifest\fR \(em supported
+.RS
+skips manifest checks, as in Portage (unverified)
+.RE
+.SH COMMON OPTIONS
+\f(CRebuild\fR takes no shared multicall options beyond its own flags.
+.SH SEE ALSO
+.BR portuale "(1), " emerge "(1), " ebuild "(5)"

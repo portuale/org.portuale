@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ebuild(5) — ebuild file format and package atoms · portuale</title>
+  <meta name="description" content="Manual page for ebuild (5): ebuild file format and package atoms">
+  <link rel="canonical" href="https://portuale.org/man/ebuild.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="ebuild">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/ebuild.5.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>ebuild(5) — ebuild file format and package atoms</h1>
+<h2 id="name">NAME</h2>
+<p><code>ebuild</code> files describe how to fetch, build and install one package version; atoms address packages in dependencies and on command lines. Portuale runs the ebuild phases and resolves the full atom grammar; only EAPI 5 and later are supported.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>&gt;=category/package-1.2.3:SLOT::repo[useflag]</code></pre>
+<p>An atom names bounds on a package: an optional operator (<code>&gt;</code>, <code>&gt;=</code>, <code>=</code>, <code>&lt;=</code>, <code>&lt;</code>, <code>~</code>), the <code>category/package</code>, an optional <code>-version</code> with an optional revision (<code>-r1</code>), an optional <code>:SLOT</code> (with sub-slot and slot operators), an optional <code>::repo</code>, and an optional <code>[USE]</code> dependency with <code>!</code>, <code>?</code>, <code>=</code> and <code>*</code> modifiers, <code>||</code> groups and every <code>*DEPEND</code> key.</p>
+<h2 id="description">DESCRIPTION</h2>
+<p>The atom grammar covers specificity ranking, slot and sub-slot dependencies, USE dependencies, blockers (<code>!</code> and <code>!!</code>), <code>||</code> (<code>any-of</code>) groups, <code>REQUIRED_USE</code>, <code>USE_EXPAND</code> flags and keyword, license, properties and restrict masking. Ebuild metadata (EAPI, <code>DESCRIPTION</code>, <code>HOMEPAGE</code>, <code>SRC_URI</code>, <code>LICENSE</code>, <code>SLOT</code>, <code>KEYWORDS</code>, <code>IUSE</code>, <code>DEPEND</code>/<code>RDEPEND</code>/<code>BDEPEND</code>/<code>PDEPEND</code>/<code>IDEPEND</code>) drives resolution; the phase functions (<code>pkg_setup</code>, <code>src_unpack</code>, <code>src_prepare</code>, <code>src_configure</code>, <code>src_compile</code>, <code>src_test</code>, <code>src_install</code>, <code>pkg_preinst</code>, <code>pkg_postinst</code> and the rest) run under the real shell.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>&gt;=dev-lang/python-2.2.1-r2
+&lt;dev-lang/python-2.0
+x11-libs/qt:3
+=sys-apps/portage-3.0.83-r1</code></pre>
+<pre><code>$ portuale portageq best_version / &#x27;&gt;=sys-apps/portage-3.0&#x27;
+sys-apps/portage-3.0.83-r1</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>atom grammar</td><td>supported</td><td>full grammar, same matching as Portage (packages/atoms covered by the shared test suite)</td></tr><tr><td>EAPI 0–4 and 6</td><td>missing</td><td>no longer used in the Gentoo tree; only EAPI 5 and later run</td></tr><tr><td>ebuild phases</td><td>supported</td><td>the full phase chain over unmodified <code>bin/*.sh</code> scripts</td></tr></tbody></table></div>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="ebuild.html">ebuild(1)</a>, <a href="emerge.html">emerge(1)</a>, <a href="portuale-portageq.html">portuale-portageq(1)</a>, and the <code>ebuild</code> file format from Gentoo.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

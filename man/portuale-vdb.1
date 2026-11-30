@@ -1,0 +1,108 @@
+.TH PORTUALE-VDB 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRportuale vdb\fR copies the installed\-package database (VDB) between backends, or compares two backends. Counters are preserved, never renumbered.
+.SH SYNOPSIS
+.RS
+.nf
+portuale vdb convert \-\-from KIND:PATH \-\-to KIND:PATH [\-\-force]
+portuale vdb verify [\-\-against] KIND:PATH KIND:PATH
+portuale vdb status KIND:PATH
+portuale vdb sweep (\-\-remove CAT/PF)... KIND:PATH
+portuale vdb sweep \-\-all KIND:PATH
+portuale vdb rebuild\-index KIND:PATH
+portuale vdb import\-stores files:ROOT KIND:PATH
+portuale vdb mount [\-\-foreground] [\-\-allow\-other] [\-\-rw [\-\-root ROOT]] KIND:PATH MOUNTPOINT
+portuale vdb \-\-help
+.fi
+.RE
+.LP
+\f(CRKIND:PATH\fR is \f(CRfiles:ROOT\fR (the historic tree), \f(CRsqlite:FILE\fR (one SQLite file, created by convert when missing) or \f(CRredb:FILE\fR (one redb file, created by convert when missing).
+.SH DESCRIPTION
+\f(CRconvert\fR copies one backend to another; the destination must hold no entries unless \f(CR\-\-force\fR makes it an exact copy. Entries left mid\-merge (\f(CR\-MERGING\-\fR) are not copied; they are listed. \f(CRverify\fR compares live entries (files, bytes, modes, mtimes, directory mode and mtime, metadata\-stamp state), world, world_sets, preserved libs, config memory and the counter; differences are listed, at most 100 lines. \f(CRstatus\fR prints the backend, path, entry count, generation, counter, the import mark and the mid\-merge entries: exit \f(CR0\fR when none are pending, \f(CR1\fR when some are.
+.LP
+\f(CRsweep\fR deletes pending entries (never installed ones) in one transaction: \f(CR\-\-remove CAT/PF\fR takes one pending entry (repeatable), \f(CR\-\-all\fR takes every pending entry. A key that is not pending refuses the whole sweep and nothing is deleted. \f(CRimport\-stores\fR copies the world, world_sets, preserved\-libs, config\-memory and counter files of \f(CRfiles:ROOT\fR into a sqlite or redb database in one transaction. \f(CRrebuild\-index\fR recomputes the index a sqlite or redb database derives from the stored entry files (files backends have no index: exit \f(CR2\fR).
+.LP
+\f(CRmount\fR serves the database at \f(CRMOUNTPOINT\fR as the historic tree through FUSE: \f(CR\-\-foreground\fR stays attached, \f(CR\-\-allow\-other\fR lets other users read the mount, \f(CR\-\-rw\fR (sqlite and redb only) lets real Portage merge through the mount. Unmount with \f(CRfusermount3 \-u MOUNTPOINT\fR.
+.LP
+redb allows one writer process at a time: a write on a file held open by another process fails with the Busy message (exit \f(CR2\fR) instead of waiting. Readers share the file with each other, but also need it to be free of a read\-write holder.
+.LP
+Exit status is \f(CR0\fR on success and \f(CR2\fR for usage errors.
+.SH OPTIONS
+.TP
+\f(CR\-\-from KIND:PATH\fR
+the convert source (read only)
+.TP
+\f(CR\-\-to KIND:PATH\fR
+the convert destination; must hold no entries unless \f(CR\-\-force\fR
+.TP
+\f(CR\-\-force\fR
+make the destination an exact copy: replace same\-name entries and delete the ones the source lacks
+.TP
+\f(CR\-\-against\fR
+accepted for compatibility; \f(CRverify\fR takes two backends regardless
+.TP
+\f(CR\-\-remove CAT/PF\fR
+a pending entry to delete (repeatable)
+.TP
+\f(CR\-\-all\fR
+every pending entry
+.TP
+\f(CR\-\-foreground, \-f\fR
+stay in the foreground; SIGINT/SIGTERM unmount and exit
+.TP
+\f(CR\-\-allow\-other\fR
+let other users read the mount
+.TP
+\f(CR\-\-rw\fR
+read\-write mount (sqlite and redb only)
+.TP
+\f(CR\-\-root ROOT\fR
+with \f(CR\-\-rw\fR: the ROOT whose stores real emerge writes (default \f(CR/\fR)
+.TP
+\f(CR\-h, \-\-help\fR
+show the help message and exit (\f(CRportuale vdb \-\-help\fR)
+.SH NOT YET IMPLEMENTED
+None: every subcommand the applet accepts is implemented.
+.SH EXAMPLES
+.RS
+.nf
+$ portuale vdb status files:/
+backend:    files
+path:       /
+installed:  2173
+generation: 15403354700670859246
+counter:    23912
+pending:    none
+.fi
+.RE
+.RS
+.nf
+$ portuale vdb verify files:/ files:/
+equal: 2173 entries compared
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CRconvert\fR, \f(CRverify\fR, \f(CRstatus\fR, \f(CRsweep\fR \(em extra
+.RS
+no Gentoo equivalent: backend management for the sqlite/redb formats
+.RE
+.IP "\(bu" 4
+\f(CRimport\-stores\fR, \f(CRrebuild\-index\fR, \f(CRmount\fR \(em extra
+.RS
+no Gentoo equivalent: store import, index repair, FUSE view
+.RE
+.IP "\(bu" 4
+\f(CRfiles:\fR layout \(em supported
+.RS
+the historic \f(CRROOT/var/db/pkg\fR tree, as in Portage
+.RE
+.IP "\(bu" 4
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
+.RS
+prints the usage lines
+.RE
+.SH COMMON OPTIONS
+\f(CRvdb\fR takes no shared multicall options beyond its own flags; the \f(CRKIND:PATH\fR argument selects the backend explicitly on every run.
+.SH SEE ALSO
+.BR portuale "(1), " mrg "(1), " portage "(5)"

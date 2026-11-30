@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>portuale-vdb(1) — convert or verify the installed-package database · portuale</title>
+  <meta name="description" content="Manual page for portuale-vdb (1): convert or verify the installed-package database">
+  <link rel="canonical" href="https://portuale.org/man/portuale-vdb.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="portuale-vdb">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/portuale-vdb.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>portuale-vdb(1) — convert or verify the installed-package database</h1>
+<h2 id="name">NAME</h2>
+<p><code>portuale vdb</code> copies the installed-package database (VDB) between backends, or compares two backends. Counters are preserved, never renumbered.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>portuale vdb convert --from KIND:PATH --to KIND:PATH [--force]
+portuale vdb verify [--against] KIND:PATH KIND:PATH
+portuale vdb status KIND:PATH
+portuale vdb sweep (--remove CAT/PF)... KIND:PATH
+portuale vdb sweep --all KIND:PATH
+portuale vdb rebuild-index KIND:PATH
+portuale vdb import-stores files:ROOT KIND:PATH
+portuale vdb mount [--foreground] [--allow-other] [--rw [--root ROOT]] KIND:PATH MOUNTPOINT
+portuale vdb --help</code></pre>
+<p><code>KIND:PATH</code> is <code>files:ROOT</code> (the historic tree), <code>sqlite:FILE</code> (one SQLite file, created by convert when missing) or <code>redb:FILE</code> (one redb file, created by convert when missing).</p>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>convert</code> copies one backend to another; the destination must hold no entries unless <code>--force</code> makes it an exact copy. Entries left mid-merge (<code>-MERGING-</code>) are not copied; they are listed. <code>verify</code> compares live entries (files, bytes, modes, mtimes, directory mode and mtime, metadata-stamp state), world, world_sets, preserved libs, config memory and the counter; differences are listed, at most 100 lines. <code>status</code> prints the backend, path, entry count, generation, counter, the import mark and the mid-merge entries: exit <code>0</code> when none are pending, <code>1</code> when some are.</p>
+<p><code>sweep</code> deletes pending entries (never installed ones) in one transaction: <code>--remove CAT/PF</code> takes one pending entry (repeatable), <code>--all</code> takes every pending entry. A key that is not pending refuses the whole sweep and nothing is deleted. <code>import-stores</code> copies the world, world_sets, preserved-libs, config-memory and counter files of <code>files:ROOT</code> into a sqlite or redb database in one transaction. <code>rebuild-index</code> recomputes the index a sqlite or redb database derives from the stored entry files (files backends have no index: exit <code>2</code>).</p>
+<p><code>mount</code> serves the database at <code>MOUNTPOINT</code> as the historic tree through FUSE: <code>--foreground</code> stays attached, <code>--allow-other</code> lets other users read the mount, <code>--rw</code> (sqlite and redb only) lets real Portage merge through the mount. Unmount with <code>fusermount3 -u MOUNTPOINT</code>.</p>
+<p>redb allows one writer process at a time: a write on a file held open by another process fails with the Busy message (exit <code>2</code>) instead of waiting. Readers share the file with each other, but also need it to be free of a read-write holder.</p>
+<p>Exit status is <code>0</code> on success and <code>2</code> for usage errors.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>--from KIND:PATH</code></dt><dd>the convert source (read only)</dd></dl>
+<dl class="man-opts"><dt><code>--to KIND:PATH</code></dt><dd>the convert destination; must hold no entries unless <code>--force</code></dd></dl>
+<dl class="man-opts"><dt><code>--force</code></dt><dd>make the destination an exact copy: replace same-name entries and delete the ones the source lacks</dd></dl>
+<dl class="man-opts"><dt><code>--against</code></dt><dd>accepted for compatibility; <code>verify</code> takes two backends regardless</dd></dl>
+<dl class="man-opts"><dt><code>--remove CAT/PF</code></dt><dd>a pending entry to delete (repeatable)</dd></dl>
+<dl class="man-opts"><dt><code>--all</code></dt><dd>every pending entry</dd></dl>
+<dl class="man-opts"><dt><code>--foreground, -f</code></dt><dd>stay in the foreground; SIGINT/SIGTERM unmount and exit</dd></dl>
+<dl class="man-opts"><dt><code>--allow-other</code></dt><dd>let other users read the mount</dd></dl>
+<dl class="man-opts"><dt><code>--rw</code></dt><dd>read-write mount (sqlite and redb only)</dd></dl>
+<dl class="man-opts"><dt><code>--root ROOT</code></dt><dd>with <code>--rw</code>: the ROOT whose stores real emerge writes (default <code>/</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>show the help message and exit (<code>portuale vdb --help</code>)</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None: every subcommand the applet accepts is implemented.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ portuale vdb status files:/
+backend:    files
+path:       /
+installed:  2173
+generation: 15403354700670859246
+counter:    23912
+pending:    none</code></pre>
+<pre><code>$ portuale vdb verify files:/ files:/
+equal: 2173 entries compared</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>convert</code>, <code>verify</code>, <code>status</code>, <code>sweep</code></td><td>extra</td><td>no Gentoo equivalent: backend management for the sqlite/redb formats</td></tr><tr><td><code>import-stores</code>, <code>rebuild-index</code>, <code>mount</code></td><td>extra</td><td>no Gentoo equivalent: store import, index repair, FUSE view</td></tr><tr><td><code>files:</code> layout</td><td>supported</td><td>the historic <code>ROOT/var/db/pkg</code> tree, as in Portage</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage lines</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p><code>vdb</code> takes no shared multicall options beyond its own flags; the <code>KIND:PATH</code> argument selects the backend explicitly on every run.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="portuale.html">portuale(1)</a>, <a href="mrg.html">mrg(1)</a>, <a href="portage.5.html">portage(5)</a>, and the <code>vdb</code> concept from Gentoo Portage.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

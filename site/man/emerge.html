@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>emerge(1) — Command-line interface to the Portuale package manager · portuale</title>
+  <meta name="description" content="Manual page for emerge (1): Command-line interface to the Portuale package manager">
+  <link rel="canonical" href="https://portuale.org/man/emerge.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="emerge">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/emerge.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>emerge(1) — Command-line interface to the Portuale package manager</h1>
+<h2 id="name">NAME</h2>
+<p><code>emerge</code> resolves dependencies and builds, merges or unmerges packages. Any Portage emerge option or action not listed here is recognized by name: using one reports that it is not yet implemented, rather than a generic error.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>emerge [options] &lt;target&gt; ...            build and merge the targets, resolving dependencies
+emerge --pretend [options] &lt;target&gt; ...  show what would be merged; change nothing
+emerge --unmerge &lt;atom&gt; ...              remove matching packages
+emerge &lt;action&gt; [options]                run one of the actions listed below</code></pre>
+<p>A <code>&lt;target&gt;</code> is an atom, an <code>@set</code>, or an installed file, ebuild, tbz2 or gpkg. With no action the targets are built and merged.</p>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>emerge</code> is the package-manager front end: dependency resolution (atoms, slots, USE flags, blockers, backtracking), real ebuild phases, fetching with Manifest checks, and filesystem merge/unmerge with <code>CONFIG_PROTECT</code>, collision-protect, preserve-libs and binary packages (xpak and gpkg, <code>--getbinpkg</code>, <code>--buildpkg</code>).</p>
+<p>Exit status is <code>0</code> on success and <code>1</code> on failure.</p>
+<h2 id="options">OPTIONS</h2>
+<h3 id="actions">Actions</h3>
+<dl class="man-opts"><dt><code>-C, --unmerge</code></dt><dd>remove matching packages with no dependency check (<code>CLEAN_DELAY</code> countdown)</dd></dl>
+<dl class="man-opts"><dt><code>--rage-clean</code></dt><dd>like <code>--unmerge</code>, with <code>CLEAN_DELAY=0</code></dd></dl>
+<dl class="man-opts"><dt><code>-c, --depclean</code></dt><dd>remove packages that nothing explicitly installed still needs</dd></dl>
+<dl class="man-opts"><dt><code>-P, --prune</code></dt><dd>remove all but the highest installed version of a package</dd></dl>
+<dl class="man-opts"><dt><code>--clean</code></dt><dd>remove all but the most recently installed version in each slot</dd></dl>
+<dl class="man-opts"><dt><code>--config</code></dt><dd>run <code>pkg_config</code> for an installed package</dd></dl>
+<dl class="man-opts"><dt><code>-W, --deselect[=y|n]</code></dt><dd>drop atoms / sets from the world favourites (implied by the removals above)</dd></dl>
+<dl class="man-opts"><dt><code>-s, --search</code></dt><dd>search package names; <code>-S</code> / <code>--searchdesc</code> also matches <code>DESCRIPTION</code></dd></dl>
+<dl class="man-opts"><dt><code>--info</code></dt><dd>print the configuration / build-environment block for bug reports</dd></dl>
+<dl class="man-opts"><dt><code>--list-sets</code></dt><dd>list the available package sets</dd></dl>
+<dl class="man-opts"><dt><code>--check-news</code></dt><dd>report how many unread GLEP 42 news items there are</dd></dl>
+<dl class="man-opts"><dt><code>--regen</code></dt><dd>regenerate every repo&#x27;s metadata/md5-cache (runs each depend phase)</dd></dl>
+<dl class="man-opts"><dt><code>--metadata</code></dt><dd>no-op here (md5-cache is read directly); prints Portage&#x27;s header only</dd></dl>
+<dl class="man-opts"><dt><code>-r, --resume [--skipfirst]</code></dt><dd>replay the merge list saved by the last failed run (<code>--skipfirst</code> drops entry 1)</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>show the help message and exit</dd></dl>
+<h3 id="dependency-and-target-selection">Dependency and target selection</h3>
+<dl class="man-opts"><dt><code>-u, --update</code></dt><dd>pull a newer visible version even if the installed one satisfies the atom</dd></dl>
+<dl class="man-opts"><dt><code>-D, --deep[=N]</code></dt><dd>also recurse through installed packages&#x27; dependencies (optionally <code>N</code> levels)</dd></dl>
+<dl class="man-opts"><dt><code>-N, --newuse</code></dt><dd>reinstall an installed package whose USE settings changed</dd></dl>
+<dl class="man-opts"><dt><code>-U, --changed-use</code></dt><dd>like <code>-N</code>, but ignore flags newly added to or removed from IUSE</dd></dl>
+<dl class="man-opts"><dt><code>-e, --emptytree</code></dt><dd>rebuild the whole dependency tree, treating nothing as installed</dd></dl>
+<dl class="man-opts"><dt><code>-n, --noreplace</code></dt><dd>leave a directly named, still satisfied installed atom alone</dd></dl>
+<dl class="man-opts"><dt><code>--selective[=y|n]</code></dt><dd>same as <code>--noreplace</code>; <code>=n</code> cancels it</dd></dl>
+<dl class="man-opts"><dt><code>-1, --oneshot</code></dt><dd>merge without recording the target in world / world_sets</dd></dl>
+<dl class="man-opts"><dt><code>-o, --onlydeps</code></dt><dd>merge the targets&#x27; dependencies but not the targets themselves</dd></dl>
+<dl class="man-opts"><dt><code>--onlydeps-with-rdeps[=y|n]</code></dt><dd>include runtime deps under <code>--onlydeps</code> (default <code>y</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--onlydeps-with-ideps[=y|n]</code></dt><dd>include install-time deps under <code>--onlydeps --onlydeps-with-rdeps=n</code> (default <code>n</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-O, --nodeps</code></dt><dd>ignore dependencies entirely</dd></dl>
+<dl class="man-opts"><dt><code>-X, --exclude ATOMS</code></dt><dd>never act on a matching package (repeatable, space separated)</dd></dl>
+<dl class="man-opts"><dt><code>--newrepo</code></dt><dd>reinstall if the package would now come from a different repo</dd></dl>
+<dl class="man-opts"><dt><code>--changed-deps[=y|n], --changed-deps-report[=y|n]</code></dt><dd>react to a <code>*DEPEND</code> differing from the vdb record</dd></dl>
+<dl class="man-opts"><dt><code>--changed-slot[=y|n]</code></dt><dd>reinstall if the ebuild&#x27;s SLOT differs from the vdb record</dd></dl>
+<dl class="man-opts"><dt><code>--with-bdeps &lt;y|n&gt;, --with-bdeps-auto &lt;y|n&gt;</code></dt><dd>keep DEPEND/BDEPEND when <code>--deep</code> walks installed packages</dd></dl>
+<dl class="man-opts"><dt><code>--with-test-deps[=y|n]</code></dt><dd>also pull a target&#x27;s <code>test?</code>-gated dependencies</dd></dl>
+<dl class="man-opts"><dt><code>--root-deps[=rdeps|True]</code></dt><dd>resolve build dependencies against the running root</dd></dl>
+<dl class="man-opts"><dt><code>--reinstall-atoms ATOMS</code></dt><dd>force-reinstall matching installed packages</dd></dl>
+<dl class="man-opts"><dt><code>--rebuild-if-unbuilt, -new-rev, -new-ver, -new-slot</code></dt><dd>rebuild an installed package when a build dep is merged</dd></dl>
+<dl class="man-opts"><dt><code>--rebuild-exclude ATOMS, --rebuild-ignore ATOMS</code></dt><dd>keep packages out of the rebuild triggers</dd></dl>
+<dl class="man-opts"><dt><code>--complete-graph[=y|n], --complete-graph-if-new-use, --complete-graph-if-new-ver</code></dt><dd>force a full deep graph walk</dd></dl>
+<dl class="man-opts"><dt><code>--ignore-world[=y|n]</code></dt><dd>ignore the <code>@world</code> set and its dependencies (complete-graph walks args only)</dd></dl>
+<dl class="man-opts"><dt><code>--dynamic-deps[=y|n]</code></dt><dd>walk the ebuild (<code>y</code>, default) or the vdb snapshot (<code>n</code>) during <code>--deep</code></dd></dl>
+<dl class="man-opts"><dt><code>--backtrack N</code></dt><dd>maximum resolver backtracking passes (default <code>20</code>; <code>0</code> disables)</dd></dl>
+<dl class="man-opts"><dt><code>--package-moves[=y|n]</code></dt><dd>apply profiles/updates/ package moves (default <code>y</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--misspell-suggestions[=y|n]</code></dt><dd>suggest close names for a missing cat/pkg</dd></dl>
+<dl class="man-opts"><dt><code>--implicit-system-deps[=y|n]</code></dt><dd>order as if <code>@system</code> packages were implicit deps (default <code>y</code>)</dd></dl>
+<h3 id="autounmask-read-only">Autounmask (read-only)</h3>
+<p>Autounmask prints the required changes and stops; it never writes config. <code>--autounmask-only</code> resolves, prints the merge list and the change block, and exits <code>0</code>.</p>
+<dl class="man-opts"><dt><code>--autounmask[=y|n], --autounmask-use[=y|n], --autounmask-keep-keywords[=y|n]</code></dt><dd>suggest unmasking</dd></dl>
+<dl class="man-opts"><dt><code>--autounmask-license[=y|n], --autounmask-keep-masks[=y|n]</code></dt><dd>suggest unmasking</dd></dl>
+<dl class="man-opts"><dt><code>--autounmask-only[=y|n]</code></dt><dd>resolve, print the merge list and the change block, and exit 0</dd></dl>
+<dl class="man-opts"><dt><code>--autounmask-backtrack&lt;y|n&gt;</code></dt><dd>keep re-resolving after autounmask changes (off by default)</dd></dl>
+<dl class="man-opts"><dt><code>--autounmask-continue[=y|n]</code></dt><dd>recognized; implies <code>--autounmask-backtrack=y</code></dd></dl>
+<h3 id="binary-packages">Binary packages</h3>
+<dl class="man-opts"><dt><code>-b, --buildpkg[=y|n]</code></dt><dd>also build a binary package for each merged package</dd></dl>
+<dl class="man-opts"><dt><code>-B, --buildpkgonly</code></dt><dd>build binary packages only; never merge</dd></dl>
+<dl class="man-opts"><dt><code>--buildpkg-exclude ATOMS</code></dt><dd>skip the binary package for matching packages</dd></dl>
+<dl class="man-opts"><dt><code>-k, --usepkg</code> / <code>-K, --usepkgonly</code></dt><dd>use a usable binary package when one exists (<code>-K</code>: only, never build)</dd></dl>
+<dl class="man-opts"><dt><code>-g, --getbinpkg</code> / <code>-G, --getbinpkgonly</code></dt><dd>also fetch binary packages from a remote binhost (<code>-G</code>: only)</dd></dl>
+<dl class="man-opts"><dt><code>--getbinpkg-exclude ATOMS, --getbinpkg-include ATOMS</code></dt><dd>filter remote binhost entries like <code>--exclude</code>; binrepos.conf keys fold in</dd></dl>
+<dl class="man-opts"><dt><code>--usepkg-exclude ATOMS, --usepkg-include ATOMS</code></dt><dd>narrow which packages may come from a binary</dd></dl>
+<dl class="man-opts"><dt><code>--binpkg-respect-use[=y|n]</code></dt><dd>reject a binary package built with the wrong USE</dd></dl>
+<dl class="man-opts"><dt><code>--binpkg-respect-user-patches[=y|n]</code></dt><dd>reject a binary built with different user patches</dd></dl>
+<dl class="man-opts"><dt><code>--binpkg-changed-deps[=y|n]</code></dt><dd>reject a binary whose recorded deps differ from the ebuild (auto unless <code>-K</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--use-ebuild-visibility[=y|n]</code></dt><dd>apply ebuild visibility checks to built packages even under <code>-K</code></dd></dl>
+<dl class="man-opts"><dt><code>--rebuilt-binaries[=y|n], --rebuilt-binaries-timestamp N</code></dt><dd>prefer / bound rebuilt binary packages</dd></dl>
+<dl class="man-opts"><dt><code>--useoldpkg-atoms ATOMS</code></dt><dd>prefer an existing binary package for matching atoms</dd></dl>
+<dl class="man-opts"><dt><code>--quickpkg-direct[=y|n], --quickpkg-direct-root DIR</code></dt><dd>reuse another root&#x27;s installed packages as binaries</dd></dl>
+<h3 id="build-scheduling">Build scheduling</h3>
+<dl class="man-opts"><dt><code>-j, --jobs[=N]</code></dt><dd>run up to <code>N</code> package builds in parallel</dd></dl>
+<dl class="man-opts"><dt><code>-l, --load-average N</code></dt><dd>hold new builds while the load average exceeds <code>N</code></dd></dl>
+<dl class="man-opts"><dt><code>-a, --ask[=y|n]</code></dt><dd>prompt for confirmation before a real merge or removal</dd></dl>
+<dl class="man-opts"><dt><code>--ask-enter-invalid</code></dt><dd>with <code>--ask</code>: a bare Enter is not accepted as Yes</dd></dl>
+<dl class="man-opts"><dt><code>--read-news[=y|n]</code></dt><dd>with <code>--ask</code>: offer to read unread news via eselect</dd></dl>
+<dl class="man-opts"><dt><code>--ignore-default-opts</code></dt><dd>ignore the EMERGE_DEFAULT_OPTS variable for this run</dd></dl>
+<dl class="man-opts"><dt><code>--keep-going</code></dt><dd>on a build failure, drop that package&#x27;s dependents and carry on</dd></dl>
+<dl class="man-opts"><dt><code>--merge-wait-scope &lt;deep|system|toolchain|none&gt;</code></dt><dd>which merges wait for idle builders (<code>deep</code> is the default)</dd></dl>
+<dl class="man-opts"><dt><code>--quiet-build[=y|n]</code></dt><dd>redirect a build&#x27;s phase output to <code>${T}/build.log</code> (implied by <code>-j &gt;1</code> and <code>-q</code>)</dd></dl>
+<h3 id="output">Output</h3>
+<dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>resolve and print the merge list; do nothing</dd></dl>
+<dl class="man-opts"><dt><code>-v, --verbose[=y|n]</code></dt><dd>add the <code>USE=&quot;...&quot;</code> column to each <code>[ebuild ...]</code> line</dd></dl>
+<dl class="man-opts"><dt><code>-q, --quiet[=y|n]</code></dt><dd>verbosity level 1: drop the mask column and the USE line</dd></dl>
+<dl class="man-opts"><dt><code>-t, --tree</code></dt><dd>show the merge list as a dependency tree</dd></dl>
+<dl class="man-opts"><dt><code>--columns</code></dt><dd>lay the merge list out in columns (not together with <code>--tree</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--unordered-display, --alphabetical</code></dt><dd>merge-list ordering variants</dd></dl>
+<dl class="man-opts"><dt><code>--color &lt;y|n&gt;</code></dt><dd>force colour output on or off</dd></dl>
+<dl class="man-opts"><dt><code>--verbose-slot-rebuilds[=y|n]</code></dt><dd>show the atoms forcing a slot-operator rebuild</dd></dl>
+<dl class="man-opts"><dt><code>--circular-deps-report[=text|json]</code></dt><dd>accepted; the json format is inert until backlog 507</dd></dl>
+<dl class="man-opts"><dt><code>--verbose-conflicts</code></dt><dd>list every parent of a slot conflict, not one per collision reason</dd></dl>
+<dl class="man-opts"><dt><code>--ignore-built-slot-operator-deps[=y|n]</code></dt><dd>ignore recorded <code>:=</code> slot-operator dependencies</dd></dl>
+<dl class="man-opts"><dt><code>--depclean-lib-check[=y|n]</code></dt><dd>with <code>--depclean</code>/<code>--prune</code>: scan for soname breakage (default <code>y</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-d, --debug</code></dt><dd>PORTAGE_DEBUG=1 in ebuild phases; resolver trace under <code>--pretend</code></dd></dl>
+<h3 id="portuale-extensions-not-portage-emerge-options">Portuale extensions (not Portage emerge options)</h3>
+<dl class="man-opts"><dt><code>--json</code></dt><dd>dump the resolved graph as one JSON line instead of the display</dd></dl>
+<dl class="man-opts"><dt><code>--shell &lt;bash|brush&gt;</code></dt><dd>which real shell runs a merge / unmerge / <code>--config</code> phase chain (default <code>bash</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--solver &lt;solver&gt;</code></dt><dd>which dependency solver resolves the graph: <code>portage</code> (default) or <code>pubgrub</code></dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>Every other Portage emerge option or action is recognized by name and reports that it is not yet implemented; <code>--sync</code> is a permanent non-goal and exits <code>1</code>.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ portuale emerge --pretend sys-apps/portage
+[gentoo] Local copy of remote index is up-to-date and will be used.
+
+These are the packages that would be merged, in order:
+
+Calculating dependencies ... done!
+
+[binary   Rg   ] sys-apps/portage-3.0.83-r1-5</code></pre>
+<pre><code>$ portuale emerge --search sys-apps/portage
+Searching...
+
+[ Results for search key : sys-apps/portage ]
+*  sys-apps/portage [ Masked ]
+      Latest version available: 9999
+      Latest version installed: 3.0.83-r1
+      Homepage:      https://wiki.gentoo.org/wiki/Project:Portage</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>resolver, phases, merge</td><td>supported</td><td>full <code>--pretend</code>, real ebuild phases, merge/unmerge semantics as in Portage</td></tr><tr><td>unlisted options</td><td>different</td><td>recognized by name and reported as not yet implemented, instead of a generic error</td></tr><tr><td><code>--sync</code></td><td>missing</td><td>permanent non-goal: prints that functionality moved to <code>emaint sync</code>, exits <code>1</code></td></tr><tr><td><code>--json</code>, <code>--shell</code>, <code>--solver</code></td><td>extra</td><td>no Gentoo equivalent: machine-readable graph, shell backend, alternate solver</td></tr><tr><td><code>--autounmask-write</code></td><td>missing</td><td>portuale never writes to <code>/etc/portage</code></td></tr><tr><td>resolver trace line</td><td>different</td><td>shows backtrack counts, not wall-clock seconds</td></tr><tr><td><code>--circular-deps-report=json</code></td><td>different</td><td>accepted; the json format is inert until backlog 507</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p><code>emerge</code> takes no shared multicall options beyond its own flags and always uses the files tree (<code>ROOT/var/db/pkg</code>): it has no <code>--vdb-backend</code> / <code>--vdb-path</code> options (those are specific to <a href="mrg.html">mrg(1)</a> and <a href="portuale-vdb.html">portuale-vdb(1)</a>).</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="portuale.html">portuale(1)</a>, <a href="ebuild.html">ebuild(1)</a>, <a href="mrg.html">mrg(1)</a>, <a href="portuale-vdb.html">portuale-vdb(1)</a>, <a href="make.conf.5.html">make.conf(5)</a>, and the <code>emerge</code> tool from Gentoo Portage.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

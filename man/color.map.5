@@ -1,0 +1,35 @@
+.TH COLOR.MAP 5 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRcolor.map\fR overrides the colours \f(CRemerge\fR and \f(CRmrg\fR print.
+.SH SYNOPSIS
+.RS
+.nf
+/etc/portage/color.map
+.fi
+.RE
+.LP
+One \f(CRKEY = VALUE\fR per line; \f(CR#\fR starts a comment. \f(CRKEY\fR must be a known style or colour name; \f(CRVALUE\fR is a raw ANSI code or a space\-separated list of colour names. A malformed line is skipped with a warning, never fatal.
+.SH DESCRIPTION
+\f(CRcolor.map\fR lives in the configuration root (\f(CR/etc/portage/\fR by default, or \f(CR\-\-config\-root\fR). It overrides the default palette for merge\-list badges (\f(CRBAD\fR, \f(CRGOOD\fR, \f(CRWARN\fR), package states (\f(CRPKG_MERGE\fR, \f(CRPKG_NOMERGE\fR, \f(CRPKG_BLOCKER\fR and their \f(CR_SYSTEM\fR / \f(CR_WORLD\fR variants) and prompts (\f(CRPROMPT_CHOICE_DEFAULT\fR, \f(CRPROMPT_CHOICE_OTHER\fR). Overriding the \f(CRcodes\fR colour names themselves (\f(CRred\fR, \f(CRbold\fR, \f(CRteal\fR and the rest) redefines them everywhere.
+.SH EXAMPLES
+.RS
+.nf
+# /etc/portage/color.map
+BAD = red
+PKG_MERGE = green bold
+PROMPT_CHOICE_DEFAULT = teal
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+file location and syntax \(em supported
+.RS
+same \f(CRKEY = VALUE\fR format under the config root, as in Portage (unverified)
+.RE
+.IP "\(bu" 4
+known keys and colours \(em supported
+.RS
+same style and colour names, validated the same way (unverified)
+.RE
+.SH SEE ALSO
+.BR emerge "(1), " mrg "(1), " make.conf "(5)"

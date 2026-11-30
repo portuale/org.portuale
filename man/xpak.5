@@ -1,0 +1,37 @@
+.TH XPAK 5 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRxpak\fR appends a key\-value segment index to a tarball; \f(CRgpkg\fR is the newer detached\-metadata format. Portuale reads and writes both.
+.SH SYNOPSIS
+.RS
+.nf
+package\-1.0.tbz2      tarball with an appended xpak segment
+package\-1.0.gpkg.tar  gpkg binary package (metadata + payload + signature)
+.fi
+.RE
+.LP
+An xpak file is a compressed tarball followed by \f(CRXPAKPACK\fR, \f(CRXPAKSTOP\fR and an index of \f(CRNAME = value\fR segments (\f(CRBUILD_TIME\fR, \f(CRCONTENTS\fR, \f(CRUSE\fR, \f(CRCATEGORY\fR and the rest). A gpkg keeps the same metadata as separate files with a detached signature (\f(CR.sig\fR) instead of an appended segment.
+.SH DESCRIPTION
+Binary packages carry prebuilt files plus the metadata the merge needs: the file list with digests, the USE flags, the category and the build time. \f(CRemerge \-\-buildpkg\fR and \f(CRquickpkg\fR\-style flows write them; \f(CR\-\-usepkg\fR / \f(CR\-\-getbinpkg\fR install from them. \f(CRqxpak \-l\fR lists the segments, \f(CRqxpak \-x\fR splits a tbz2 back into tarball and xpak, \f(CRqpkg\fR manages the package directory (see \fBqxpak\fR(1), \fBqpkg\fR(1)).
+.SH EXAMPLES
+.RS
+.nf
+$ sestante qpkg \-l \-P /var/cache/binpkgs
+app\-text/libspectre\-0.2.12
+dev\-lang/python\-exec\-2.4.10
+dev\-lang/python\-exec\-conf\-2.4.6
+dev\-libs/libcdio\-paranoia\-2.0.2
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+xpak layout \(em supported
+.RS
+same appended\-segment format, read and written (unverified byte by byte)
+.RE
+.IP "\(bu" 4
+gpkg layout \(em supported
+.RS
+detached metadata plus signature, as in Portage (unverified byte by byte)
+.RE
+.SH SEE ALSO
+.BR qxpak "(1), " qpkg "(1), " portage "(5)"

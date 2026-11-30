@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>portuale-portageq(1) — query the installed-package database · portuale</title>
+  <meta name="description" content="Manual page for portuale-portageq (1): query the installed-package database">
+  <link rel="canonical" href="https://portuale.org/man/portuale-portageq.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="portuale-portageq">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/portuale-portageq.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>portuale-portageq(1) — query the installed-package database</h1>
+<h2 id="name">NAME</h2>
+<p><code>portuale portageq</code> answers <code>has_version</code> / <code>best_version</code> over the installed-package database. Those are the only portageq commands.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: portuale portageq {has_version|best_version} &lt;eroot&gt; &lt;atom&gt;</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>has_version</code> prints nothing and exits <code>0</code> when some installed version satisfies the atom, <code>1</code> when none does. <code>best_version</code> prints <code>category/package-version</code> for the best installed match (an empty line when nothing matches) and exits <code>0</code>. An invalid atom exits <code>2</code> for <code>has_version</code> and <code>1</code> for <code>best_version</code> (without Portage&#x27;s traceback); an ambiguous package name exits <code>1</code>.</p>
+<p>A standalone <code>portageq</code> follows make.conf for the backend, as the applets do; any <code>PORTUALE_VDB_BACKEND</code> exported by a parent <code>mrg</code> wins without resolving the config (see <a href="portuale-vdb.html">portuale-vdb(1)</a>).</p>
+<p>Exit status is <code>0</code> when the answer is yes (or printed), <code>1</code> when no installed version satisfies, <code>2</code> for usage and backend errors.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>has_version</code></dt><dd>print nothing; exit <code>0</code> iff some installed version satisfies the atom</dd></dl>
+<dl class="man-opts"><dt><code>best_version</code></dt><dd>print the best installed match (empty line if none)</dd></dl>
+<dl class="man-opts"><dt><code>&lt;eroot&gt;</code></dt><dd>the root whose installed packages are read</dd></dl>
+<dl class="man-opts"><dt><code>&lt;atom&gt;</code></dt><dd>the atom to match (USE deps are not allowed in EAPI 1)</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>Every other portageq command is missing: only <code>has_version</code> and <code>best_version</code> exist.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ portuale portageq best_version / sys-apps/portage
+sys-apps/portage-3.0.83-r1</code></pre>
+<pre><code>$ portuale portageq has_version / sys-apps/portage; echo &quot;rc=$?&quot;
+rc=0</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>has_version</code>, <code>best_version</code></td><td>supported</td><td>same answers and exit codes as Portage, minus the traceback (unverified)</td></tr><tr><td>invalid atom</td><td>different</td><td><code>has_version</code> exits <code>2</code>, <code>best_version</code> <code>1</code>, without Portage&#x27;s traceback</td></tr><tr><td>other portageq commands</td><td>missing</td><td>only these two exist</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p><code>portageq</code> takes no shared multicall options beyond its own command and arguments.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="portuale.html">portuale(1)</a>, <a href="mrg.html">mrg(1)</a>, <a href="portuale-vdb.html">portuale-vdb(1)</a>, and the <code>portageq</code> tool from Gentoo Portage.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

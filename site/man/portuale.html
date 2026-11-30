@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>portuale(1) — Portage rebuilt in Rust, one static binary · portuale</title>
+  <meta name="description" content="Manual page for portuale (1): Portage rebuilt in Rust, one static binary">
+  <link rel="canonical" href="https://portuale.org/man/portuale.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="portuale">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/portuale.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>portuale(1) — Portage rebuilt in Rust, one static binary</h1>
+<h2 id="name">NAME</h2>
+<p><code>portuale</code> is a drop-in Rust reimplementation of Gentoo&#x27;s Portage package manager: the same behaviour, one static binary, checked against the Python original by a shared black-box test suite.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>portuale &lt;applet&gt; [args ...]   run an applet by name
+&lt;applet&gt; [args ...]            run via an &#x27;emerge&#x27; / &#x27;ebuild&#x27; / &#x27;mrg&#x27; symlink beside the binary
+portuale --help                show this message</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>portuale</code> is a multicall binary: it behaves as <code>emerge</code>, <code>ebuild</code>, <code>mrg</code>, <code>vdb</code> or <code>portageq</code> depending on <code>argv[0]</code> (a symlink beside it) or on an explicit first argument. <code>emerge</code> resolves dependencies and builds, merges or unmerges packages; <code>ebuild</code> runs individual build phases on one ebuild file; <code>mrg</code> is a relaxed re-take of the emerge option surface driving the same code path; <code>vdb</code> converts or verifies the installed-package database between backends; <code>portageq</code> answers <code>has_version</code> / <code>best_version</code> queries.</p>
+<p><code>emerge --sync</code> is a permanent non-goal: it prints that functionality has moved to <code>emaint sync</code> and exits <code>1</code>. Repository syncing is out of scope for portuale.</p>
+<p>Exit status is <code>0</code> on success and <code>1</code> on failure; see each applet page for the exact codes.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>--help</code></dt><dd>show the applet list and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>The multicall layer itself parks nothing; each applet page lists the flags it still rejects.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ portuale emerge --pretend sys-apps/portage
+[gentoo] Local copy of remote index is up-to-date and will be used.
+
+These are the packages that would be merged, in order:
+
+Calculating dependencies ... done!
+
+[binary   Rg   ] sys-apps/portage-3.0.83-r1-5</code></pre>
+<pre><code>$ portuale --help
+portuale: a multicall binary -- runs as `emerge`, `ebuild`, `mrg`, `vdb`, or `portageq` depending on how it is invoked</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>multicall dispatch</td><td>different</td><td>Gentoo ships one binary per tool; portuale dispatches on the first argument or <code>argv[0]</code></td></tr><tr><td><code>emerge --sync</code></td><td>missing</td><td>prints that functionality moved to <code>emaint sync</code>; exits <code>1</code></td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Shared options live on each applet, not on the multicall layer: see <a href="emerge.html">emerge(1)</a>, <a href="ebuild.html">ebuild(1)</a>, <a href="mrg.html">mrg(1)</a>, <a href="portuale-vdb.html">portuale-vdb(1)</a> and <a href="portuale-portageq.html">portuale-portageq(1)</a>.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="emerge.html">emerge(1)</a>, <a href="ebuild.html">ebuild(1)</a>, <a href="mrg.html">mrg(1)</a>, <a href="portuale-vdb.html">portuale-vdb(1)</a>, <a href="portuale-portageq.html">portuale-portageq(1)</a>, and the <code>emerge</code> tool from Gentoo Portage.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

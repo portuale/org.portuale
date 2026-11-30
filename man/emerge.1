@@ -1,0 +1,359 @@
+.TH EMERGE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRemerge\fR resolves dependencies and builds, merges or unmerges packages. Any Portage emerge option or action not listed here is recognized by name: using one reports that it is not yet implemented, rather than a generic error.
+.SH SYNOPSIS
+.RS
+.nf
+emerge [options] <target> ...            build and merge the targets, resolving dependencies
+emerge \-\-pretend [options] <target> ...  show what would be merged; change nothing
+emerge \-\-unmerge <atom> ...              remove matching packages
+emerge <action> [options]                run one of the actions listed below
+.fi
+.RE
+.LP
+A \f(CR<target>\fR is an atom, an \f(CR@set\fR, or an installed file, ebuild, tbz2 or gpkg. With no action the targets are built and merged.
+.SH DESCRIPTION
+\f(CRemerge\fR is the package\-manager front end: dependency resolution (atoms, slots, USE flags, blockers, backtracking), real ebuild phases, fetching with Manifest checks, and filesystem merge/unmerge with \f(CRCONFIG_PROTECT\fR, collision\-protect, preserve\-libs and binary packages (xpak and gpkg, \f(CR\-\-getbinpkg\fR, \f(CR\-\-buildpkg\fR).
+.LP
+Exit status is \f(CR0\fR on success and \f(CR1\fR on failure.
+.SH OPTIONS
+.SS Actions
+.TP
+\f(CR\-C, \-\-unmerge\fR
+remove matching packages with no dependency check (\f(CRCLEAN_DELAY\fR countdown)
+.TP
+\f(CR\-\-rage\-clean\fR
+like \f(CR\-\-unmerge\fR, with \f(CRCLEAN_DELAY=0\fR
+.TP
+\f(CR\-c, \-\-depclean\fR
+remove packages that nothing explicitly installed still needs
+.TP
+\f(CR\-P, \-\-prune\fR
+remove all but the highest installed version of a package
+.TP
+\f(CR\-\-clean\fR
+remove all but the most recently installed version in each slot
+.TP
+\f(CR\-\-config\fR
+run \f(CRpkg_config\fR for an installed package
+.TP
+\f(CR\-W, \-\-deselect[=y|n]\fR
+drop atoms / sets from the world favourites (implied by the removals above)
+.TP
+\f(CR\-s, \-\-search\fR
+search package names; \f(CR\-S\fR / \f(CR\-\-searchdesc\fR also matches \f(CRDESCRIPTION\fR
+.TP
+\f(CR\-\-info\fR
+print the configuration / build\-environment block for bug reports
+.TP
+\f(CR\-\-list\-sets\fR
+list the available package sets
+.TP
+\f(CR\-\-check\-news\fR
+report how many unread GLEP 42 news items there are
+.TP
+\f(CR\-\-regen\fR
+regenerate every repo's metadata/md5\-cache (runs each depend phase)
+.TP
+\f(CR\-\-metadata\fR
+no\-op here (md5\-cache is read directly); prints Portage's header only
+.TP
+\f(CR\-r, \-\-resume [\-\-skipfirst]\fR
+replay the merge list saved by the last failed run (\f(CR\-\-skipfirst\fR drops entry 1)
+.TP
+\f(CR\-h, \-\-help\fR
+show the help message and exit
+.SS Dependency and target selection
+.TP
+\f(CR\-u, \-\-update\fR
+pull a newer visible version even if the installed one satisfies the atom
+.TP
+\f(CR\-D, \-\-deep[=N]\fR
+also recurse through installed packages' dependencies (optionally \f(CRN\fR levels)
+.TP
+\f(CR\-N, \-\-newuse\fR
+reinstall an installed package whose USE settings changed
+.TP
+\f(CR\-U, \-\-changed\-use\fR
+like \f(CR\-N\fR, but ignore flags newly added to or removed from IUSE
+.TP
+\f(CR\-e, \-\-emptytree\fR
+rebuild the whole dependency tree, treating nothing as installed
+.TP
+\f(CR\-n, \-\-noreplace\fR
+leave a directly named, still satisfied installed atom alone
+.TP
+\f(CR\-\-selective[=y|n]\fR
+same as \f(CR\-\-noreplace\fR; \f(CR=n\fR cancels it
+.TP
+\f(CR\-1, \-\-oneshot\fR
+merge without recording the target in world / world_sets
+.TP
+\f(CR\-o, \-\-onlydeps\fR
+merge the targets' dependencies but not the targets themselves
+.TP
+\f(CR\-\-onlydeps\-with\-rdeps[=y|n]\fR
+include runtime deps under \f(CR\-\-onlydeps\fR (default \f(CRy\fR)
+.TP
+\f(CR\-\-onlydeps\-with\-ideps[=y|n]\fR
+include install\-time deps under \f(CR\-\-onlydeps \-\-onlydeps\-with\-rdeps=n\fR (default \f(CRn\fR)
+.TP
+\f(CR\-O, \-\-nodeps\fR
+ignore dependencies entirely
+.TP
+\f(CR\-X, \-\-exclude ATOMS\fR
+never act on a matching package (repeatable, space separated)
+.TP
+\f(CR\-\-newrepo\fR
+reinstall if the package would now come from a different repo
+.TP
+\f(CR\-\-changed\-deps[=y|n], \-\-changed\-deps\-report[=y|n]\fR
+react to a \f(CR*DEPEND\fR differing from the vdb record
+.TP
+\f(CR\-\-changed\-slot[=y|n]\fR
+reinstall if the ebuild's SLOT differs from the vdb record
+.TP
+\f(CR\-\-with\-bdeps <y|n>, \-\-with\-bdeps\-auto <y|n>\fR
+keep DEPEND/BDEPEND when \f(CR\-\-deep\fR walks installed packages
+.TP
+\f(CR\-\-with\-test\-deps[=y|n]\fR
+also pull a target's \f(CRtest?\fR\-gated dependencies
+.TP
+\f(CR\-\-root\-deps[=rdeps|True]\fR
+resolve build dependencies against the running root
+.TP
+\f(CR\-\-reinstall\-atoms ATOMS\fR
+force\-reinstall matching installed packages
+.TP
+\f(CR\-\-rebuild\-if\-unbuilt, \-new\-rev, \-new\-ver, \-new\-slot\fR
+rebuild an installed package when a build dep is merged
+.TP
+\f(CR\-\-rebuild\-exclude ATOMS, \-\-rebuild\-ignore ATOMS\fR
+keep packages out of the rebuild triggers
+.TP
+\f(CR\-\-complete\-graph[=y|n], \-\-complete\-graph\-if\-new\-use, \-\-complete\-graph\-if\-new\-ver\fR
+force a full deep graph walk
+.TP
+\f(CR\-\-ignore\-world[=y|n]\fR
+ignore the \f(CR@world\fR set and its dependencies (complete\-graph walks args only)
+.TP
+\f(CR\-\-dynamic\-deps[=y|n]\fR
+walk the ebuild (\f(CRy\fR, default) or the vdb snapshot (\f(CRn\fR) during \f(CR\-\-deep\fR
+.TP
+\f(CR\-\-backtrack N\fR
+maximum resolver backtracking passes (default \f(CR20\fR; \f(CR0\fR disables)
+.TP
+\f(CR\-\-package\-moves[=y|n]\fR
+apply profiles/updates/ package moves (default \f(CRy\fR)
+.TP
+\f(CR\-\-misspell\-suggestions[=y|n]\fR
+suggest close names for a missing cat/pkg
+.TP
+\f(CR\-\-implicit\-system\-deps[=y|n]\fR
+order as if \f(CR@system\fR packages were implicit deps (default \f(CRy\fR)
+.SS Autounmask (read\-only)
+.LP
+Autounmask prints the required changes and stops; it never writes config. \f(CR\-\-autounmask\-only\fR resolves, prints the merge list and the change block, and exits \f(CR0\fR.
+.TP
+\f(CR\-\-autounmask[=y|n], \-\-autounmask\-use[=y|n], \-\-autounmask\-keep\-keywords[=y|n]\fR
+suggest unmasking
+.TP
+\f(CR\-\-autounmask\-license[=y|n], \-\-autounmask\-keep\-masks[=y|n]\fR
+suggest unmasking
+.TP
+\f(CR\-\-autounmask\-only[=y|n]\fR
+resolve, print the merge list and the change block, and exit 0
+.TP
+\f(CR\-\-autounmask\-backtrack<y|n>\fR
+keep re\-resolving after autounmask changes (off by default)
+.TP
+\f(CR\-\-autounmask\-continue[=y|n]\fR
+recognized; implies \f(CR\-\-autounmask\-backtrack=y\fR
+.SS Binary packages
+.TP
+\f(CR\-b, \-\-buildpkg[=y|n]\fR
+also build a binary package for each merged package
+.TP
+\f(CR\-B, \-\-buildpkgonly\fR
+build binary packages only; never merge
+.TP
+\f(CR\-\-buildpkg\-exclude ATOMS\fR
+skip the binary package for matching packages
+.TP
+\f(CR\-k, \-\-usepkg\fR / \f(CR\-K, \-\-usepkgonly\fR
+use a usable binary package when one exists (\f(CR\-K\fR: only, never build)
+.TP
+\f(CR\-g, \-\-getbinpkg\fR / \f(CR\-G, \-\-getbinpkgonly\fR
+also fetch binary packages from a remote binhost (\f(CR\-G\fR: only)
+.TP
+\f(CR\-\-getbinpkg\-exclude ATOMS, \-\-getbinpkg\-include ATOMS\fR
+filter remote binhost entries like \f(CR\-\-exclude\fR; binrepos.conf keys fold in
+.TP
+\f(CR\-\-usepkg\-exclude ATOMS, \-\-usepkg\-include ATOMS\fR
+narrow which packages may come from a binary
+.TP
+\f(CR\-\-binpkg\-respect\-use[=y|n]\fR
+reject a binary package built with the wrong USE
+.TP
+\f(CR\-\-binpkg\-respect\-user\-patches[=y|n]\fR
+reject a binary built with different user patches
+.TP
+\f(CR\-\-binpkg\-changed\-deps[=y|n]\fR
+reject a binary whose recorded deps differ from the ebuild (auto unless \f(CR\-K\fR)
+.TP
+\f(CR\-\-use\-ebuild\-visibility[=y|n]\fR
+apply ebuild visibility checks to built packages even under \f(CR\-K\fR
+.TP
+\f(CR\-\-rebuilt\-binaries[=y|n], \-\-rebuilt\-binaries\-timestamp N\fR
+prefer / bound rebuilt binary packages
+.TP
+\f(CR\-\-useoldpkg\-atoms ATOMS\fR
+prefer an existing binary package for matching atoms
+.TP
+\f(CR\-\-quickpkg\-direct[=y|n], \-\-quickpkg\-direct\-root DIR\fR
+reuse another root's installed packages as binaries
+.SS Build scheduling
+.TP
+\f(CR\-j, \-\-jobs[=N]\fR
+run up to \f(CRN\fR package builds in parallel
+.TP
+\f(CR\-l, \-\-load\-average N\fR
+hold new builds while the load average exceeds \f(CRN\fR
+.TP
+\f(CR\-a, \-\-ask[=y|n]\fR
+prompt for confirmation before a real merge or removal
+.TP
+\f(CR\-\-ask\-enter\-invalid\fR
+with \f(CR\-\-ask\fR: a bare Enter is not accepted as Yes
+.TP
+\f(CR\-\-read\-news[=y|n]\fR
+with \f(CR\-\-ask\fR: offer to read unread news via eselect
+.TP
+\f(CR\-\-ignore\-default\-opts\fR
+ignore the EMERGE_DEFAULT_OPTS variable for this run
+.TP
+\f(CR\-\-keep\-going\fR
+on a build failure, drop that package's dependents and carry on
+.TP
+\f(CR\-\-merge\-wait\-scope <deep|system|toolchain|none>\fR
+which merges wait for idle builders (\f(CRdeep\fR is the default)
+.TP
+\f(CR\-\-quiet\-build[=y|n]\fR
+redirect a build's phase output to \f(CR${T}/build.log\fR (implied by \f(CR\-j >1\fR and \f(CR\-q\fR)
+.SS Output
+.TP
+\f(CR\-p, \-\-pretend\fR
+resolve and print the merge list; do nothing
+.TP
+\f(CR\-v, \-\-verbose[=y|n]\fR
+add the \f(CRUSE="..."\fR column to each \f(CR[ebuild ...]\fR line
+.TP
+\f(CR\-q, \-\-quiet[=y|n]\fR
+verbosity level 1: drop the mask column and the USE line
+.TP
+\f(CR\-t, \-\-tree\fR
+show the merge list as a dependency tree
+.TP
+\f(CR\-\-columns\fR
+lay the merge list out in columns (not together with \f(CR\-\-tree\fR)
+.TP
+\f(CR\-\-unordered\-display, \-\-alphabetical\fR
+merge\-list ordering variants
+.TP
+\f(CR\-\-color <y|n>\fR
+force colour output on or off
+.TP
+\f(CR\-\-verbose\-slot\-rebuilds[=y|n]\fR
+show the atoms forcing a slot\-operator rebuild
+.TP
+\f(CR\-\-circular\-deps\-report[=text|json]\fR
+accepted; the json format is inert until backlog 507
+.TP
+\f(CR\-\-verbose\-conflicts\fR
+list every parent of a slot conflict, not one per collision reason
+.TP
+\f(CR\-\-ignore\-built\-slot\-operator\-deps[=y|n]\fR
+ignore recorded \f(CR:=\fR slot\-operator dependencies
+.TP
+\f(CR\-\-depclean\-lib\-check[=y|n]\fR
+with \f(CR\-\-depclean\fR/\f(CR\-\-prune\fR: scan for soname breakage (default \f(CRy\fR)
+.TP
+\f(CR\-d, \-\-debug\fR
+PORTAGE_DEBUG=1 in ebuild phases; resolver trace under \f(CR\-\-pretend\fR
+.SS Portuale extensions (not Portage emerge options)
+.TP
+\f(CR\-\-json\fR
+dump the resolved graph as one JSON line instead of the display
+.TP
+\f(CR\-\-shell <bash|brush>\fR
+which real shell runs a merge / unmerge / \f(CR\-\-config\fR phase chain (default \f(CRbash\fR)
+.TP
+\f(CR\-\-solver <solver>\fR
+which dependency solver resolves the graph: \f(CRportage\fR (default) or \f(CRpubgrub\fR
+.SH NOT YET IMPLEMENTED
+Every other Portage emerge option or action is recognized by name and reports that it is not yet implemented; \f(CR\-\-sync\fR is a permanent non\-goal and exits \f(CR1\fR.
+.SH EXAMPLES
+.RS
+.nf
+$ portuale emerge \-\-pretend sys\-apps/portage
+[gentoo] Local copy of remote index is up\-to\-date and will be used.
+
+These are the packages that would be merged, in order:
+
+Calculating dependencies ... done!
+
+[binary   Rg   ] sys\-apps/portage\-3.0.83\-r1\-5
+.fi
+.RE
+.RS
+.nf
+$ portuale emerge \-\-search sys\-apps/portage
+Searching...
+
+[ Results for search key : sys\-apps/portage ]
+*  sys\-apps/portage [ Masked ]
+      Latest version available: 9999
+      Latest version installed: 3.0.83\-r1
+      Homepage:      https://wiki.gentoo.org/wiki/Project:Portage
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+resolver, phases, merge \(em supported
+.RS
+full \f(CR\-\-pretend\fR, real ebuild phases, merge/unmerge semantics as in Portage
+.RE
+.IP "\(bu" 4
+unlisted options \(em different
+.RS
+recognized by name and reported as not yet implemented, instead of a generic error
+.RE
+.IP "\(bu" 4
+\f(CR\-\-sync\fR \(em missing
+.RS
+permanent non\-goal: prints that functionality moved to \f(CRemaint sync\fR, exits \f(CR1\fR
+.RE
+.IP "\(bu" 4
+\f(CR\-\-json\fR, \f(CR\-\-shell\fR, \f(CR\-\-solver\fR \(em extra
+.RS
+no Gentoo equivalent: machine\-readable graph, shell backend, alternate solver
+.RE
+.IP "\(bu" 4
+\f(CR\-\-autounmask\-write\fR \(em missing
+.RS
+portuale never writes to \f(CR/etc/portage\fR
+.RE
+.IP "\(bu" 4
+resolver trace line \(em different
+.RS
+shows backtrack counts, not wall\-clock seconds
+.RE
+.IP "\(bu" 4
+\f(CR\-\-circular\-deps\-report=json\fR \(em different
+.RS
+accepted; the json format is inert until backlog 507
+.RE
+.SH COMMON OPTIONS
+\f(CRemerge\fR takes no shared multicall options beyond its own flags and always uses the files tree (\f(CRROOT/var/db/pkg\fR): it has no \f(CR\-\-vdb\-backend\fR / \f(CR\-\-vdb\-path\fR options (those are specific to \fBmrg\fR(1) and \fBportuale\-vdb\fR(1)).
+.SH SEE ALSO
+.BR portuale "(1), " ebuild "(1), " mrg "(1), " portuale-vdb "(1), " make.conf "(5)"

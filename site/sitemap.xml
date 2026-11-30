@@ -7,8 +7,11 @@
   <url><loc>https://portuale.org/docs.html</loc></url>
   <url><loc>https://portuale.org/man.html</loc></url>
   <url><loc>https://portuale.org/man/catalyst.html</loc></url>
+  <url><loc>https://portuale.org/man/color.map.5.html</loc></url>
   <url><loc>https://portuale.org/man/crossdev.html</loc></url>
   <url><loc>https://portuale.org/man/dispatch-conf.html</loc></url>
+  <url><loc>https://portuale.org/man/ebuild.5.html</loc></url>
+  <url><loc>https://portuale.org/man/ebuild.html</loc></url>
   <url><loc>https://portuale.org/man/eclean-dist.html</loc></url>
   <url><loc>https://portuale.org/man/eclean-pkg.html</loc></url>
   <url><loc>https://portuale.org/man/eclean.html</loc></url>
@@ -16,6 +19,7 @@
   <url><loc>https://portuale.org/man/eix.html</loc></url>
   <url><loc>https://portuale.org/man/elogv.html</loc></url>
   <url><loc>https://portuale.org/man/emaint.html</loc></url>
+  <url><loc>https://portuale.org/man/emerge.html</loc></url>
   <url><loc>https://portuale.org/man/emirrordist.html</loc></url>
   <url><loc>https://portuale.org/man/enalyze.html</loc></url>
   <url><loc>https://portuale.org/man/env-update.html</loc></url>
@@ -28,7 +32,13 @@
   <url><loc>https://portuale.org/man/gemato.html</loc></url>
   <url><loc>https://portuale.org/man/genlop.html</loc></url>
   <url><loc>https://portuale.org/man/imlate.html</loc></url>
+  <url><loc>https://portuale.org/man/make.conf.5.html</loc></url>
   <url><loc>https://portuale.org/man/mirrorselect.html</loc></url>
+  <url><loc>https://portuale.org/man/mrg.html</loc></url>
+  <url><loc>https://portuale.org/man/portage.5.html</loc></url>
+  <url><loc>https://portuale.org/man/portuale-portageq.html</loc></url>
+  <url><loc>https://portuale.org/man/portuale-vdb.html</loc></url>
+  <url><loc>https://portuale.org/man/portuale.html</loc></url>
   <url><loc>https://portuale.org/man/qatom.html</loc></url>
   <url><loc>https://portuale.org/man/qcheck.html</loc></url>
   <url><loc>https://portuale.org/man/qdepends.html</loc></url>
@@ -48,4 +58,5 @@
   <url><loc>https://portuale.org/man/qxpak.html</loc></url>
   <url><loc>https://portuale.org/man/revdep-rebuild.html</loc></url>
   <url><loc>https://portuale.org/man/sestante.html</loc></url>
+  <url><loc>https://portuale.org/man/xpak.5.html</loc></url>
 </urlset>

@@ -1,0 +1,49 @@
+.TH MAKE.CONF 5 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.SH NAME
+\f(CRmake.conf\fR sets the build and merge configuration: toolchain flags, USE flags, mirrors, features and the portuale database selection.
+.SH SYNOPSIS
+.RS
+.nf
+/etc/portage/make.conf
+.fi
+.RE
+.LP
+Shell\-like \f(CRVAR="value"\fR assignments, sourced in order with the profile \f(CRmake.defaults\fR. Later assignments win unless the variable is documented as incremental (\f(CRUSE\fR, \f(CRFEATURES\fR and friends add to the profile value).
+.SH DESCRIPTION
+\f(CRmake.conf\fR holds the variables every other page refers to. The ones portuale reads include the toolchain (\f(CRCFLAGS\fR, \f(CRCXXFLAGS\fR, \f(CRLDFLAGS\fR, \f(CRCHOST\fR, \f(CRMAKEOPTS\fR), the package configuration (\f(CRUSE\fR, \f(CRACCEPT_KEYWORDS\fR, \f(CRACCEPT_LICENSE\fR, \f(CRFEATURES\fR, \f(CREMERGE_DEFAULT_OPTS\fR, \f(CREBUILD_DEFAULT_OPTS\fR), the mirrors (\f(CRGENTOO_MIRRORS\fR, \f(CRPORTAGE_BINHOST\fR, \f(CRPORTAGE_RSYNC_EXTRA_OPTS\fR) and the database selection (\f(CRPORTUALE_VDB_BACKEND\fR, \f(CRPORTUALE_VDB_PATH\fR): see \fBmrg\fR(1) for the full selection order. Per\-package refinements live in \f(CRpackage.use\fR, \f(CRpackage.mask\fR, \f(CRpackage.unmask\fR, \f(CRpackage.accept_keywords\fR and \f(CRpackage.license\fR under \f(CR/etc/portage/\fR; the whole \f(CRUSE_ORDER\fR chain applies.
+.SH EXAMPLES
+.RS
+.nf
+# /etc/portage/make.conf
+CFLAGS="\-O2 \-pipe"
+CXXFLAGS="${CFLAGS}"
+MAKEOPTS="\-j16"
+USE="X elogind \-gnome \-kde \-systemd"
+ACCEPT_LICENSE="*"
+PORTUALE_VDB_BACKEND="sqlite"
+PORTUALE_VDB_PATH="/var/lib/portage/vdb.sqlite"
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+toolchain and USE variables \(em supported
+.RS
+same meaning as in Portage (unverified variable by variable)
+.RE
+.IP "\(bu" 4
+\f(CRpackage.*\fR files, \f(CRUSE_ORDER\fR \(em supported
+.RS
+the whole chain applies, as in Portage
+.RE
+.IP "\(bu" 4
+\f(CRPORTUALE_VDB_BACKEND\fR, \f(CRPORTUALE_VDB_PATH\fR \(em extra
+.RS
+no Gentoo equivalent: select the installed\-package database
+.RE
+.IP "\(bu" 4
+\f(CREMERGE_DEFAULT_OPTS\fR \(em different
+.RS
+honoured unless \f(CR\-\-ignore\-default\-opts\fR (as in Portage); the writeActions it could trigger (\f(CR\-\-autounmask\-write\fR) stay refused
+.RE
+.SH SEE ALSO
+.BR emerge "(1), " mrg "(1), " portage "(5)"

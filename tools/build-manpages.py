@@ -37,6 +37,21 @@ SECTIONS = (
     "SEE ALSO",
 )
 
+# Required sections for file-format (section 5) pages. The tool-centric
+# sections (OPTIONS, NOT YET IMPLEMENTED, DIFFERENCES, COMMON OPTIONS)
+# are optional there: parsed and rendered when present, never required.
+SECTIONS_5 = (
+    "NAME",
+    "SYNOPSIS",
+    "DESCRIPTION",
+    "EXAMPLES",
+    "SEE ALSO",
+)
+
+
+def _required(doc_section):
+    return SECTIONS if doc_section == "1" else SECTIONS_5
+
 TITLE_RE = re.compile(r"^#\s+([A-Za-z0-9][\w+.\-]*)\((\d)\)\s+[-\u2013\u2014]\s*(.+?)\s*$")
 SECTION_RE = re.compile(r"^##\s+(.*?)\s*$")
 SUB_RE = re.compile(r"^###\s+(.*?)\s*$")
@@ -45,7 +60,7 @@ OPT_SEP_RE = re.compile(r"\s+(\u2014|\u2013|--)\s+")
 OPT_FLAG_RE = re.compile(r"(?<![\w-])-{1,2}[A-Za-z]")
 TABLE_SEP_RE = re.compile(r"^\|[\s:\-|]+\|\s*$")
 TABLE_HEADER = ["option", "status", "notes"]
-TOOL_RE = re.compile(r"\b([A-Za-z0-9][\w+.\-]*)\(1\)")
+TOOL_RE = re.compile(r"\b([A-Za-z0-9][\w+.\-]*)\(([15])\)")
 INLINE_RE = re.compile(r"(\*\*.+?\*\*|`[^`\n]+`|\*[^*\n]+?\*)")
 # Block-level constructs outside the subset (a paragraph line matching one
 # of these is a build error, reported as path:line).
@@ -76,9 +91,15 @@ def _lines(path):
 def _parse_opt(line, path, lineno):
     body = line[1:].strip()
     m = OPT_SEP_RE.search(body)
-    if not m or not OPT_FLAG_RE.search(body[: m.start()]):
+    if not m:
         raise ManError(path, lineno, "not an option bullet (want `-s, --long ARG \u2014 desc`)")
-    return body[: m.start()].strip(), body[m.end():].strip()
+    head = body[: m.start()].strip()
+    if OPT_FLAG_RE.search(head):
+        return head, body[m.end():].strip()
+    # Operand bullet: `- `word` — desc` for positional commands/arguments.
+    if re.fullmatch(r"`[^`\n]+`", head):
+        return head, body[m.end():].strip()
+    raise ManError(path, lineno, "not an option bullet (want `-s, --long ARG \u2014 desc`)")
 
 
 def _parse_table_block(lines, start, path):
@@ -128,7 +149,8 @@ def parse_md(path):
     m = TITLE_RE.match(lines[i].strip())
     if not m:
         raise ManError(path, i + 1, "first line must be `# name(1) \u2014 title`")
-    doc = {"name": m.group(1), "section": m.group(2), "title": m.group(3), "sections": []}
+    doc = {"name": m.group(1), "section": m.group(2), "title": m.group(3), "sections": [],
+           "src": Path(path).name}
     i += 1
 
     cur = None  # [heading, blocks]
@@ -199,7 +221,7 @@ def parse_md(path):
         i += 1
     flush()
     have = [h for h, _ in doc["sections"]]
-    for want in SECTIONS:
+    for want in _required(doc["section"]):
         if want not in have:
             raise ManError(path, n, f"missing section `## {want}`")
     return doc
@@ -244,14 +266,14 @@ def inline_roff(s):
             pos, buf = 0, ""
             for m in TOOL_RE.finditer(text):
                 buf += _roff_esc(text[pos: m.start()])
-                buf += "\\fB" + _roff_esc(m.group(1)) + "\\fR(1)"
+                buf += "\\fB" + _roff_esc(m.group(1)) + "\\fR(" + m.group(2) + ")"
                 pos = m.end()
             out.append(buf + _roff_esc(text[pos:]))
     return "".join(out)
 
 
 def inline_html(s, link_tools=True):
-    """Inline subset to HTML: strong/em/code, tool(1) linked to TOOL.html."""
+    """Inline subset to HTML: strong/em/code, tool(1)/(5) linked to TOOL.html."""
     out = []
     for kind, text in _split_inline(s):
         if kind == "b":
@@ -263,9 +285,15 @@ def inline_html(s, link_tools=True):
         else:
             esc = html.escape(text)
             if link_tools:
-                esc = TOOL_RE.sub(lambda m: f'<a href="{m.group(1)}.html">{m.group(1)}(1)</a>', esc)
+                esc = TOOL_RE.sub(_tool_link, esc)
             out.append(esc)
     return "".join(out)
+
+
+def _tool_link(m):
+    name, sec = m.group(1), m.group(2)
+    href = f"{name}.html" if sec == "1" else f"{name}.{sec}.html"
+    return f'<a href="{href}">{name}({sec})</a>'
 
 
 # --- roff emit -------------------------------------------------------------
@@ -361,12 +389,12 @@ def _with_see_also_br(doc, out):
         for kind, payload in blocks:
             if kind == "para":
                 for m in TOOL_RE.finditer(payload):
-                    if m.group(1) not in tools:
-                        tools.append(m.group(1))
+                    if (m.group(1), m.group(2)) not in tools:
+                        tools.append((m.group(1), m.group(2)))
         if not tools:
             return "\n".join(out) + "\n"
         br = ".BR " + " ".join(
-            f'{t} "(1){", " if j < len(tools) - 1 else ""}"' for j, t in enumerate(tools)
+            f'{t} "({s}){", " if j < len(tools) - 1 else ""}"' for j, (t, s) in enumerate(tools)
         )
         start = out.index(".SH SEE ALSO")
         return "\n".join(out[: start + 1] + [br]) + "\n"
@@ -424,7 +452,7 @@ def emit_html(doc, nav=DEFAULT_NAV):
     main = (
         f'<main id="main" data-man-search data-man-name="{html.escape(name)}">\n'
         "    <div class=\"container\">\n"
-        f'      <p class="man-generated">Generated from <code>man/{html.escape(name)}.md</code>. '
+        f'      <p class="man-generated">Generated from <code>man/{html.escape(doc["src"])}</code>. '
         '<a href="/man.html">All man pages</a>.</p>\n'
         f"      {chr(10).join(body)}\n"
         "    </div>\n"
@@ -479,48 +507,73 @@ def _shell(title_text, meta_desc, canonical, main_html, nav=DEFAULT_NAV):
 """
 
 
+def _html_name(doc):
+    """Site file for a page: <name>.html, or <name>.<section>.html outside section 1."""
+    return f"{doc['name']}.html" if doc["section"] == "1" else f"{doc['name']}.{doc['section']}.html"
+
+
 def _ordered(docs):
-    """Overview first, then applets alphabetically. Derived, never counted."""
-    return sorted(docs, key=lambda d: (d["name"] != "sestante", d["name"]))
+    """Overviews first, then section 1 alphabetically, then section 5. Derived, never counted."""
+    return sorted(
+        docs,
+        key=lambda d: (
+            0 if d["name"] == "sestante" else 1 if d["name"] == "portuale" else 2,
+            d["section"],
+            d["name"],
+        ),
+    )
 
 
 def emit_man_index(docs):
     """Render the man.html landing page: hero, one table row and card per page."""
-    docs = _ordered(docs)
-    rows = "".join(
-        f'<tr><td><a href="/man/{html.escape(d["name"])}.html">'
-        f'{html.escape(d["name"])}({html.escape(d["section"])})</a></td>'
-        f"<td>{inline_html(d['title'])}</td></tr>"
-        for d in docs
-    )
-    cards = "".join(
-        f'<div class="card"><h3><a href="/man/{html.escape(d["name"])}.html">'
-        f'{html.escape(d["name"])}({html.escape(d["section"])})</a></h3>'
-        f"<p>{inline_html(d['title'])}</p></div>"
-        for d in docs
-    )
+    cmds = [d for d in _ordered(docs) if d["section"] == "1"]
+    fmts = [d for d in _ordered(docs) if d["section"] != "1"]
+
+    def rows(ds):
+        return "".join(
+            f'<tr><td><a href="/man/{_html_name(d)}">'
+            f'{html.escape(d["name"])}({html.escape(d["section"])})</a></td>'
+            f"<td>{inline_html(d['title'])}</td></tr>"
+            for d in ds
+        )
+
+    def cards(ds):
+        return "".join(
+            f'<div class="card"><h3><a href="/man/{_html_name(d)}">'
+            f'{html.escape(d["name"])}({html.escape(d["section"])})</a></h3>'
+            f"<p>{inline_html(d['title'])}</p></div>"
+            for d in ds
+        )
+
+    groups = """<h2>Commands</h2>
+        <div class="table-wrap"><table><thead><tr><th>Page</th><th>Description</th></tr></thead>
+        <tbody>""" + rows(cmds) + """</tbody></table></div>
+        <div class="grid grid-3">""" + cards(cmds) + """</div>"""
+    if fmts:
+        groups += """<h2>File formats</h2>
+        <div class="table-wrap"><table><thead><tr><th>Page</th><th>Description</th></tr></thead>
+        <tbody>""" + rows(fmts) + """</tbody></table></div>
+        <div class="grid grid-3">""" + cards(fmts) + """</div>"""
     main = """<main id="main" data-man-search data-man-name="index">
     <section class="hero">
       <div class="container" style="display:block">
         <span class="eyebrow">Reference</span>
         <h1>Man pages</h1>
-        <p class="lead">Manual pages for <code>sestante</code>, the multicall binary of
-          small Gentoo tools: one overview page plus one page per applet. Every page
-          documents each option, shows runnable examples, and lists the differences
-          from the Gentoo original.</p>
+        <p class="lead">Manual pages for <code>portuale</code> and
+          <code>sestante</code>, the two multicall binaries, plus the file
+          formats portuale reads. Every tool page documents each option,
+          shows runnable examples, and lists the differences from the
+          Gentoo original.</p>
       </div>
     </section>
 
     <section>
       <div class="container">
-        <h2>Pages</h2>
-        <div class="table-wrap"><table><thead><tr><th>Page</th><th>Description</th></tr></thead>
-        <tbody>""" + rows + """</tbody></table></div>
-        <div class="grid grid-3">""" + cards + """</div>
+        """ + groups + """
       </div>
     </section>
   </main>"""
-    return _shell("Man pages", "Manual pages for the sestante multicall binary.",
+    return _shell("Man pages", "Manual pages for the portuale and sestante multicall binaries.",
                   "https://portuale.org/man.html", main)
 
 
@@ -538,8 +591,8 @@ def man_index_json(docs):
         "commit": commit,
         "docs": [
             {
-                "path": f"man/{d['name']}.md",
-                "url": f"/man/{d['name']}.html",
+                "path": f"man/{d['src']}",
+                "url": f"/man/{_html_name(d)}",
                 "title": f"{d['name']}({d['section']}) \u2014 {d['title']}",
                 "h": [
                     [lvl, t, _slug(t)]
@@ -568,7 +621,7 @@ def _sync_sitemap(root, docs):
     origin = m.group(1)
     keep = [l for l in locs
             if not re.match(re.escape(origin) + r"/man(\.html|/)", l)]
-    man = [f"{origin}/man.html"] + [f"{origin}/man/{d['name']}.html" for d in docs]
+    man = [f"{origin}/man.html"] + [f"{origin}/man/{_html_name(d)}" for d in docs]
     final = sorted(set(keep) | set(man))
     sp.write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -615,7 +668,7 @@ def build_all(portuale=None, out=None, files=None):
             emit_roff(doc, date=date, version=version), encoding="utf-8")
         htmldest = Path(out) if out else SITE / "man"
         htmldest.mkdir(parents=True, exist_ok=True)
-        (htmldest / f"{doc['name']}.html").write_text(
+        (htmldest / _html_name(doc)).write_text(
             emit_html(doc), encoding="utf-8")
     print(f"build: {len(srcs)} page(s) -> {out if out else 'man/ roff + site/ html'}")
     base = Path(out) if out else SITE
@@ -632,14 +685,38 @@ def build_all(portuale=None, out=None, files=None):
     return len(srcs)
 
 
-def _find_binary(pdir):
-    cand = Path(pdir) / "target" / "release" / "sestante"
+def _find_binary(pdir, name):
+    cand = Path(pdir) / "target" / "release" / name
     if cand.is_file() and os.access(cand, os.X_OK):
         return str(cand)
-    which = shutil.which("sestante")
+    which = shutil.which(name)
     if which:
         return which
     return None
+
+
+def _find_binaries(pdir):
+    return {"sestante": _find_binary(pdir, "sestante"),
+            "portuale": _find_binary(pdir, "portuale")}
+
+
+def _drift_candidates(doc, binaries):
+    """(binary, argv) pairs whose --help first line the SYNOPSIS must match.
+
+    File formats (section 5) and the sestante overview have no --help
+    usage line to compare against. Tool pages try the sestante binary
+    first, then the portuale binary (`portuale-vdb` maps to applet
+    `vdb`); the first one that runs wins.
+    """
+    if doc["section"] != "1" or doc["name"] in ("sestante", "portuale"):
+        return
+    if binaries.get("sestante"):
+        yield binaries["sestante"], [doc["name"]]
+    applet = doc["name"]
+    if applet.startswith("portuale-"):
+        applet = applet[len("portuale-"):]
+    if binaries.get("portuale"):
+        yield binaries["portuale"], [applet]
 
 
 def _synopsis_first(doc):
@@ -652,7 +729,7 @@ def _synopsis_first(doc):
     return ""
 
 
-def _check_one(path, binary):
+def _check_one(path, binaries):
     doc = parse_md(path)
     errors = 0
 
@@ -665,33 +742,42 @@ def _check_one(path, binary):
                 return blocks
         return []
 
-    if not any(k == "opts" and v for k, v in section("OPTIONS")):
+    if doc["section"] == "1" and not any(k == "opts" and v for k, v in section("OPTIONS")):
         fail("OPTIONS has no option bullets")
         errors += 1
     if not any(k == "fence" for k, v in section("EXAMPLES")):
         fail("EXAMPLES has no fenced block")
         errors += 1
-    if sum(len(v[1]) for k, v in section("DIFFERENCES FROM GENTOO") if k == "table") < 1:
+    if doc["section"] == "1" and sum(len(v[1]) for k, v in section("DIFFERENCES FROM GENTOO") if k == "table") < 1:
         fail("DIFFERENCES FROM GENTOO has no table rows")
         errors += 1
     if doc["name"] != "sestante" and _synopsis_first(doc):
-        if binary is None:
-            print(f"{path}: warning: no sestante binary; SYNOPSIS drift not checked",
-                  file=sys.stderr)
+        cands = list(_drift_candidates(doc, binaries))
+        if not cands:
+            pass  # file formats and overviews: nothing to compare against
         else:
-            try:
-                proc = subprocess.run([binary, doc["name"], "--help"], capture_output=True,
-                                      text=True, timeout=30)
-                want = _synopsis_first(doc)
-                got = next((ln.strip() for ln in proc.stdout.splitlines() if ln.strip()), "")
+            want = _synopsis_first(doc)
+            checked, matched = [], False
+            for binary, argv in cands:
+                checked.append(f"{Path(binary).name} {' '.join(argv)}")
+                try:
+                    proc = subprocess.run([binary, *argv, "--help"], capture_output=True,
+                                          text=True, timeout=30)
+                    got = next((ln.strip() for ln in proc.stdout.splitlines() if ln.strip()), "")
+                except (subprocess.SubprocessError, OSError) as e:
+                    print(f"{path}: warning: cannot run {binary}: {e}", file=sys.stderr)
+                    continue
                 if proc.returncode != 0 or not got:
-                    print(f"{path}: warning: `sestante {doc['name']} --help` failed; "
-                          f"SYNOPSIS drift not checked", file=sys.stderr)
-                elif got != want:
-                    fail(f"SYNOPSIS drift: page has {want!r}, " f"`--help` has {got!r}")
+                    continue
+                matched = True
+                if got != want and want not in proc.stdout:
+                    fail(f"SYNOPSIS drift: page has {want!r}, "
+                         f"`{' '.join(argv)} --help` has {got!r}")
                     errors += 1
-            except (subprocess.SubprocessError, OSError) as e:
-                print(f"{path}: warning: cannot run sestante: {e}", file=sys.stderr)
+                break
+            if not matched:
+                print(f"{path}: warning: {', '.join(checked)} failed; "
+                      f"SYNOPSIS drift not checked", file=sys.stderr)
     return errors
 
 
@@ -699,11 +785,11 @@ def check_all(portuale=None, files=None):
     """Lint every source. Returns the error count (0 passes)."""
     pdir = _portuale_dir(portuale)
     srcs = [str(s) for s in ([Path(f) for f in files] if files else _default_sources())]
-    binary = _find_binary(pdir)
+    binaries = _find_binaries(pdir)
     errors = 0
     for src in srcs:
         try:
-            errors += _check_one(src, binary)
+            errors += _check_one(src, binaries)
         except ManError as e:
             print(e, file=sys.stderr)
             errors += 1
@@ -719,6 +805,7 @@ def main(argv):
         if a in ("-h", "--help"):
             print(__doc__.strip())
             print("\nSections (in order): " + ", ".join(SECTIONS))
+            print("Sections for file formats: " + ", ".join(SECTIONS_5))
             return 0
         if a in ("build", "check"):
             mode = a
