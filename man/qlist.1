@@ -1,4 +1,4 @@
-.TH QLIST 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH QLIST 1 "2026-12-01" "Portuale portage-3.0.83.0-352-gd1207da9" "User Commands"
 .SH NAME
 \f(CRqlist\fR lists the files an installed package owns, or just the installed package names. It reads the installed\-package database (VDB).
 .SH SYNOPSIS
@@ -38,6 +38,18 @@ with \f(CR\-I\fR, report full \f(CRcategory/package\-version\fR names
 \f(CR\-q, \-\-quiet\fR
 accepted for compatibility; currently changes nothing
 .TP
+\f(CR\-U, \-\-umap\fR
+with \f(CR\-I\fR, append the \f(CRUSE\fR flags in use (\f(CRIUSE\fR ∩ active \f(CRUSE\fR), disabled ones \f(CR\-\fR\-prefixed with \f(CR\-v\fR
+.TP
+\f(CR\-c, \-\-columns\fR
+with \f(CR\-I\fR, print columns: \f(CRCAT PN[\-PVR] \fR plus one trailing\-space column per option
+.TP
+\f(CR\-m, \-\-masks\fR
+accepted for compatibility; profile\-mask filtering needs \f(CR\-t\fR and changes nothing with \f(CR\-I\fR
+.TP
+\f(CR\-F, \-\-format ARG\fR
+with \f(CR\-I\fR, print each match with \f(CR%{CATEGORY|PN|PV|PR|PVR|PF|P|SLOT|SUBSLOT|REPO}\fR placeholders
+.TP
 \f(CR\-C, \-\-nocolor\fR
 do not use color (output is never colored)
 .TP
@@ -56,18 +68,6 @@ use binpkgs instead of installed packages
 .TP
 \f(CR\-t, \-\-tree\fR
 use available packages in the tree instead of installed ones
-.TP
-\f(CR\-U, \-\-umap\fR
-display installed packages with the flags used
-.TP
-\f(CR\-c, \-\-columns\fR
-display column view
-.TP
-\f(CR\-m, \-\-masks\fR
-exclude matches masked by profiles
-.TP
-\f(CR\-F, \-\-format ARG\fR
-print each match with the given format string
 .TP
 \f(CR\-D\fR
 rejected as not implemented (no documented long form in the Gentoo help)
@@ -139,14 +139,29 @@ accepted; currently no visible effect
 accepted; output is never colored
 .RE
 .IP "\(bu" 4
-\f(CR\-k\fR, \f(CR\-t\fR, \f(CR\-U\fR, \f(CR\-c\fR, \f(CR\-m\fR \(em missing
+\f(CR\-k\fR, \f(CR\-t\fR \(em missing
 .RS
 rejected with \f(CRnot implemented yet\fR (Gentoo behavior unverified)
 .RE
 .IP "\(bu" 4
-\f(CR\-F\fR, \f(CR\-\-format\fR \(em missing
+\f(CR\-U\fR, \f(CR\-\-umap\fR \(em supported
 .RS
-rejected with \f(CRnot implemented yet\fR; Gentoo renders \f(CR%{X}\fR placeholders in \f(CR\-I\fR mode (\f(CR\-F '%{PN}'\fR prints \f(CRbash\fR)
+\f(CRUSE\fR flags in use appended, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-\-columns\fR \(em supported
+.RS
+column view, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-m\fR, \f(CR\-\-masks\fR \(em different
+.RS
+accepted; no visible effect without \f(CR\-t\fR
+.RE
+.IP "\(bu" 4
+\f(CR\-F\fR, \f(CR\-\-format\fR \(em supported
+.RS
+\f(CR%{X}\fR placeholders in \f(CR\-I\fR mode, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
 \f(CR\-D\fR \(em different

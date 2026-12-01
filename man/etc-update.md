@@ -9,7 +9,7 @@ asking.
 ## SYNOPSIS
 
 ```
-usage: etc-update [-p|--preen] [-q|--quiet] [--automode -3|-5|-7] [--protect-mask=DIR] [-h|--help] [-V|--version] [paths to scan]
+usage: etc-update [-p|--preen] [-q|--quiet] [-v|--verbose] [--automode -3|-5|-7] [--protect-mask=DIR] [-h|--help] [-V|--version] [paths to scan]
 ```
 
 ## DESCRIPTION

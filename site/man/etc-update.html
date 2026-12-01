@@ -41,7 +41,7 @@
 <h2 id="name">NAME</h2>
 <p><code>sestante etc-update</code> scans the configuration files for pending updates and, with <code>--automode</code> or <code>--preen</code>, handles them without asking.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<pre><code>usage: etc-update [-p|--preen] [-q|--quiet] [--automode -3|-5|-7] [--protect-mask=DIR] [-h|--help] [-V|--version] [paths to scan]</code></pre>
+<pre><code>usage: etc-update [-p|--preen] [-q|--quiet] [-v|--verbose] [--automode -3|-5|-7] [--protect-mask=DIR] [-h|--help] [-V|--version] [paths to scan]</code></pre>
 <h2 id="description">DESCRIPTION</h2>
 <p><code>etc-update</code> compares each configuration file with its pending updates. With no mode it lists what needs attention and changes nothing. <code>--preen</code> merges the updates that differ only in comments and white space. <code>--automode -3</code> and <code>-5</code> replace every target with its newest update, <code>--automode -7</code> removes every update. <code>--preen</code> and <code>--automode</code> cannot be combined, and <code>-9</code> is refused (it asks for confirmation in the original and sestante never prompts: use <code>-7</code>).</p>
 <p>Exit status is <code>0</code> when updates were listed or handled and <code>1</code> when there is nothing to do.</p>

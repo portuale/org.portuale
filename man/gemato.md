@@ -26,7 +26,9 @@ file under each `PATH` (default `.`) against its Manifest,
 clear-signed files and detached signatures, and `create` writes
 fresh Manifests while `update` refreshes them in place. A missing
 top-level Manifest fails verification; tampered files are listed
-with the expected and actual digests.
+with the expected and actual digests. A `TIMESTAMP` line must be
+UTC `YYYY-MM-DDTHH:MM:SSZ` (anything else fails verification), and a
+signed nested Manifest verifies like the top one.
 
 The subcommands, each with its own flags and one example:
 

@@ -8,7 +8,7 @@ from the installed-package database (VDB).
 ## SYNOPSIS
 
 ```
-usage: qsize [-f] [-s] [-S] [-m|-k|-b] [-i REGEXP] [-v] [pkgname]...  : calculate size usage
+usage: qsize [-f] [-s] [-S] [-m|-k|-b] [-i REGEXP] [-F FORMAT] [-v] [pkgname]...  : calculate size usage
 ```
 
 ## DESCRIPTION
@@ -32,6 +32,7 @@ Exit status is `0` when a package matched and `1` when none did.
 - `-b, --bytes` — print sizes in bytes
 - `-i, --ignore REGEXP` — skip files whose path matches the regular expression
 - `-v, --verbose` — print full `category/package-version` names
+- `-F, --format FORMAT` — print the per-package name with `%{X}` (or `<unset>`) and `%[X]` (or empty) placeholders
 - `-q, --quiet` — accepted for compatibility; currently changes nothing
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
@@ -39,7 +40,7 @@ Exit status is `0` when a package matched and `1` when none did.
 
 ## NOT YET IMPLEMENTED
 
-- `-F, --format` — is not implemented yet
+None: every flag the applet accepts is handled.
 
 ## EXAMPLES
 
@@ -71,7 +72,7 @@ Totals: 8 files, 10 non-files, 102 bytes
 | `-v`, `--verbose` | supported | full versions, as in Gentoo |
 | `-q`, `--quiet` | different | accepted; currently has no visible effect |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
-| `-F`, `--format` | missing | rejected with `is not implemented yet` (Gentoo behavior unverified) |
+| `-F`, `--format` | supported | per-package name from the format, as in Gentoo (unverified) |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 | `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |

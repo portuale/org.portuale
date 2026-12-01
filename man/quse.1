@@ -1,20 +1,32 @@
-.TH QUSE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH QUSE 1 "2026-12-01" "Portuale portage-3.0.83.0-345-g9da38b0a" "User Commands"
 .SH NAME
 \f(CRsestante quse\fR finds installed packages that use the named USE flags.
 .SH SYNOPSIS
 .RS
 .nf
-usage: quse \-I [\-e] [\-p ATOM] [\-R] [\-v] <useflag>...  : find installed pkgs using useflags
+usage: quse [\-a] [\-e] [\-L] [\-D] [\-I] [\-p ATOM] [\-R] [\-F FORMAT] [\-v] [\-q] <useflag>... : find pkgs using useflags
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRquse\fR reads the \f(CRIUSE\fR of every installed package from the installed\-package database (VDB) and prints the packages using any of the named flags, each with its full flag list (\f(CR+\fR marks an enabled flag). The \f(CR\-I\fR flag is required: searching the repository tree instead is not implemented. \f(CR\-e\fR matches the whole flag name exactly, \f(CR\-p\fR restricts the search to packages matching the atom, and \f(CR\-R\fR appends the repository.
+\f(CRquse\fR reads the \f(CRIUSE\fR of every installed package from the installed\-package database (VDB), or of every ebuild in the repository tree without \f(CR\-I\fR, and prints the packages using any of the named flags, each with its full flag list (\f(CR+\fR marks an enabled flag). \f(CR\-a\fR lists every ebuild (or every installed package with \f(CR\-I\fR) instead of matching flags, \f(CR\-L\fR matches \f(CRLICENSE\fR instead of \f(CRIUSE\fR, \f(CR\-D\fR prints flag descriptions from the profile files, and \f(CR\-F\fR formats rows with atom placeholders. \f(CR\-e\fR matches the whole flag name exactly, \f(CR\-p\fR restricts the search to packages matching the atom, and \f(CR\-R\fR appends the repository.
 .LP
 Exit status is \f(CR0\fR when a package has the flag and \f(CR1\fR when none does.
 .SH OPTIONS
 .TP
 \f(CR\-I, \-\-installed\fR
-search installed packages (required)
+search installed packages instead of the tree
+.TP
+\f(CR\-a, \-\-all\fR
+list every ebuild (or every installed package with \f(CR\-I\fR) instead of matching flags
+.TP
+\f(CR\-L, \-\-license\fR
+match \f(CRLICENSE\fR instead of \f(CRIUSE\fR
+.TP
+\f(CR\-D, \-\-describe\fR
+print flag descriptions from the profile files
+.TP
+\f(CR\-F, \-\-format FORMAT\fR
+format rows with atom \f(CR%[X]\fR/\f(CR%{X}\fR placeholders
 .TP
 \f(CR\-e, \-\-exact\fR
 match the whole flag name exactly instead of a substring
@@ -40,18 +52,7 @@ accepted for compatibility; output is never colored
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-a, \-\-all\fR
-needs the repository tree and is not implemented yet
-.TP
-\f(CR\-L, \-\-license\fR
-needs the repository tree and is not implemented yet
-.TP
-\f(CR\-D, \-\-describe\fR
-needs the repository tree and is not implemented yet
-.TP
-\f(CR\-F, \-\-format\fR
-needs the repository tree and is not implemented yet
+None: every flag the applet accepts is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -109,9 +110,9 @@ accepted; currently has no visible effect
 accepted; output is never colored
 .RE
 .IP "\(bu" 4
-\f(CR\-a\fR, \f(CR\-L\fR, \f(CR\-D\fR, \f(CR\-F\fR \(em missing
+\f(CR\-a\fR, \f(CR\-L\fR, \f(CR\-D\fR, \f(CR\-F\fR \(em supported
 .RS
-rejected with \f(CRneeds the repository tree and is not implemented yet\fR (Gentoo behavior unverified)
+tree search, license matching, descriptions and formatting, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
 \f(CR\-\-root\fR \(em different

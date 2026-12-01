@@ -1,20 +1,23 @@
-.TH QGREP 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH QGREP 1 "2026-12-01" "Portuale portage-3.0.83.0-345-g9da38b0a" "User Commands"
 .SH NAME
 \f(CRsestante qgrep\fR searches the ebuilds of installed packages for a pattern, like \f(CRgrep\fR scoped to the installed set.
 .SH SYNOPSIS
 .RS
 .nf
-usage: qgrep \-J [\-I] [\-i] [\-e|\-x] [\-N] [\-c|\-l|\-L] [\-s] [\-S SKIP] [\-B N] [\-A N] [\-R] [\-v] [\-q] <pattern> [pkgname]...  : grep installed ebuilds
+usage: qgrep [\-J|\-E] [\-I] [\-i] [\-e|\-x] [\-N] [\-c|\-l|\-L] [\-s] [\-S SKIP] [\-B N] [\-A N] [\-R] [\-v] [\-q] <pattern> [pkgname]...  : grep ebuilds, installed ebuilds (\-J) or eclasses (\-E)
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRqgrep\fR scans the ebuild files of every installed package (or of the named packages) for the pattern and prints \f(CRpath:line\fR hits. The pattern is a plain substring unless \f(CR\-e\fR or \f(CR\-x\fR asks for a regular expression. The \f(CR\-J\fR flag is required: searching the repository tree instead is not implemented.
+\f(CRqgrep\fR scans ebuild files for the pattern and prints \f(CRpath:line\fR hits. Without \f(CR\-J\fR or \f(CR\-E\fR the repository tree is searched (every ebuild of every configured repository); \f(CR\-J\fR searches the ebuilds of installed packages instead, and \f(CR\-E\fR searches each repository's eclass files. The pattern is a plain substring unless \f(CR\-e\fR or \f(CR\-x\fR asks for a regular expression.
 .LP
 Output selection flags change what is printed: \f(CR\-c\fR prints per\-file hit counts, \f(CR\-l\fR prints only the paths of files with a hit, \f(CR\-L\fR prints only the paths of files without one, and \f(CR\-N\fR prefixes each hit with the owning atom instead of the file path. Exit status is \f(CR0\fR when a line (or, with \f(CR\-l\fR/\f(CR\-L\fR, a file) was reported and \f(CR1\fR otherwise.
 .SH OPTIONS
 .TP
 \f(CR\-J, \-\-installed\fR
-search the ebuilds of installed packages (required)
+search the ebuilds of installed packages instead of the tree
+.TP
+\f(CR\-E, \-\-eclass\fR
+search the eclass files of each repository instead of the tree
 .TP
 \f(CR\-I, \-\-invert\-match\fR
 report lines that do not match
@@ -70,9 +73,7 @@ accepted for compatibility; output is never colored
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-E, \-\-eclass\fR
-needs the repository tree and is not implemented yet
+None: every flag the applet accepts is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -159,9 +160,9 @@ accepted; currently has no visible effect
 accepted; output is never colored
 .RE
 .IP "\(bu" 4
-\f(CR\-E\fR, \f(CR\-\-eclass\fR \(em missing
+\f(CR\-E\fR, \f(CR\-\-eclass\fR \(em supported
 .RS
-rejected with \f(CRneeds the repository tree and is not implemented yet\fR (Gentoo behavior unverified)
+eclass files are searched, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
 \f(CR\-\-root\fR \(em different

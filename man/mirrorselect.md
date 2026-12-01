@@ -9,7 +9,7 @@ optionally writing it to `make.conf`.
 ## SYNOPSIS
 
 ```
-usage: mirrorselect -m FILE [-s N] [-b BYTES] [-t SECONDS] [-D] [-H|-F] [-c COUNTRY] [-R REGION] [-o] [-w] [-q]
+usage: mirrorselect -m FILE [-s N] [-b BYTES] [-t SECONDS] [-D] [-H|-F] [-c COUNTRY] [-R REGION] [-o] [-w] [-q] [-r]
 ```
 
 ## DESCRIPTION
@@ -20,6 +20,9 @@ each, and prints the winners as a `GENTOO_MIRRORS` line. `-H` keeps
 only HTTP mirrors, `-F` only FTP ones; `-D` does a deep (slower,
 full-file) test. `-o` prints the line only, while `-w` appends it to
 `make.conf` under the root (refusing symlinks that escape the root).
+With `-r` only `rsync://` mirrors are ranked and the fastest is
+printed as a `sync-uri = rsync://...` line; `-r -o` writes that line
+into `<root>/etc/portage/repos.conf/gentoo.conf` instead.
 
 Exit status is `0` when a mirror was chosen, `1` when none answered,
 and `2` for a usage error.
@@ -35,11 +38,10 @@ and `2` for a usage error.
 - `-F, --ftp` — FTP mirrors only (cannot be combined with `-H`)
 - `-c, --country COUNTRY` — only mirrors in `COUNTRY`
 - `-R, --region REGION` — only mirrors in `REGION`
-- `-o, --output` — print the `GENTOO_MIRRORS` line only
-- `-w, --write` — append the line to `make.conf`
+- `-o, --output` — print the chosen line only (`GENTOO_MIRRORS`, or `sync-uri` with `-r`)
+- `-r, --rsync` — rank only `rsync://` mirrors and print the fastest `sync-uri` line (with `-o`, write it to `repos.conf/gentoo.conf`)
 - `-q, --quiet` — print less
 - `-i, --interactive` — accepted for compatibility; the ranking is printed, nothing is asked
-- `-r, --rsync` — accepted for compatibility; rsync mirrors are listed, nothing else changes
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
@@ -50,7 +52,7 @@ None: every flag the applet accepts is handled.
 
 ```
 $ sestante mirrorselect --help
-usage: mirrorselect -m FILE [-s N] [-b BYTES] [-t SECONDS] [-D] [-H|-F] [-c COUNTRY] [-R REGION] [-o] [-w] [-q]
+usage: mirrorselect -m FILE [-s N] [-b BYTES] [-t SECONDS] [-D] [-H|-F] [-c COUNTRY] [-R REGION] [-o] [-w] [-q] [-r]
 ```
 
 ```
@@ -66,7 +68,8 @@ mirrorselect: /nonexistent: No such file or directory (os error 2)
 | `-H`, `-F`, `-D` | supported | protocol filter and deep test, as in Gentoo (unverified) |
 | `-c`, `-R` | supported | country and region filter, as in Gentoo (unverified) |
 | `-o`, `-w` | supported | print only, or append to `make.conf`, as in Gentoo (unverified) |
-| `-i`, `-r` | different | accepted; no interactive or rsync handling beyond listing |
+| `-i` | different | accepted; the ranking is printed, nothing is asked |
+| `-r` | supported | ranks `rsync://` mirrors, prints (or with `-o` writes) the fastest `sync-uri` |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 
 ## COMMON OPTIONS

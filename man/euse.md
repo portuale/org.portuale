@@ -3,12 +3,14 @@
 ## NAME
 
 `euse` describes USE flags, lists the installed packages using them,
-or shows the active ones. It never writes configuration files.
+shows the active ones, or edits the `USE` settings in `make.conf`
+and `package.use`.
 
 ## SYNOPSIS
 
 ```
 usage: euse [-g|-l] -i|-I|-a [flag...]  : describe USE flags (-i), with the installed packages that use them (-I), or show the active ones (-a)
+       euse [-p PKG] -E|-D|-R|-P [flag...] [--pretend]  : edit USE settings (globally, or for PKG in package.use)
 ```
 
 ## DESCRIPTION
@@ -20,9 +22,15 @@ packages whose recorded `IUSE` has the flag, and `-a` prints the
 active setting of each named flag. `-g` and `-l` restrict the
 descriptions to global or local ones; by default both are shown.
 
-The forms that would edit `make.conf` or `package.use` are refused:
-this tool only reads, never writes. Exit status is `0` when
-something was shown, `1` when nothing matched, and `2` for a usage
+The editing forms change `USE` settings: `-E` adds flags, `-D`
+records `-flag`, `-R`/`-P` drop both signs, globally in `make.conf`
+(a file or a `make.conf/` directory, the last file holding `USE` or
+a new `make.conf/euse` entry) or, with `-p PKG`, in `package.use`
+(a file or a `package.use/` directory). Writes are atomic (temporary
+file plus rename) below `--root`, symlinks escaping the root are
+refused, nothing prompts, and `--pretend` prints the plan without
+writing. Exit status is `0` when
+something was shown or written, `1` when nothing matched, and `2` for a usage
 error or an unreadable database.
 
 ## OPTIONS
@@ -33,16 +41,18 @@ error or an unreadable database.
 - `-g, --global` — only global flag descriptions
 - `-l, --local` — only local flag descriptions
 - `-v` — accepted for compatibility; currently changes nothing
+- `-E, --enable FLAG...` — add each flag to `USE` (globally, or for `-p PKG` in `package.use`)
+- `-D, --disable FLAG...` — record `-flag` in `USE` (globally, or for `-p PKG`)
+- `-R, --remove FLAG...` — drop both signs of each flag from `USE` (globally, or for `-p PKG`)
+- `-P, --prune FLAG...` — same as `-R`
+- `-p, --package PKG` — edit `package.use` for `PKG` instead of the global `USE`
+- `--pretend` — print the planned edits without writing anything
 - `-h, --help` — print the usage line and exit
 - `-V, --version` — print the version and exit
 
 ## NOT YET IMPLEMENTED
 
-- `-E, --enable` — refused: this tool does not edit `make.conf` or `package.use`
-- `-D, --disable` — refused: this tool does not edit `make.conf` or `package.use`
-- `-R, --remove` — refused: this tool does not edit `make.conf` or `package.use`
-- `-P, --prune` — refused: this tool does not edit `make.conf` or `package.use`
-- `-p, --package` — refused: this tool does not edit `make.conf` or `package.use`
+None: every flag the applet accepts is handled.
 
 ## EXAMPLES
 
@@ -77,11 +87,11 @@ readline            [+  D   ]
 ```
 
 ```
-$ sestante euse -E readline
-euse: this tool does not edit make.conf or package.use; edit them by hand
+$ sestante euse -E acl --pretend
+would write /etc/portage/make.conf: USE="acl"
 ```
 
-The last example exits with status `2`.
+The last example exits with status `0` and writes nothing.
 
 ## DIFFERENCES FROM GENTOO
 
@@ -92,7 +102,7 @@ The last example exits with status `2`.
 | `-a`, `--active` | supported | active settings, as in Gentoo (unverified) |
 | `-g`, `--global`, `-l`, `--local` | supported | restrict to global or local descriptions, as in Gentoo (unverified) |
 | `-v` | different | accepted; currently has no visible effect |
-| `-E`, `-D`, `-R`, `-P`, `-p` | different | Gentoo edits configuration files; sestante refuses and never writes |
+| `-E`, `-D`, `-R`, `-P`, `-p`, `--pretend` | supported | edits `USE` in `make.conf`/`package.use` (file or directory shape), atomic below `--root`; `--pretend` is a dry run |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 | `-V`, `--version` | supported | prints the version, as in Gentoo (unverified) |
 

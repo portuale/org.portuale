@@ -1,10 +1,10 @@
-.TH QCHECK 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH QCHECK 1 "2026-12-01" "Portuale portage-3.0.83.0-345-g9da38b0a" "User Commands"
 .SH NAME
 \f(CRsestante qcheck\fR verifies installed files against the hashes and times recorded in the installed\-package database (VDB).
 .SH SYNOPSIS
 .RS
 .nf
-usage: qcheck [\-s REGEX] [\-A] [\-B] [\-H] [\-T] [\-v] [\-F FORMAT] [pkgname]...  : verify installed files against CONTENTS
+usage: qcheck [\-s REGEX] [\-A] [\-B] [\-H] [\-T] [\-P] [\-p] [\-v] [\-F FORMAT] [pkgname]...  : verify installed files against CONTENTS
 .fi
 .RE
 .SH DESCRIPTION
@@ -31,6 +31,12 @@ skip the modification\-time check
 \f(CR\-v, \-\-verbose\fR
 print full \f(CRcategory/package\-version\fR names; give twice to also list each skipped path
 .TP
+\f(CR\-P, \-\-skip\-protected\fR
+skip paths under \f(CR$CONFIG_PROTECT\fR (minus \f(CR$CONFIG_PROTECT_MASK\fR)
+.TP
+\f(CR\-p, \-\-prelink\fR
+undo \f(CRprelink\fR on ELF files before hashing (plain hash otherwise)
+.TP
 \f(CR\-F, \-\-format FORMAT\fR
 accepted for compatibility; currently has no effect
 .TP
@@ -46,12 +52,7 @@ accepted for compatibility; output is never colored
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-P, \-\-skip\-protected\fR
-needs the configuration layer and is not implemented yet
-.TP
-\f(CR\-p, \-\-prelink\fR
-needs the configuration layer and is not implemented yet
+None: every flag the applet accepts is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -127,9 +128,14 @@ accepted; output is never colored
 Gentoo rewrites \f(CRCONTENTS\fR; sestante refuses with \f(CRwould rewrite CONTENTS\fR
 .RE
 .IP "\(bu" 4
-\f(CR\-P\fR, \f(CR\-p\fR \(em missing
+\f(CR\-P\fR, \f(CR\-\-skip\-protected\fR \(em supported
 .RS
-rejected with \f(CRneeds the configuration layer and is not implemented yet\fR (Gentoo behavior unverified)
+protected paths are skipped, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-p\fR, \f(CR\-\-prelink\fR \(em supported
+.RS
+\f(CRprelink\fR undo before hashing, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
 \f(CR\-\-root\fR \(em different

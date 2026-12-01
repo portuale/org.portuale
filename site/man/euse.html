@@ -39,12 +39,13 @@
       <p class="man-generated">Generated from <code>man/euse.md</code>. <a href="/man.html">All man pages</a>.</p>
       <h1>euse(1) — describe USE flags and show where they are set</h1>
 <h2 id="name">NAME</h2>
-<p><code>euse</code> describes USE flags, lists the installed packages using them, or shows the active ones. It never writes configuration files.</p>
+<p><code>euse</code> describes USE flags, lists the installed packages using them, shows the active ones, or edits the <code>USE</code> settings in <code>make.conf</code> and <code>package.use</code>.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<pre><code>usage: euse [-g|-l] -i|-I|-a [flag...]  : describe USE flags (-i), with the installed packages that use them (-I), or show the active ones (-a)</code></pre>
+<pre><code>usage: euse [-g|-l] -i|-I|-a [flag...]  : describe USE flags (-i), with the installed packages that use them (-I), or show the active ones (-a)
+       euse [-p PKG] -E|-D|-R|-P [flag...] [--pretend]  : edit USE settings (globally, or for PKG in package.use)</code></pre>
 <h2 id="description">DESCRIPTION</h2>
 <p><code>euse</code> reads the global and local USE flag descriptions from the repository and the active settings from the root. Exactly one mode is required: <code>-i</code> describes each named flag, <code>-I</code> adds the installed packages whose recorded <code>IUSE</code> has the flag, and <code>-a</code> prints the active setting of each named flag. <code>-g</code> and <code>-l</code> restrict the descriptions to global or local ones; by default both are shown.</p>
-<p>The forms that would edit <code>make.conf</code> or <code>package.use</code> are refused: this tool only reads, never writes. Exit status is <code>0</code> when something was shown, <code>1</code> when nothing matched, and <code>2</code> for a usage error or an unreadable database.</p>
+<p>The editing forms change <code>USE</code> settings: <code>-E</code> adds flags, <code>-D</code> records <code>-flag</code>, <code>-R</code>/<code>-P</code> drop both signs, globally in <code>make.conf</code> (a file or a <code>make.conf/</code> directory, the last file holding <code>USE</code> or a new <code>make.conf/euse</code> entry) or, with <code>-p PKG</code>, in <code>package.use</code> (a file or a <code>package.use/</code> directory). Writes are atomic (temporary file plus rename) below <code>--root</code>, symlinks escaping the root are refused, nothing prompts, and <code>--pretend</code> prints the plan without writing. Exit status is <code>0</code> when something was shown or written, <code>1</code> when nothing matched, and <code>2</code> for a usage error or an unreadable database.</p>
 <h2 id="options">OPTIONS</h2>
 <dl class="man-opts"><dt><code>-i, --info</code></dt><dd>describe each named flag (global and local descriptions)</dd></dl>
 <dl class="man-opts"><dt><code>-I, --info-installed</code></dt><dd>describe each named flag and list the installed packages using it</dd></dl>
@@ -52,14 +53,16 @@
 <dl class="man-opts"><dt><code>-g, --global</code></dt><dd>only global flag descriptions</dd></dl>
 <dl class="man-opts"><dt><code>-l, --local</code></dt><dd>only local flag descriptions</dd></dl>
 <dl class="man-opts"><dt><code>-v</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-E, --enable FLAG...</code></dt><dd>add each flag to <code>USE</code> (globally, or for <code>-p PKG</code> in <code>package.use</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-D, --disable FLAG...</code></dt><dd>record <code>-flag</code> in <code>USE</code> (globally, or for <code>-p PKG</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-R, --remove FLAG...</code></dt><dd>drop both signs of each flag from <code>USE</code> (globally, or for <code>-p PKG</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-P, --prune FLAG...</code></dt><dd>same as <code>-R</code></dd></dl>
+<dl class="man-opts"><dt><code>-p, --package PKG</code></dt><dd>edit <code>package.use</code> for <code>PKG</code> instead of the global <code>USE</code></dd></dl>
+<dl class="man-opts"><dt><code>--pretend</code></dt><dd>print the planned edits without writing anything</dd></dl>
 <dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
 <dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
-<dl class="man-opts"><dt><code>-E, --enable</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
-<dl class="man-opts"><dt><code>-D, --disable</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
-<dl class="man-opts"><dt><code>-R, --remove</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
-<dl class="man-opts"><dt><code>-P, --prune</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
-<dl class="man-opts"><dt><code>-p, --package</code></dt><dd>refused: this tool does not edit <code>make.conf</code> or <code>package.use</code></dd></dl>
+<p>None: every flag the applet accepts is handled.</p>
 <h2 id="examples">EXAMPLES</h2>
 <pre><code>$ sestante euse -i readline
 global use flags (searching: readline)
@@ -80,11 +83,11 @@ app-crypt/gnupg-2.5.24-r2</code></pre>
 <p>Only the first matching installed package is shown; the full list follows the installed database on this host.</p>
 <pre><code>$ sestante euse -a readline
 readline            [+  D   ]</code></pre>
-<pre><code>$ sestante euse -E readline
-euse: this tool does not edit make.conf or package.use; edit them by hand</code></pre>
-<p>The last example exits with status <code>2</code>.</p>
+<pre><code>$ sestante euse -E acl --pretend
+would write /etc/portage/make.conf: USE=&quot;acl&quot;</code></pre>
+<p>The last example exits with status <code>0</code> and writes nothing.</p>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
-<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-i</code>, <code>--info</code></td><td>supported</td><td>flag descriptions, as in Gentoo (unverified)</td></tr><tr><td><code>-I</code>, <code>--info-installed</code></td><td>supported</td><td>descriptions plus installed users, as in Gentoo (unverified)</td></tr><tr><td><code>-a</code>, <code>--active</code></td><td>supported</td><td>active settings, as in Gentoo (unverified)</td></tr><tr><td><code>-g</code>, <code>--global</code>, <code>-l</code>, <code>--local</code></td><td>supported</td><td>restrict to global or local descriptions, as in Gentoo (unverified)</td></tr><tr><td><code>-v</code></td><td>different</td><td>accepted; currently has no visible effect</td></tr><tr><td><code>-E</code>, <code>-D</code>, <code>-R</code>, <code>-P</code>, <code>-p</code></td><td>different</td><td>Gentoo edits configuration files; sestante refuses and never writes</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>supported</td><td>prints the version, as in Gentoo (unverified)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-i</code>, <code>--info</code></td><td>supported</td><td>flag descriptions, as in Gentoo (unverified)</td></tr><tr><td><code>-I</code>, <code>--info-installed</code></td><td>supported</td><td>descriptions plus installed users, as in Gentoo (unverified)</td></tr><tr><td><code>-a</code>, <code>--active</code></td><td>supported</td><td>active settings, as in Gentoo (unverified)</td></tr><tr><td><code>-g</code>, <code>--global</code>, <code>-l</code>, <code>--local</code></td><td>supported</td><td>restrict to global or local descriptions, as in Gentoo (unverified)</td></tr><tr><td><code>-v</code></td><td>different</td><td>accepted; currently has no visible effect</td></tr><tr><td><code>-E</code>, <code>-D</code>, <code>-R</code>, <code>-P</code>, <code>-p</code>, <code>--pretend</code></td><td>supported</td><td>edits <code>USE</code> in <code>make.conf</code>/<code>package.use</code> (file or directory shape), atomic below <code>--root</code>; <code>--pretend</code> is a dry run</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>supported</td><td>prints the version, as in Gentoo (unverified)</td></tr></tbody></table></div>
 <h2 id="common-options">COMMON OPTIONS</h2>
 <p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
 <p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>

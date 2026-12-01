@@ -8,7 +8,7 @@ version, revision, slot, prefix and suffix. It reads no database.
 ## SYNOPSIS
 
 ```
-usage: qatom [-F FORMAT] [-p] [-q] [-v] [-C] <atom>...  : split atom strings
+usage: qatom [-F FORMAT] [-c|-s|-p|-l] [-q] [-v] [-C] <atom>...  : split atoms into their parts, compare or look up atoms
 ```
 
 ## DESCRIPTION
@@ -26,6 +26,9 @@ status to `2`, but the remaining atoms are still processed.
 
 - `-F, --format FORMAT` — print each atom with `%{X}` (`<unset>` when empty) and `%[X]` (empty when unset) placeholders; known fields include `%{CATEGORY}`, `%{PN}`, `%{PV}`, `%[PR]`, `%[SLOT]`, `%[pfx]`, `%[sfx]` and `%{REPO}`/`%[REPO]`
 - `-p, --print` — print the canonical atom instead of its parts
+- `-c` — compare each atom pair, printing `!!!`, `!=`, `==`, `>` or `<`
+- `-s` — compare each atom pair as typed (no operand swap)
+- `-l` — look each atom up in the repository tree and print the matching ebuilds
 - `-q, --quiet` — accepted for compatibility; currently changes nothing
 - `-v, --verbose` — accepted for compatibility; currently changes nothing
 - `-C, --nocolor` — do not use color (output is never colored)
@@ -34,9 +37,7 @@ status to `2`, but the remaining atoms are still processed.
 
 ## NOT YET IMPLEMENTED
 
-- `-c` — rejected as not implemented yet (no documented long form in the sestante help)
-- `-s` — rejected as not implemented yet (no documented long form in the sestante help)
-- `-l` — rejected as not implemented yet (no documented long form in the sestante help)
+None: every flag the applet accepts is handled.
 
 ## EXAMPLES
 
@@ -71,7 +72,7 @@ The last example exits with status `2`.
 | `-q`, `--quiet` | different | accepted; currently has no visible effect |
 | `-v`, `--verbose` | different | accepted; currently has no visible effect (Gentoo elaborates the parts, unverified) |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
-| `-c`, `-s`, `-l` | missing | rejected with `not implemented yet` (Gentoo behavior unverified) |
+| `-c`, `-s`, `-l` | supported | pair comparison and tree lookup, as in Gentoo (unverified) |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 | `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |

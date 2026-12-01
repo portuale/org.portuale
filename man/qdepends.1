@@ -1,4 +1,4 @@
-.TH QDEPENDS 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH QDEPENDS 1 "2026-12-01" "Portuale portage-3.0.83.0-352-gd1207da9" "User Commands"
 .SH NAME
 \f(CRsestante qdepends\fR shows the dependencies recorded for installed packages, or, with \f(CR\-Q\fR, the installed packages depending on a name.
 .SH SYNOPSIS
@@ -49,6 +49,9 @@ print each dependency type as its own \f(CRTYPE="..."\fR block
 \f(CR\-q, \-\-quiet\fR
 with \f(CR\-Q\fR, print only the matching atoms; give twice to print only the package names
 .TP
+\f(CR\-R, \-\-resolve\fR
+resolve each dependency atom against the installed packages before printing
+.TP
 \f(CR\-C, \-\-nocolor\fR
 do not use color (output is never colored)
 .TP
@@ -63,9 +66,6 @@ print the usage line and exit
 needs the repository tree and is not implemented yet
 .TP
 \f(CR\-U, \-\-use\fR
-needs the repository tree and is not implemented yet
-.TP
-\f(CR\-R, \-\-resolve\fR
 needs the repository tree and is not implemented yet
 .SH EXAMPLES
 .RS
@@ -144,9 +144,14 @@ once for matching atoms only, twice for names only, as in Gentoo (unverified)
 accepted; output is never colored
 .RE
 .IP "\(bu" 4
-\f(CR\-t\fR, \f(CR\-U\fR, \f(CR\-R\fR \(em missing
+\f(CR\-t\fR, \f(CR\-U\fR \(em missing
 .RS
 rejected with \f(CRneeds the repository tree and is not implemented yet\fR (Gentoo behavior unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-R\fR, \f(CR\-\-resolve\fR \(em supported
+.RS
+atoms resolved against installed packages, display only, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
 \f(CR\-\-root\fR \(em different

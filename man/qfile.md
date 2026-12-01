@@ -8,7 +8,7 @@ given. It reads the installed-package database (VDB).
 ## SYNOPSIS
 
 ```
-usage: qfile [-S] [-d] [-v] [-q] [-F FORMAT] <filename>...  : list all pkgs owning files
+usage: qfile [-S] [-d] [-v] [-q] [-F FORMAT] [-o] [-x ATOM] <filename>...  : list all pkgs owning files
 ```
 
 ## DESCRIPTION
@@ -28,15 +28,16 @@ is `0` when some argument has an owner and `1` when none has.
 - `-d, --dir` — with a bare filename, also match directories
 - `-P, --skip-plibreg` — accepted for compatibility; currently has no effect
 - `-v, --verbose` — print full `category/package-version` names and, for symlinks, their targets (`-> target`)
-- `-q, --quiet` — print only the package name, without `: path`
+- `-q, --quiet` — print only the package name, without `: path`; with `-o`, print nothing (the exit status alone tells)
+- `-o, --orphans` — print each argument no installed package owns (as typed) instead of its owner; exit `1` when any is an orphan
+- `-x, --exclude ARG` — skip package `ARG` when listing orphans
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
 
-- `-o, --orphans` — list orphan files
-- `-x, --exclude ARG` — skip package `ARG` when listing orphans
+None: every flag the applet accepts is handled.
 
 ## EXAMPLES
 
@@ -63,7 +64,7 @@ app-shells/bash:0
 | `-S`, `--slots` | supported | appends the main slot only (`:0`), as in Gentoo |
 | `-R`, `--root-prefix` | different | accepted; currently has no effect (Gentoo trusts `$ROOT`-prefixed arguments, unverified) |
 | `-d`, `--dir` | supported | with a bare filename, also matches directories, as in Gentoo |
-| `-o`, `--orphans`, `-x`, `--exclude` | missing | rejected with `not implemented yet` (unverified) |
+| `-o`, `--orphans`, `-x`, `--exclude` | supported | orphan arguments printed as typed, one package skipped, as in Gentoo (unverified) |
 | `-P`, `--skip-plibreg` | different | accepted; currently has no effect (unverified) |
 | `-v`, `--verbose` | supported | full versions and symlink targets, as in Gentoo |
 | `-q`, `--quiet` | supported | package name only, as in Gentoo |

@@ -8,15 +8,16 @@ installed-package database (VDB).
 ## SYNOPSIS
 
 ```
-usage: qwhich -I [-d] [-p] <pkg>...  : find path to the installed pkg
+usage: qwhich -[Ibt] [-d] [-p] <pkg>...  : find path to pkg
 ```
 
 ## DESCRIPTION
 
-`qwhich` matches each argument against the installed packages and
-prints the path of the package's ebuild file inside the database. The
-`-I` flag is required: looking in the repository tree or the binpkgs
-instead is not implemented. `-d` prints the package directory rather
+`qwhich` matches each argument against the installed packages,
+the binpkgs, or the repository tree, and
+prints the path of the package's ebuild file inside the database. One
+location flag is required: `-I` for installed packages, `-b` for
+binpkgs under `$PKGDIR`, `-t` for the tree. `-d` prints the package directory rather
 than the ebuild file, and `-p` prints the package name instead of a
 path.
 
@@ -24,7 +25,9 @@ Exit status is `0` when a package matched and `1` when none did.
 
 ## OPTIONS
 
-- `-I, --vdb` — look in the installed-package database (required)
+- `-I, --vdb` — look in the installed-package database
+- `-b, --binpkg` — look in the binpkgs under `$PKGDIR`
+- `-t, --tree` — look in the repository tree
 - `-d, --dir` — print the package directory instead of the ebuild path
 - `-p, --pretty` — print the package name instead of a path
 - `-v, --verbose` — accepted for compatibility; currently changes nothing
@@ -35,8 +38,6 @@ Exit status is `0` when a package matched and `1` when none did.
 
 ## NOT YET IMPLEMENTED
 
-- `-b, --binpkg` — needs the repository layer and is not implemented yet
-- `-t, --tree` — needs the repository layer and is not implemented yet
 - `-R, --repo` — needs the repository layer and is not implemented yet
 - `-f, --first` — needs the repository layer and is not implemented yet
 - `-l, --latest` — needs the repository layer and is not implemented yet
@@ -66,12 +67,14 @@ app-shells/bash
 | Option | Status | Notes |
 | --- | --- | --- |
 | `-I` | supported | installed packages are reported, as in Gentoo (unverified) |
+| `-b`, `--binpkg` | supported | the file the package really is under `$PKGDIR`, as in Gentoo except on a gpkg tree (Gentoo rebuilds a `.tbz2` name there; unverified) |
+| `-t`, `--tree` | supported | ebuild paths in the tree, as in Gentoo (unverified) |
 | `-d`, `--dir` | supported | package directory, as in Gentoo (unverified) |
 | `-p`, `--pretty` | supported | package name, as in Gentoo (unverified) |
 | `-v`, `--verbose` | different | accepted; currently has no visible effect |
 | `-q`, `--quiet` | different | accepted; currently has no visible effect |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
-| `-b`, `-t`, `-R`, `-f`, `-l`, `-T`, `-A`, `-F` | missing | rejected with `needs the repository layer and is not implemented yet` (Gentoo behavior unverified) |
+| `-R`, `-f`, `-l`, `-T`, `-A`, `-F` | missing | rejected with `needs the repository layer and is not implemented yet` (Gentoo behavior unverified) |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 | `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |

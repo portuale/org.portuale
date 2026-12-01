@@ -8,7 +8,7 @@
 ## SYNOPSIS
 
 ```
-usage: genlop [-e] [-f LOGFILE]... [-g] [-l] [-r] [-s|-S] [-t] [-u] [-n] [--date DATE [--date DATE]] [category/package]...
+usage: genlop [-c] [-e] [-f LOGFILE]... [-g] [-i] [-l] [-p] [-q] [-r] [-s|-S] [-t] [-u] [-n] [--date DATE [--date DATE]] [category/package]...
 ```
 
 ## DESCRIPTION
@@ -20,7 +20,12 @@ time order. With `-l` it lists every merge, with `-u` every
 unmerge, with `-r` the syncs and git pulls instead, and with `-t`
 each merge is followed by how long it took. `--date` restricts the
 events to a date or range. `-s` matches package names
-case-insensitively, `-S` case-sensitively.
+case-insensitively, `-S` case-sensitively. `-c` reports the merge
+running now (sandbox processes under `<root>/proc` joined to the
+unfinished starts in the log), `-i` prints totals, the average and the
+installed ebuilds for the matching packages, `-p` predicts pending
+merges from the named arguments or piped `emerge -p` lines, and `-q`
+parses as a no-op (Gentoo queries a now-dead web service).
 
 Exit status is `0` when something was shown, `1` when nothing
 matched, and `2` for a usage error or an unreadable log.
@@ -36,6 +41,10 @@ matched, and `2` for a usage error or an unreadable log.
 - `-S` — match package names case-sensitively
 - `-t, --time` — also print how long each merge took
 - `-u, --unmerge` — list unmerges (with `-l`, both merges and unmerges)
+- `-c, --current` — show the merge running now instead of the log
+- `-i, --info` — totals, average merge time and installed ebuilds for the matching packages
+- `-p, --pretend` — predict pending merges from the arguments or piped `emerge -p` lines
+- `-q` — accepted for compatibility; changes nothing
 - `-n, --nocolor` — accepted for compatibility; output is never colored
 - `- --date DATE` — only events on this date (or between two dates); takes the date words off the command line
 - `-h, -?, --help` — print the usage line and exit
@@ -43,10 +52,7 @@ matched, and `2` for a usage error or an unreadable log.
 
 ## NOT YET IMPLEMENTED
 
-- `-c, --current` — rejected with `is not implemented yet` (Gentoo behavior unverified)
-- `-i, --info` — rejected with `is not implemented yet` (Gentoo behavior unverified)
-- `-p, --pretend` — rejected with `is not implemented yet` (Gentoo behavior unverified)
-- `-q` — rejected with `is not implemented yet` (Gentoo behavior unverified)
+None: every flag the applet accepts is handled.
 
 ## EXAMPLES
 
@@ -100,7 +106,10 @@ of events on this host.
 | `-g`, `--gmt` | supported | UTC times, as in Gentoo (unverified) |
 | `--date` | supported | restricts to a date or range, as in Gentoo (unverified) |
 | `-e`, `-n`, `--nocolor` | different | accepted; currently have no visible effect |
-| `-c`, `-i`, `-p`, `-q` | missing | rejected with `is not implemented yet` (Gentoo behavior unverified) |
+| `-c`, `--current` | supported | the merge running now, from `<root>/proc` and the log, as in Gentoo (unverified) |
+| `-i`, `--info` | supported | totals, average and installed ebuilds, as in Gentoo (unverified) |
+| `-p`, `--pretend` | supported | pending-merge prediction, as in Gentoo (unverified) |
+| `-q` | different | accepted; the Gentoo web query is dead, so it is a no-op |
 | `-v`, `--version` | supported | prints `genlop (sestante), behaviour of genlop 0.30.12`, as in Gentoo (unverified) |
 | `-h`, `-?`, `--help` | supported | prints the usage line, as in Gentoo |
 

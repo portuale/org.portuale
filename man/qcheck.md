@@ -8,7 +8,7 @@ recorded in the installed-package database (VDB).
 ## SYNOPSIS
 
 ```
-usage: qcheck [-s REGEX] [-A] [-B] [-H] [-T] [-v] [-F FORMAT] [pkgname]...  : verify installed files against CONTENTS
+usage: qcheck [-s REGEX] [-A] [-B] [-H] [-T] [-P] [-p] [-v] [-F FORMAT] [pkgname]...  : verify installed files against CONTENTS
 ```
 
 ## DESCRIPTION
@@ -32,6 +32,8 @@ rewrite `CONTENTS`.
 - `-H, --nohash` — skip the digest check
 - `-T, --nomtime` — skip the modification-time check
 - `-v, --verbose` — print full `category/package-version` names; give twice to also list each skipped path
+- `-P, --skip-protected` — skip paths under `$CONFIG_PROTECT` (minus `$CONFIG_PROTECT_MASK`)
+- `-p, --prelink` — undo `prelink` on ELF files before hashing (plain hash otherwise)
 - `-F, --format FORMAT` — accepted for compatibility; currently has no effect
 - `-q, --quiet` — accepted for compatibility; currently changes nothing
 - `-C, --nocolor` — do not use color (output is never colored)
@@ -40,8 +42,7 @@ rewrite `CONTENTS`.
 
 ## NOT YET IMPLEMENTED
 
-- `-P, --skip-protected` — needs the configuration layer and is not implemented yet
-- `-p, --prelink` — needs the configuration layer and is not implemented yet
+None: every flag the applet accepts is handled.
 
 ## EXAMPLES
 
@@ -80,7 +81,8 @@ The last example exits with status `2`.
 | `-q`, `--quiet` | different | accepted; currently has no visible effect |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
 | `-u` | different | Gentoo rewrites `CONTENTS`; sestante refuses with `would rewrite CONTENTS` |
-| `-P`, `-p` | missing | rejected with `needs the configuration layer and is not implemented yet` (Gentoo behavior unverified) |
+| `-P`, `--skip-protected` | supported | protected paths are skipped, as in Gentoo (unverified) |
+| `-p`, `--prelink` | supported | `prelink` undo before hashing, as in Gentoo (unverified) |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 | `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |

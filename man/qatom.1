@@ -1,10 +1,10 @@
-.TH QATOM 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH QATOM 1 "2026-12-01" "Portuale portage-3.0.83.0-345-g9da38b0a" "User Commands"
 .SH NAME
 \f(CRsestante qatom\fR splits package atoms into their parts: category, name, version, revision, slot, prefix and suffix. It reads no database.
 .SH SYNOPSIS
 .RS
 .nf
-usage: qatom [\-F FORMAT] [\-p] [\-q] [\-v] [\-C] <atom>...  : split atom strings
+usage: qatom [\-F FORMAT] [\-c|\-s|\-p|\-l] [\-q] [\-v] [\-C] <atom>...  : split atoms into their parts, compare or look up atoms
 .fi
 .RE
 .SH DESCRIPTION
@@ -18,6 +18,15 @@ print each atom with \f(CR%{X}\fR (\f(CR<unset>\fR when empty) and \f(CR%[X]\fR 
 .TP
 \f(CR\-p, \-\-print\fR
 print the canonical atom instead of its parts
+.TP
+\f(CR\-c\fR
+compare each atom pair, printing \f(CR!!!\fR, \f(CR!=\fR, \f(CR==\fR, \f(CR>\fR or \f(CR<\fR
+.TP
+\f(CR\-s\fR
+compare each atom pair as typed (no operand swap)
+.TP
+\f(CR\-l\fR
+look each atom up in the repository tree and print the matching ebuilds
 .TP
 \f(CR\-q, \-\-quiet\fR
 accepted for compatibility; currently changes nothing
@@ -34,15 +43,7 @@ accepted for compatibility; output is never colored
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-c\fR
-rejected as not implemented yet (no documented long form in the sestante help)
-.TP
-\f(CR\-s\fR
-rejected as not implemented yet (no documented long form in the sestante help)
-.TP
-\f(CR\-l\fR
-rejected as not implemented yet (no documented long form in the sestante help)
+None: every flag the applet accepts is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -97,9 +98,9 @@ accepted; currently has no visible effect (Gentoo elaborates the parts, unverifi
 accepted; output is never colored
 .RE
 .IP "\(bu" 4
-\f(CR\-c\fR, \f(CR\-s\fR, \f(CR\-l\fR \(em missing
+\f(CR\-c\fR, \f(CR\-s\fR, \f(CR\-l\fR \(em supported
 .RS
-rejected with \f(CRnot implemented yet\fR (Gentoo behavior unverified)
+pair comparison and tree lookup, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
 \f(CR\-\-root\fR \(em different

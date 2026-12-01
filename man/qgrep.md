@@ -8,16 +8,18 @@ pattern, like `grep` scoped to the installed set.
 ## SYNOPSIS
 
 ```
-usage: qgrep -J [-I] [-i] [-e|-x] [-N] [-c|-l|-L] [-s] [-S SKIP] [-B N] [-A N] [-R] [-v] [-q] <pattern> [pkgname]...  : grep installed ebuilds
+usage: qgrep [-J|-E] [-I] [-i] [-e|-x] [-N] [-c|-l|-L] [-s] [-S SKIP] [-B N] [-A N] [-R] [-v] [-q] <pattern> [pkgname]...  : grep ebuilds, installed ebuilds (-J) or eclasses (-E)
 ```
 
 ## DESCRIPTION
 
-`qgrep` scans the ebuild files of every installed package (or of the
-named packages) for the pattern and prints `path:line` hits. The
+`qgrep` scans ebuild files for the pattern and prints `path:line`
+hits. Without `-J` or `-E` the repository tree is searched (every
+ebuild of every configured repository); `-J` searches the ebuilds of
+installed packages instead, and `-E` searches each repository's
+eclass files. The
 pattern is a plain substring unless `-e` or `-x` asks for a regular
-expression. The `-J` flag is required: searching the repository tree
-instead is not implemented.
+expression.
 
 Output selection flags change what is printed: `-c` prints per-file
 hit counts, `-l` prints only the paths of files with a hit, `-L`
@@ -27,7 +29,8 @@ a line (or, with `-l`/`-L`, a file) was reported and `1` otherwise.
 
 ## OPTIONS
 
-- `-J, --installed` — search the ebuilds of installed packages (required)
+- `-J, --installed` — search the ebuilds of installed packages instead of the tree
+- `-E, --eclass` — search the eclass files of each repository instead of the tree
 - `-I, --invert-match` — report lines that do not match
 - `-i, --ignore-case` — match case-insensitively
 - `-e, --regexp` — treat the pattern as a regular expression
@@ -49,7 +52,7 @@ a line (or, with `-l`/`-L`, a file) was reported and `1` otherwise.
 
 ## NOT YET IMPLEMENTED
 
-- `-E, --eclass` — needs the repository tree and is not implemented yet
+None: every flag the applet accepts is handled.
 
 ## EXAMPLES
 
@@ -85,7 +88,7 @@ app-shells/bash-5.3_p20-r1:HOMEPAGE="https://tiswww.case.edu/php/chet/bash/basht
 | `-v`, `--verbose` | supported | line numbers once repeated, as in Gentoo (unverified) |
 | `-q`, `--quiet` | different | accepted; currently has no visible effect |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
-| `-E`, `--eclass` | missing | rejected with `needs the repository tree and is not implemented yet` (Gentoo behavior unverified) |
+| `-E`, `--eclass` | supported | eclass files are searched, as in Gentoo (unverified) |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 | `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |

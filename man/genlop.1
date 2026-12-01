@@ -1,14 +1,14 @@
-.TH GENLOP 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH GENLOP 1 "2026-12-01" "Portuale portage-3.0.83.0-352-gd1207da9" "User Commands"
 .SH NAME
 \f(CRgenlop\fR lists the merges, unmerges and syncs recorded in \f(CRemerge.log\fR.
 .SH SYNOPSIS
 .RS
 .nf
-usage: genlop [\-e] [\-f LOGFILE]... [\-g] [\-l] [\-r] [\-s|\-S] [\-t] [\-u] [\-n] [\-\-date DATE [\-\-date DATE]] [category/package]...
+usage: genlop [\-c] [\-e] [\-f LOGFILE]... [\-g] [\-i] [\-l] [\-p] [\-q] [\-r] [\-s|\-S] [\-t] [\-u] [\-n] [\-\-date DATE [\-\-date DATE]] [category/package]...
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRgenlop\fR parses the finished merge and unmerge operations in \f(CRemerge.log\fR (by default \f(CR<root>/var/log/emerge.log\fR, or the files named with \f(CR\-f\fR) and prints the events for the named packages in time order. With \f(CR\-l\fR it lists every merge, with \f(CR\-u\fR every unmerge, with \f(CR\-r\fR the syncs and git pulls instead, and with \f(CR\-t\fR each merge is followed by how long it took. \f(CR\-\-date\fR restricts the events to a date or range. \f(CR\-s\fR matches package names case\-insensitively, \f(CR\-S\fR case\-sensitively.
+\f(CRgenlop\fR parses the finished merge and unmerge operations in \f(CRemerge.log\fR (by default \f(CR<root>/var/log/emerge.log\fR, or the files named with \f(CR\-f\fR) and prints the events for the named packages in time order. With \f(CR\-l\fR it lists every merge, with \f(CR\-u\fR every unmerge, with \f(CR\-r\fR the syncs and git pulls instead, and with \f(CR\-t\fR each merge is followed by how long it took. \f(CR\-\-date\fR restricts the events to a date or range. \f(CR\-s\fR matches package names case\-insensitively, \f(CR\-S\fR case\-sensitively. \f(CR\-c\fR reports the merge running now (sandbox processes under \f(CR<root>/proc\fR joined to the unfinished starts in the log), \f(CR\-i\fR prints totals, the average and the installed ebuilds for the matching packages, \f(CR\-p\fR predicts pending merges from the named arguments or piped \f(CRemerge \-p\fR lines, and \f(CR\-q\fR parses as a no\-op (Gentoo queries a now\-dead web service).
 .LP
 Exit status is \f(CR0\fR when something was shown, \f(CR1\fR when nothing matched, and \f(CR2\fR for a usage error or an unreadable log.
 .SH OPTIONS
@@ -40,6 +40,18 @@ also print how long each merge took
 \f(CR\-u, \-\-unmerge\fR
 list unmerges (with \f(CR\-l\fR, both merges and unmerges)
 .TP
+\f(CR\-c, \-\-current\fR
+show the merge running now instead of the log
+.TP
+\f(CR\-i, \-\-info\fR
+totals, average merge time and installed ebuilds for the matching packages
+.TP
+\f(CR\-p, \-\-pretend\fR
+predict pending merges from the arguments or piped \f(CRemerge \-p\fR lines
+.TP
+\f(CR\-q\fR
+accepted for compatibility; changes nothing
+.TP
 \f(CR\-n, \-\-nocolor\fR
 accepted for compatibility; output is never colored
 .TP
@@ -52,18 +64,7 @@ print the usage line and exit
 \f(CR\-v, \-\-version\fR
 print the version line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-c, \-\-current\fR
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
-.TP
-\f(CR\-i, \-\-info\fR
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
-.TP
-\f(CR\-p, \-\-pretend\fR
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
-.TP
-\f(CR\-q\fR
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+None: every flag the applet accepts is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -150,9 +151,24 @@ restricts to a date or range, as in Gentoo (unverified)
 accepted; currently have no visible effect
 .RE
 .IP "\(bu" 4
-\f(CR\-c\fR, \f(CR\-i\fR, \f(CR\-p\fR, \f(CR\-q\fR \(em missing
+\f(CR\-c\fR, \f(CR\-\-current\fR \(em supported
 .RS
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+the merge running now, from \f(CR<root>/proc\fR and the log, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-i\fR, \f(CR\-\-info\fR \(em supported
+.RS
+totals, average and installed ebuilds, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-p\fR, \f(CR\-\-pretend\fR \(em supported
+.RS
+pending\-merge prediction, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-q\fR \(em different
+.RS
+accepted; the Gentoo web query is dead, so it is a no\-op
 .RE
 .IP "\(bu" 4
 \f(CR\-v\fR, \f(CR\-\-version\fR \(em supported

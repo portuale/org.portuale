@@ -49,7 +49,7 @@ commands: verify [-s] [-k] [-K KEYS] [-P] [-x] [--require-secure-hashes] [PATH..
 create|update [-p PROFILE] [-H HASHES] [-s [-k KEY]] [-S] [-c N] [-f] [-t] [-i] [-x] [PATH...]
 gpg-wrap is not implemented</code></pre>
 <h2 id="description">DESCRIPTION</h2>
-<p><code>gemato</code> works on Gentoo Manifest trees: <code>verify</code> checks every file under each <code>PATH</code> (default <code>.</code>) against its Manifest, <code>hash</code> prints a Manifest line per file, <code>openpgp-verify</code> checks clear-signed files and detached signatures, and <code>create</code> writes fresh Manifests while <code>update</code> refreshes them in place. A missing top-level Manifest fails verification; tampered files are listed with the expected and actual digests.</p>
+<p><code>gemato</code> works on Gentoo Manifest trees: <code>verify</code> checks every file under each <code>PATH</code> (default <code>.</code>) against its Manifest, <code>hash</code> prints a Manifest line per file, <code>openpgp-verify</code> checks clear-signed files and detached signatures, and <code>create</code> writes fresh Manifests while <code>update</code> refreshes them in place. A missing top-level Manifest fails verification; tampered files are listed with the expected and actual digests. A <code>TIMESTAMP</code> line must be UTC <code>YYYY-MM-DDTHH:MM:SSZ</code> (anything else fails verification), and a signed nested Manifest verifies like the top one.</p>
 <p>The subcommands, each with its own flags and one example:</p>
 <h3 id="verify">verify</h3>
 <p>Checks the files under each <code>PATH</code> against the Manifests above them. Without a <code>PATH</code> the current directory is checked.</p>

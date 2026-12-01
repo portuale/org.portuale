@@ -1,10 +1,10 @@
-.TH QFILE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH QFILE 1 "2026-12-01" "Portuale portage-3.0.83.0-345-g9da38b0a" "User Commands"
 .SH NAME
 \f(CRqfile\fR prints the installed package that owns each file or bare filename given. It reads the installed\-package database (VDB).
 .SH SYNOPSIS
 .RS
 .nf
-usage: qfile [\-S] [\-d] [\-v] [\-q] [\-F FORMAT] <filename>...  : list all pkgs owning files
+usage: qfile [\-S] [\-d] [\-v] [\-q] [\-F FORMAT] [\-o] [\-x ATOM] <filename>...  : list all pkgs owning files
 .fi
 .RE
 .SH DESCRIPTION
@@ -30,7 +30,13 @@ accepted for compatibility; currently has no effect
 print full \f(CRcategory/package\-version\fR names and, for symlinks, their targets (\f(CR\-> target\fR)
 .TP
 \f(CR\-q, \-\-quiet\fR
-print only the package name, without \f(CR: path\fR
+print only the package name, without \f(CR: path\fR; with \f(CR\-o\fR, print nothing (the exit status alone tells)
+.TP
+\f(CR\-o, \-\-orphans\fR
+print each argument no installed package owns (as typed) instead of its owner; exit \f(CR1\fR when any is an orphan
+.TP
+\f(CR\-x, \-\-exclude ARG\fR
+skip package \f(CRARG\fR when listing orphans
 .TP
 \f(CR\-C, \-\-nocolor\fR
 do not use color (output is never colored)
@@ -41,12 +47,7 @@ accepted for compatibility; output is never colored
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-o, \-\-orphans\fR
-list orphan files
-.TP
-\f(CR\-x, \-\-exclude ARG\fR
-skip package \f(CRARG\fR when listing orphans
+None: every flag the applet accepts is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -88,9 +89,9 @@ accepted; currently has no effect (Gentoo trusts \f(CR$ROOT\fR\-prefixed argumen
 with a bare filename, also matches directories, as in Gentoo
 .RE
 .IP "\(bu" 4
-\f(CR\-o\fR, \f(CR\-\-orphans\fR, \f(CR\-x\fR, \f(CR\-\-exclude\fR \(em missing
+\f(CR\-o\fR, \f(CR\-\-orphans\fR, \f(CR\-x\fR, \f(CR\-\-exclude\fR \(em supported
 .RS
-rejected with \f(CRnot implemented yet\fR (unverified)
+orphan arguments printed as typed, one package skipped, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
 \f(CR\-P\fR, \f(CR\-\-skip\-plibreg\fR \(em different

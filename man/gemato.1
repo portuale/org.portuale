@@ -1,4 +1,4 @@
-.TH GEMATO 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH GEMATO 1 "2026-12-01" "Portuale portage-3.0.83.0-352-gd1207da9" "User Commands"
 .SH NAME
 \f(CRgemato\fR verifies a full\-tree Manifest, hashes files, checks OpenPGP signatures, and creates and updates Manifest trees. \f(CRgpg\-wrap\fR is refused.
 .SH SYNOPSIS
@@ -14,7 +14,7 @@ gpg\-wrap is not implemented
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRgemato\fR works on Gentoo Manifest trees: \f(CRverify\fR checks every file under each \f(CRPATH\fR (default \f(CR.\fR) against its Manifest, \f(CRhash\fR prints a Manifest line per file, \f(CRopenpgp\-verify\fR checks clear\-signed files and detached signatures, and \f(CRcreate\fR writes fresh Manifests while \f(CRupdate\fR refreshes them in place. A missing top\-level Manifest fails verification; tampered files are listed with the expected and actual digests.
+\f(CRgemato\fR works on Gentoo Manifest trees: \f(CRverify\fR checks every file under each \f(CRPATH\fR (default \f(CR.\fR) against its Manifest, \f(CRhash\fR prints a Manifest line per file, \f(CRopenpgp\-verify\fR checks clear\-signed files and detached signatures, and \f(CRcreate\fR writes fresh Manifests while \f(CRupdate\fR refreshes them in place. A missing top\-level Manifest fails verification; tampered files are listed with the expected and actual digests. A \f(CRTIMESTAMP\fR line must be UTC \f(CRYYYY\-MM\-DDTHH:MM:SSZ\fR (anything else fails verification), and a signed nested Manifest verifies like the top one.
 .LP
 The subcommands, each with its own flags and one example:
 .SS verify

@@ -1,16 +1,17 @@
-.TH EUSE 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH EUSE 1 "2026-12-01" "Portuale portage-3.0.83.0-352-gd1207da9" "User Commands"
 .SH NAME
-\f(CReuse\fR describes USE flags, lists the installed packages using them, or shows the active ones. It never writes configuration files.
+\f(CReuse\fR describes USE flags, lists the installed packages using them, shows the active ones, or edits the \f(CRUSE\fR settings in \f(CRmake.conf\fR and \f(CRpackage.use\fR.
 .SH SYNOPSIS
 .RS
 .nf
 usage: euse [\-g|\-l] \-i|\-I|\-a [flag...]  : describe USE flags (\-i), with the installed packages that use them (\-I), or show the active ones (\-a)
+       euse [\-p PKG] \-E|\-D|\-R|\-P [flag...] [\-\-pretend]  : edit USE settings (globally, or for PKG in package.use)
 .fi
 .RE
 .SH DESCRIPTION
 \f(CReuse\fR reads the global and local USE flag descriptions from the repository and the active settings from the root. Exactly one mode is required: \f(CR\-i\fR describes each named flag, \f(CR\-I\fR adds the installed packages whose recorded \f(CRIUSE\fR has the flag, and \f(CR\-a\fR prints the active setting of each named flag. \f(CR\-g\fR and \f(CR\-l\fR restrict the descriptions to global or local ones; by default both are shown.
 .LP
-The forms that would edit \f(CRmake.conf\fR or \f(CRpackage.use\fR are refused: this tool only reads, never writes. Exit status is \f(CR0\fR when something was shown, \f(CR1\fR when nothing matched, and \f(CR2\fR for a usage error or an unreadable database.
+The editing forms change \f(CRUSE\fR settings: \f(CR\-E\fR adds flags, \f(CR\-D\fR records \f(CR\-flag\fR, \f(CR\-R\fR/\f(CR\-P\fR drop both signs, globally in \f(CRmake.conf\fR (a file or a \f(CRmake.conf/\fR directory, the last file holding \f(CRUSE\fR or a new \f(CRmake.conf/euse\fR entry) or, with \f(CR\-p PKG\fR, in \f(CRpackage.use\fR (a file or a \f(CRpackage.use/\fR directory). Writes are atomic (temporary file plus rename) below \f(CR\-\-root\fR, symlinks escaping the root are refused, nothing prompts, and \f(CR\-\-pretend\fR prints the plan without writing. Exit status is \f(CR0\fR when something was shown or written, \f(CR1\fR when nothing matched, and \f(CR2\fR for a usage error or an unreadable database.
 .SH OPTIONS
 .TP
 \f(CR\-i, \-\-info\fR
@@ -31,27 +32,31 @@ only local flag descriptions
 \f(CR\-v\fR
 accepted for compatibility; currently changes nothing
 .TP
+\f(CR\-E, \-\-enable FLAG...\fR
+add each flag to \f(CRUSE\fR (globally, or for \f(CR\-p PKG\fR in \f(CRpackage.use\fR)
+.TP
+\f(CR\-D, \-\-disable FLAG...\fR
+record \f(CR\-flag\fR in \f(CRUSE\fR (globally, or for \f(CR\-p PKG\fR)
+.TP
+\f(CR\-R, \-\-remove FLAG...\fR
+drop both signs of each flag from \f(CRUSE\fR (globally, or for \f(CR\-p PKG\fR)
+.TP
+\f(CR\-P, \-\-prune FLAG...\fR
+same as \f(CR\-R\fR
+.TP
+\f(CR\-p, \-\-package PKG\fR
+edit \f(CRpackage.use\fR for \f(CRPKG\fR instead of the global \f(CRUSE\fR
+.TP
+\f(CR\-\-pretend\fR
+print the planned edits without writing anything
+.TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .TP
 \f(CR\-V, \-\-version\fR
 print the version and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-E, \-\-enable\fR
-refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
-.TP
-\f(CR\-D, \-\-disable\fR
-refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
-.TP
-\f(CR\-R, \-\-remove\fR
-refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
-.TP
-\f(CR\-P, \-\-prune\fR
-refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
-.TP
-\f(CR\-p, \-\-package\fR
-refused: this tool does not edit \f(CRmake.conf\fR or \f(CRpackage.use\fR
+None: every flag the applet accepts is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -87,12 +92,12 @@ readline            [+  D   ]
 .RE
 .RS
 .nf
-$ sestante euse \-E readline
-euse: this tool does not edit make.conf or package.use; edit them by hand
+$ sestante euse \-E acl \-\-pretend
+would write /etc/portage/make.conf: USE="acl"
 .fi
 .RE
 .LP
-The last example exits with status \f(CR2\fR.
+The last example exits with status \f(CR0\fR and writes nothing.
 .SH DIFFERENCES FROM GENTOO
 .IP "\(bu" 4
 \f(CR\-i\fR, \f(CR\-\-info\fR \(em supported
@@ -120,9 +125,9 @@ restrict to global or local descriptions, as in Gentoo (unverified)
 accepted; currently has no visible effect
 .RE
 .IP "\(bu" 4
-\f(CR\-E\fR, \f(CR\-D\fR, \f(CR\-R\fR, \f(CR\-P\fR, \f(CR\-p\fR \(em different
+\f(CR\-E\fR, \f(CR\-D\fR, \f(CR\-R\fR, \f(CR\-P\fR, \f(CR\-p\fR, \f(CR\-\-pretend\fR \(em supported
 .RS
-Gentoo edits configuration files; sestante refuses and never writes
+edits \f(CRUSE\fR in \f(CRmake.conf\fR/\f(CRpackage.use\fR (file or directory shape), atomic below \f(CR\-\-root\fR; \f(CR\-\-pretend\fR is a dry run
 .RE
 .IP "\(bu" 4
 \f(CR\-h\fR, \f(CR\-\-help\fR \(em supported

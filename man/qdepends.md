@@ -40,6 +40,7 @@ Exit status is `0` when a package matched and `1` when none did.
 - `-F, --format FORMAT` — print the package label with `%{X}`/`<unset>` and `%[X]` placeholders instead of `category/package-version`
 - `-v, --verbose` — print each dependency type as its own `TYPE="..."` block
 - `-q, --quiet` — with `-Q`, print only the matching atoms; give twice to print only the package names
+- `-R, --resolve` — resolve each dependency atom against the installed packages before printing
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
 - `-h, --help` — print the usage line and exit
@@ -48,7 +49,6 @@ Exit status is `0` when a package matched and `1` when none did.
 
 - `-t, --tree` — needs the repository tree and is not implemented yet
 - `-U, --use` — needs the repository tree and is not implemented yet
-- `-R, --resolve` — needs the repository tree and is not implemented yet
 
 ## EXAMPLES
 
@@ -95,7 +95,8 @@ x11-misc/xdg-utils-1.2.1-r11: app-alternatives/awk
 | `-v`, `--verbose` | supported | per-type `TYPE="..."` blocks, as in Gentoo (unverified) |
 | `-q`, `--quiet` | supported | once for matching atoms only, twice for names only, as in Gentoo (unverified) |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
-| `-t`, `-U`, `-R` | missing | rejected with `needs the repository tree and is not implemented yet` (Gentoo behavior unverified) |
+| `-t`, `-U` | missing | rejected with `needs the repository tree and is not implemented yet` (Gentoo behavior unverified) |
+| `-R`, `--resolve` | supported | atoms resolved against installed packages, display only, as in Gentoo (unverified) |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 | `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |

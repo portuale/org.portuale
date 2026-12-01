@@ -7,16 +7,19 @@
 ## SYNOPSIS
 
 ```
-usage: quse -I [-e] [-p ATOM] [-R] [-v] <useflag>...  : find installed pkgs using useflags
+usage: quse [-a] [-e] [-L] [-D] [-I] [-p ATOM] [-R] [-F FORMAT] [-v] [-q] <useflag>... : find pkgs using useflags
 ```
 
 ## DESCRIPTION
 
 `quse` reads the `IUSE` of every installed package from the
-installed-package database (VDB) and prints the packages using any of
+installed-package database (VDB), or of every ebuild in the
+repository tree without `-I`, and prints the packages using any of
 the named flags, each with its full flag list (`+` marks an enabled
-flag). The `-I` flag is required: searching the repository tree instead
-is not implemented. `-e` matches the whole flag name exactly, `-p`
+flag). `-a` lists every ebuild (or every installed package with
+`-I`) instead of matching flags, `-L` matches `LICENSE` instead of
+`IUSE`, `-D` prints flag descriptions from the profile files, and
+`-F` formats rows with atom placeholders. `-e` matches the whole flag name exactly, `-p`
 restricts the search to packages matching the atom, and `-R` appends
 the repository.
 
@@ -24,7 +27,11 @@ Exit status is `0` when a package has the flag and `1` when none does.
 
 ## OPTIONS
 
-- `-I, --installed` — search installed packages (required)
+- `-I, --installed` — search installed packages instead of the tree
+- `-a, --all` — list every ebuild (or every installed package with `-I`) instead of matching flags
+- `-L, --license` — match `LICENSE` instead of `IUSE`
+- `-D, --describe` — print flag descriptions from the profile files
+- `-F, --format FORMAT` — format rows with atom `%[X]`/`%{X}` placeholders
 - `-e, --exact` — match the whole flag name exactly instead of a substring
 - `-p, --package ATOM` — only consider packages matching `ATOM`
 - `-R, --repo` — append the repository (`::gentoo`)
@@ -36,10 +43,7 @@ Exit status is `0` when a package has the flag and `1` when none does.
 
 ## NOT YET IMPLEMENTED
 
-- `-a, --all` — needs the repository tree and is not implemented yet
-- `-L, --license` — needs the repository tree and is not implemented yet
-- `-D, --describe` — needs the repository tree and is not implemented yet
-- `-F, --format` — needs the repository tree and is not implemented yet
+None: every flag the applet accepts is handled.
 
 ## EXAMPLES
 
@@ -70,7 +74,7 @@ The last example prints nothing and exits with status `1`.
 | `-v`, `--verbose` | supported | full versions, as in Gentoo (unverified) |
 | `-q`, `--quiet` | different | accepted; currently has no visible effect |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
-| `-a`, `-L`, `-D`, `-F` | missing | rejected with `needs the repository tree and is not implemented yet` (Gentoo behavior unverified) |
+| `-a`, `-L`, `-D`, `-F` | supported | tree search, license matching, descriptions and formatting, as in Gentoo (unverified) |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 | `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |

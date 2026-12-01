@@ -1,20 +1,26 @@
-.TH QWHICH 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH QWHICH 1 "2026-12-01" "Portuale portage-3.0.83.0-345-g9da38b0a" "User Commands"
 .SH NAME
 \f(CRsestante qwhich\fR prints where an installed package lives in the installed\-package database (VDB).
 .SH SYNOPSIS
 .RS
 .nf
-usage: qwhich \-I [\-d] [\-p] <pkg>...  : find path to the installed pkg
+usage: qwhich \-[Ibt] [\-d] [\-p] <pkg>...  : find path to pkg
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRqwhich\fR matches each argument against the installed packages and prints the path of the package's ebuild file inside the database. The \f(CR\-I\fR flag is required: looking in the repository tree or the binpkgs instead is not implemented. \f(CR\-d\fR prints the package directory rather than the ebuild file, and \f(CR\-p\fR prints the package name instead of a path.
+\f(CRqwhich\fR matches each argument against the installed packages, the binpkgs, or the repository tree, and prints the path of the package's ebuild file inside the database. One location flag is required: \f(CR\-I\fR for installed packages, \f(CR\-b\fR for binpkgs under \f(CR$PKGDIR\fR, \f(CR\-t\fR for the tree. \f(CR\-d\fR prints the package directory rather than the ebuild file, and \f(CR\-p\fR prints the package name instead of a path.
 .LP
 Exit status is \f(CR0\fR when a package matched and \f(CR1\fR when none did.
 .SH OPTIONS
 .TP
 \f(CR\-I, \-\-vdb\fR
-look in the installed\-package database (required)
+look in the installed\-package database
+.TP
+\f(CR\-b, \-\-binpkg\fR
+look in the binpkgs under \f(CR$PKGDIR\fR
+.TP
+\f(CR\-t, \-\-tree\fR
+look in the repository tree
 .TP
 \f(CR\-d, \-\-dir\fR
 print the package directory instead of the ebuild path
@@ -37,12 +43,6 @@ accepted for compatibility; output is never colored
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-b, \-\-binpkg\fR
-needs the repository layer and is not implemented yet
-.TP
-\f(CR\-t, \-\-tree\fR
-needs the repository layer and is not implemented yet
 .TP
 \f(CR\-R, \-\-repo\fR
 needs the repository layer and is not implemented yet
@@ -87,6 +87,16 @@ app\-shells/bash
 installed packages are reported, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
+\f(CR\-b\fR, \f(CR\-\-binpkg\fR \(em supported
+.RS
+the file the package really is under \f(CR$PKGDIR\fR, as in Gentoo except on a gpkg tree (Gentoo rebuilds a \f(CR.tbz2\fR name there; unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-t\fR, \f(CR\-\-tree\fR \(em supported
+.RS
+ebuild paths in the tree, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
 \f(CR\-d\fR, \f(CR\-\-dir\fR \(em supported
 .RS
 package directory, as in Gentoo (unverified)
@@ -112,7 +122,7 @@ accepted; currently has no visible effect
 accepted; output is never colored
 .RE
 .IP "\(bu" 4
-\f(CR\-b\fR, \f(CR\-t\fR, \f(CR\-R\fR, \f(CR\-f\fR, \f(CR\-l\fR, \f(CR\-T\fR, \f(CR\-A\fR, \f(CR\-F\fR \(em missing
+\f(CR\-R\fR, \f(CR\-f\fR, \f(CR\-l\fR, \f(CR\-T\fR, \f(CR\-A\fR, \f(CR\-F\fR \(em missing
 .RS
 rejected with \f(CRneeds the repository layer and is not implemented yet\fR (Gentoo behavior unverified)
 .RE

@@ -31,6 +31,10 @@ Debug paths under `/usr/lib/debug` and `/usr/src/debug` stay hidden unless
 - `-s, --sym` — only show symlinks
 - `-v, --verbose` — with `-I`, report full `category/package-version` names
 - `-q, --quiet` — accepted for compatibility; currently changes nothing
+- `-U, --umap` — with `-I`, append the `USE` flags in use (`IUSE` ∩ active `USE`), disabled ones `-`-prefixed with `-v`
+- `-c, --columns` — with `-I`, print columns: `CAT PN[-PVR] ` plus one trailing-space column per option
+- `-m, --masks` — accepted for compatibility; profile-mask filtering needs `-t` and changes nothing with `-I`
+- `-F, --format ARG` — with `-I`, print each match with `%{CATEGORY|PN|PV|PR|PVR|PF|P|SLOT|SUBSLOT|REPO}` placeholders
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
 - `--showdebug` — also list files under `/usr/lib/debug` and `/usr/src/debug`
@@ -40,10 +44,6 @@ Debug paths under `/usr/lib/debug` and `/usr/src/debug` stay hidden unless
 
 - `-k, --binpkgs` — use binpkgs instead of installed packages
 - `-t, --tree` — use available packages in the tree instead of installed ones
-- `-U, --umap` — display installed packages with the flags used
-- `-c, --columns` — display column view
-- `-m, --masks` — exclude matches masked by profiles
-- `-F, --format ARG` — print each match with the given format string
 - `-D` — rejected as not implemented (no documented long form in the Gentoo help)
 
 ## EXAMPLES
@@ -78,8 +78,11 @@ $ sestante qlist -s app-shells/bash
 | `-v`, `--verbose` | different | full versions with `-I`; no effect on file listings (Gentoo file-mode elaboration unverified) |
 | `-q`, `--quiet` | different | accepted; currently no visible effect |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
-| `-k`, `-t`, `-U`, `-c`, `-m` | missing | rejected with `not implemented yet` (Gentoo behavior unverified) |
-| `-F`, `--format` | missing | rejected with `not implemented yet`; Gentoo renders `%{X}` placeholders in `-I` mode (`-F '%{PN}'` prints `bash`) |
+| `-k`, `-t` | missing | rejected with `not implemented yet` (Gentoo behavior unverified) |
+| `-U`, `--umap` | supported | `USE` flags in use appended, as in Gentoo (unverified) |
+| `-c`, `--columns` | supported | column view, as in Gentoo (unverified) |
+| `-m`, `--masks` | different | accepted; no visible effect without `-t` |
+| `-F`, `--format` | supported | `%{X}` placeholders in `-I` mode, as in Gentoo (unverified) |
 | `-D` | different | Gentoo prints its usage text; sestante rejects `-D` with `not implemented yet` |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |

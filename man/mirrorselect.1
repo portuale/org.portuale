@@ -1,14 +1,14 @@
-.TH MIRRORSELECT 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH MIRRORSELECT 1 "2026-12-01" "Portuale portage-3.0.83.0-352-gd1207da9" "User Commands"
 .SH NAME
 \f(CRsestante mirrorselect\fR downloads a test file from candidate mirrors, ranks them by speed, and prints the best \f(CRGENTOO_MIRRORS\fR line, optionally writing it to \f(CRmake.conf\fR.
 .SH SYNOPSIS
 .RS
 .nf
-usage: mirrorselect \-m FILE [\-s N] [\-b BYTES] [\-t SECONDS] [\-D] [\-H|\-F] [\-c COUNTRY] [\-R REGION] [\-o] [\-w] [\-q]
+usage: mirrorselect \-m FILE [\-s N] [\-b BYTES] [\-t SECONDS] [\-D] [\-H|\-F] [\-c COUNTRY] [\-R REGION] [\-o] [\-w] [\-q] [\-r]
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRmirrorselect\fR reads the mirror list from \f(CR\-m\fR (required), fetches a probe of \f(CR\-b\fR bytes from up to \f(CR\-s\fR servers with a \f(CR\-t\fR second timeout each, and prints the winners as a \f(CRGENTOO_MIRRORS\fR line. \f(CR\-H\fR keeps only HTTP mirrors, \f(CR\-F\fR only FTP ones; \f(CR\-D\fR does a deep (slower, full\-file) test. \f(CR\-o\fR prints the line only, while \f(CR\-w\fR appends it to \f(CRmake.conf\fR under the root (refusing symlinks that escape the root).
+\f(CRmirrorselect\fR reads the mirror list from \f(CR\-m\fR (required), fetches a probe of \f(CR\-b\fR bytes from up to \f(CR\-s\fR servers with a \f(CR\-t\fR second timeout each, and prints the winners as a \f(CRGENTOO_MIRRORS\fR line. \f(CR\-H\fR keeps only HTTP mirrors, \f(CR\-F\fR only FTP ones; \f(CR\-D\fR does a deep (slower, full\-file) test. \f(CR\-o\fR prints the line only, while \f(CR\-w\fR appends it to \f(CRmake.conf\fR under the root (refusing symlinks that escape the root). With \f(CR\-r\fR only \f(CRrsync://\fR mirrors are ranked and the fastest is printed as a \f(CRsync\-uri = rsync://...\fR line; \f(CR\-r \-o\fR writes that line into \f(CR<root>/etc/portage/repos.conf/gentoo.conf\fR instead.
 .LP
 Exit status is \f(CR0\fR when a mirror was chosen, \f(CR1\fR when none answered, and \f(CR2\fR for a usage error.
 .SH OPTIONS
@@ -41,19 +41,16 @@ only mirrors in \f(CRCOUNTRY\fR
 only mirrors in \f(CRREGION\fR
 .TP
 \f(CR\-o, \-\-output\fR
-print the \f(CRGENTOO_MIRRORS\fR line only
+print the chosen line only (\f(CRGENTOO_MIRRORS\fR, or \f(CRsync\-uri\fR with \f(CR\-r\fR)
 .TP
-\f(CR\-w, \-\-write\fR
-append the line to \f(CRmake.conf\fR
+\f(CR\-r, \-\-rsync\fR
+rank only \f(CRrsync://\fR mirrors and print the fastest \f(CRsync\-uri\fR line (with \f(CR\-o\fR, write it to \f(CRrepos.conf/gentoo.conf\fR)
 .TP
 \f(CR\-q, \-\-quiet\fR
 print less
 .TP
 \f(CR\-i, \-\-interactive\fR
 accepted for compatibility; the ranking is printed, nothing is asked
-.TP
-\f(CR\-r, \-\-rsync\fR
-accepted for compatibility; rsync mirrors are listed, nothing else changes
 .TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
@@ -63,7 +60,7 @@ None: every flag the applet accepts is handled.
 .RS
 .nf
 $ sestante mirrorselect \-\-help
-usage: mirrorselect \-m FILE [\-s N] [\-b BYTES] [\-t SECONDS] [\-D] [\-H|\-F] [\-c COUNTRY] [\-R REGION] [\-o] [\-w] [\-q]
+usage: mirrorselect \-m FILE [\-s N] [\-b BYTES] [\-t SECONDS] [\-D] [\-H|\-F] [\-c COUNTRY] [\-R REGION] [\-o] [\-w] [\-q] [\-r]
 .fi
 .RE
 .RS
@@ -94,9 +91,14 @@ country and region filter, as in Gentoo (unverified)
 print only, or append to \f(CRmake.conf\fR, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-\f(CR\-i\fR, \f(CR\-r\fR \(em different
+\f(CR\-i\fR \(em different
 .RS
-accepted; no interactive or rsync handling beyond listing
+accepted; the ranking is printed, nothing is asked
+.RE
+.IP "\(bu" 4
+\f(CR\-r\fR \(em supported
+.RS
+ranks \f(CRrsync://\fR mirrors, prints (or with \f(CR\-o\fR writes) the fastest \f(CRsync\-uri\fR
 .RE
 .IP "\(bu" 4
 \f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
