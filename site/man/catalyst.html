@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>catalyst(1) — check a stage spec file, show config, print the plan · portuale</title>
-  <meta name="description" content="Manual page for catalyst (1): check a stage spec file, show config, print the plan">
+  <title>catalyst(1) — check specs, plan builds and run stage steps · portuale</title>
+  <meta name="description" content="Manual page for catalyst (1): check specs, plan builds and run stage steps">
   <link rel="canonical" href="https://portuale.org/man/catalyst.html">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/style.css">
@@ -37,39 +37,68 @@
   <main id="main" data-man-search data-man-name="catalyst">
     <div class="container">
       <p class="man-generated">Generated from <code>man/catalyst.md</code>. <a href="/man.html">All man pages</a>.</p>
-      <h1>catalyst(1) — check a stage spec file, show config, print the plan</h1>
+      <h1>catalyst(1) — check specs, plan builds and run stage steps</h1>
 <h2 id="name">NAME</h2>
-<p><code>sestante catalyst</code> checks a stage spec file, shows the catalyst configuration, or prints the build plan. It never builds: this applet only checks, shows and plans.</p>
+<p><code>sestante catalyst</code> checks a stage spec file, shows the catalyst configuration, prints the build plan, explains a target, makes a repository snapshot, and runs the prepare, setup, run and finish steps of a stage build. Purging, fetching and entering the chroot are refused.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<pre><code>usage: catalyst [-f SPEC] [--check] [--show-config] [--plan] [-c CONF] [-C key=value]... [-d] [-v] [-V]</code></pre>
+<pre><code>usage: catalyst [-f SPEC] [--check] [--show-config] [--plan] [--explain TARGET] [-s TREEISH [--repo-uri URI]] [--prepare [--no-root-check]] [--setup] [--run [--builder-dir DIR]] [--finish [--no-root-check]] [-c CONF]... [--versioned-cachedir] [-V]</code></pre>
 <h2 id="description">DESCRIPTION</h2>
-<p><code>catalyst</code> works in three read-only modes. <code>--check</code> validates the stage spec (<code>-f</code> is required with it) and reports every problem with its key, line and kind. <code>--show-config</code> prints the effective <code>catalyst.conf</code> with <code>-c</code> and <code>-C</code> applied. <code>--plan</code> prints the build steps the spec would run. Asking for anything else — including a bare <code>-f SPEC</code> — is refused with <code>is not done</code>.</p>
-<p>Exit status is <code>0</code> when the check is clean (or the show/plan printed) and <code>2</code> for a usage error or a refused action.</p>
+<p><code>catalyst</code> follows catalyst 4.2.0. <code>--check</code> validates the stage spec (<code>-f</code> is required with it) and reports every problem with its key, line and kind. <code>--show-config</code> prints the effective <code>catalyst.conf</code> with every <code>-c</code> applied. <code>--plan</code> prints the directories and files a run of the spec would use. <code>--explain TARGET</code> prints the steps catalyst runs for <code>TARGET</code> in order: <code>snapshot</code>, <code>stage1</code>, <code>stage2</code>, <code>stage3</code>, <code>stage4</code>, <code>embedded</code>, <code>livecd-stage1</code>, <code>livecd-stage2</code>, <code>diskimage-stage1</code>, <code>diskimage-stage2</code> or <code>netboot</code>.</p>
+<p><code>-s TREEISH</code> makes a SquashFS snapshot of the ebuild repository, as the <code>snapshot</code> target does: it clones the repository bare (or fetches into it), checks the signature when <code>repo_openpgp_key_path</code> is set, and pipes <code>git archive</code> into <code>tar2sqfs</code>. <code>--repo-uri URI</code> selects where <code>stable</code> clones from. Only below <code>storedir</code> is written; no root and no chroot is needed.</p>
+<p><code>--prepare</code> runs the first four steps of a stage build (<code>unpack</code>, <code>config_profile_link</code>, <code>setup_confdir</code>, <code>process_repos</code>): it unpacks the seed into the chroot directory and writes the profile link and the repository configuration there. It mounts nothing, enters no chroot and runs no package manager. <code>--setup</code> binds the host directories and file systems into the chroot in a private mount namespace and writes <code>make.conf</code>, <code>resolv.conf</code>, <code>hosts</code> and the rest, then stops; no mount outlives the run and nothing is built. <code>--run</code> copies the <code>portuale</code> and <code>sestante</code> builders into the chroot and performs the <code>run_local</code> and <code>preclean</code> steps of a stage1, stage2 or stage3 build from the host. <code>--finish</code> runs <code>clean</code> and <code>capture</code> after the build: it takes the build files out of the stage, writes the stage tarball with its <code>.CONTENTS.gz</code> (and <code>.DIGESTS</code> with <code>digests</code>), then removes the autoresume points and the chroot. Finishing a stage needs root so the tarball keeps its owners; <code>--no-root-check</code> allows a trial run whose result is not a usable stage. <code>--finish</code> cannot be combined with <code>--prepare</code>, <code>--setup</code> or <code>--run</code>.</p>
+<p>The configuration layers are every <code>-c</code> file, else the default <code>etc/catalyst/catalyst.conf</code> below the root when there is one. A missing <code>options</code> list is reported as a warning, since catalyst 4.2.0 stops without one.</p>
+<p>Exit status is <code>0</code> when the check is clean (or the show, plan, explain, snapshot or step printed), <code>1</code> when a problem was found or a step failed, and <code>2</code> for a usage error, an unreadable file or a refused action.</p>
 <h2 id="options">OPTIONS</h2>
-<dl class="man-opts"><dt><code>-f, --file SPEC</code></dt><dd>the stage spec file to check or plan</dd></dl>
-<dl class="man-opts"><dt><code>--check</code></dt><dd>validate the spec (the default when <code>-f</code> is given without <code>--show-config</code> or <code>--plan</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-f, --file SPEC</code></dt><dd>the stage spec file to check, plan or build</dd></dl>
+<dl class="man-opts"><dt><code>--check</code></dt><dd>validate the spec (the default when <code>-f</code> is given without <code>--show-config</code>, <code>--plan</code>, <code>--prepare</code>, <code>--finish</code> or <code>--explain</code>)</dd></dl>
 <dl class="man-opts"><dt><code>--show-config</code></dt><dd>print the effective configuration and exit</dd></dl>
-<dl class="man-opts"><dt><code>--plan</code></dt><dd>print the build steps the spec would run</dd></dl>
-<dl class="man-opts"><dt><code>-c, --config CONF</code></dt><dd>read configuration from <code>CONF</code></dd></dl>
-<dl class="man-opts"><dt><code>-C, --cli key=value</code></dt><dd>set one configuration key (repeatable)</dd></dl>
-<dl class="man-opts"><dt><code>-s, --snapshot SNAP</code></dt><dd>use snapshot <code>SNAP</code></dd></dl>
-<dl class="man-opts"><dt><code>-a, --clear-autoresume</code></dt><dd>clear autoresume state handling</dd></dl>
-<dl class="man-opts"><dt><code>-p, --purge</code></dt><dd>purge handling</dd></dl>
-<dl class="man-opts"><dt><code>-P, --purgeonly</code></dt><dd>purge-only handling</dd></dl>
-<dl class="man-opts"><dt><code>-d, --debug</code></dt><dd>debug output</dd></dl>
-<dl class="man-opts"><dt><code>-v, --verbose</code></dt><dd>verbose output</dd></dl>
+<dl class="man-opts"><dt><code>--plan</code></dt><dd>print the directories and files a run of the spec would use</dd></dl>
+<dl class="man-opts"><dt><code>--explain TARGET</code></dt><dd>print the steps catalyst runs for <code>TARGET</code> in order</dd></dl>
+<dl class="man-opts"><dt><code>-s, --snapshot TREEISH</code></dt><dd>make a SquashFS snapshot of the ebuild repository at <code>TREEISH</code></dd></dl>
+<dl class="man-opts"><dt><code>--repo-uri URI</code></dt><dd>where the <code>stable</code> treeish clones from (with <code>-s</code> only)</dd></dl>
+<dl class="man-opts"><dt><code>--prepare</code></dt><dd>unpack the seed and write the profile link and repository configuration (needs <code>-f</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--setup</code></dt><dd>bind the host directories into the chroot in a private mount namespace (needs <code>-f</code>; implied by <code>--run</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--run</code></dt><dd>perform the <code>run_local</code> and <code>preclean</code> steps of a stage1, stage2 or stage3 build (needs <code>-f</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--builder-dir DIR</code></dt><dd>where the <code>portuale</code> and <code>sestante</code> builder binaries live (with <code>--run</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--finish</code></dt><dd>clean the stage and capture the tarball (needs <code>-f</code>; not with <code>--prepare</code>, <code>--setup</code> or <code>--run</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--no-root-check</code></dt><dd>allow <code>--prepare</code> or a trial <code>--finish</code> without root</dd></dl>
+<dl class="man-opts"><dt><code>-c, --config CONF</code></dt><dd>read configuration from <code>CONF</code> (repeatable)</dd></dl>
+<dl class="man-opts"><dt><code>--versioned-cachedir</code></dt><dd>carry the version stamp in the package and kernel cache paths</dd></dl>
+<dl class="man-opts"><dt><code>--unversioned-cachedir</code></dt><dd>accepted for compatibility; the caches carry no version stamp without <code>--versioned-cachedir</code></dd></dl>
+<dl class="man-opts"><dt><code>-a, --clear-autoresume</code></dt><dd>refused: clearing the autoresume state is not done</dd></dl>
+<dl class="man-opts"><dt><code>-p, --purge</code></dt><dd>refused: purging is not done</dd></dl>
+<dl class="man-opts"><dt><code>-P, --purgeonly</code></dt><dd>refused: purging is not done</dd></dl>
+<dl class="man-opts"><dt><code>-T, --purgetmponly</code></dt><dd>refused: purging is not done</dd></dl>
+<dl class="man-opts"><dt><code>-F, --fetchonly</code></dt><dd>refused: fetching is not done</dd></dl>
+<dl class="man-opts"><dt><code>--enter-chroot</code></dt><dd>refused: entering the chroot is not done</dd></dl>
+<dl class="man-opts"><dt><code>-d, --debug</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>-v, --verbose</code></dt><dd>accepted for compatibility; currently changes nothing</dd></dl>
+<dl class="man-opts"><dt><code>--log-level, --log-file, --color, --nocolor, --trace, --profile</code></dt><dd>accepted for compatibility; currently change nothing</dd></dl>
 <dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
 <dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
-<p>None parked: building is refused by design (this applet only checks, shows and plans), not queued.</p>
+<p>Purging (<code>-a</code>, <code>-p</code>, <code>-P</code>, <code>-T</code>), fetching (<code>-F</code>) and entering the chroot are refused by design, not queued: this applet only checks, shows, plans, explains, snapshots and runs the prepare, setup, run and finish steps.</p>
 <h2 id="examples">EXAMPLES</h2>
 <pre><code>$ sestante catalyst --check
 catalyst: a spec file (-f) is needed
-usage: catalyst [-f SPEC] [--check] [--show-config] [--plan] [-c CONF] [-C key=value]... [-d] [-v] [-V]</code></pre>
+usage: catalyst [-f SPEC] [--check] [--show-config] [--plan] [--explain TARGET] [-s TREEISH [--repo-uri URI]] [--prepare [--no-root-check]] [--setup] [--run [--builder-dir DIR]] [--finish [--no-root-check]] [-c CONF]... [--versioned-cachedir] [-V]</code></pre>
+<pre><code>$ sestante catalyst --explain stage1
+prepare: step: unpack
+prepare: step: config_profile_link
+prepare: step: setup_confdir
+prepare: step: process_repos
+build: step: bind
+build: step: chroot_setup
+build: step: setup_environment
+build: step: enter_chroot (only with --enter-chroot)
+build: step: run_local
+build: step: preclean
+finish: step: clean
+finish: step: capture (not with -F)</code></pre>
 <pre><code>$ sestante catalyst --help
-usage: catalyst [-f SPEC] [--check] [--show-config] [--plan] [-c CONF] [-C key=value]... [-d] [-v] [-V]</code></pre>
+usage: catalyst [-f SPEC] [--check] [--show-config] [--plan] [--explain TARGET] [-s TREEISH [--repo-uri URI]] [--prepare [--no-root-check]] [--setup] [--run [--builder-dir DIR]] [--finish [--no-root-check]] [-c CONF]... [--versioned-cachedir] [-V]</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
-<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-f</code>, <code>--check</code>, <code>--show-config</code>, <code>--plan</code></td><td>supported</td><td>the read-only subset (unverified against Gentoo flag spellings)</td></tr><tr><td>build actions</td><td>missing</td><td>refused: Gentoo&#x27;s <code>catalyst</code> builds stages; sestante only checks, shows and plans</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-f</code>, <code>--check</code>, <code>--show-config</code>, <code>--plan</code></td><td>supported</td><td>the read-only subset, as in Gentoo (unverified)</td></tr><tr><td><code>--explain</code></td><td>extra</td><td>no Gentoo equivalent: prints the steps a target would run</td></tr><tr><td><code>-s</code>, <code>--repo-uri</code></td><td>supported</td><td>the <code>snapshot</code> target, as in Gentoo (unverified)</td></tr><tr><td><code>--prepare</code>, <code>--setup</code>, <code>--run</code>, <code>--finish</code></td><td>supported</td><td>the stage build steps, as in Gentoo (unverified)</td></tr><tr><td><code>-c</code>, <code>--versioned-cachedir</code></td><td>supported</td><td>configuration layers and cache paths, as in Gentoo (unverified)</td></tr><tr><td>purge, fetch, enter-chroot</td><td>missing</td><td>refused: Gentoo purges, fetches and enters the chroot</td></tr><tr><td><code>-d</code>, <code>-v</code> and the logging options</td><td>different</td><td>accepted; currently change nothing</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
 <h2 id="common-options">COMMON OPTIONS</h2>
 <p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
 <p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>

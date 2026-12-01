@@ -1,33 +1,154 @@
-.TH PORTUALE-PORTAGEQ 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH PORTUALE-PORTAGEQ 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
 .SH NAME
-\f(CRportuale portageq\fR answers \f(CRhas_version\fR / \f(CRbest_version\fR over the installed\-package database. Those are the only portageq commands.
+\f(CRportuale portageq\fR answers every command of Portage's \f(CRbin/portageq\fR: installed\-package queries, best\-visible tree queries, repository and configuration paths, \f(CRenvvar\fR, and \f(CRjobs\fR. Matching reuses the resolver's own installed\-package matcher; there is no second matcher here.
 .SH SYNOPSIS
 .RS
 .nf
-usage: portuale portageq {has_version|best_version} <eroot> <atom>
+usage: portuale portageq <command> [<eroot>] [<argument>...]
+
+commands: has_version best_version mass_best_version jobs metadata contents owners is_protected filter_protected best_visible mass_best_visible all_best_visible match expand_virtual vdb_path gentoo_mirrors repositories_configuration repos_config portdir config_protect config_protect_mask portdir_overlay pkgdir distdir colormap envvar get_repos master_repositories master_repos get_repo_path available_eclasses eclass_path license_path list_preserved_libs
 .fi
 .RE
+.LP
+Commands marked with \f(CR<eroot>\fR below take the root as their first argument, which must name a directory; the rest take no root. An invalid atom exits \f(CR2\fR for \f(CRhas_version\fR and \f(CR1\fR for \f(CRbest_version\fR (without Portage's traceback); an ambiguous package name exits \f(CR1\fR.
 .SH DESCRIPTION
-\f(CRhas_version\fR prints nothing and exits \f(CR0\fR when some installed version satisfies the atom, \f(CR1\fR when none does. \f(CRbest_version\fR prints \f(CRcategory/package\-version\fR for the best installed match (an empty line when nothing matches) and exits \f(CR0\fR. An invalid atom exits \f(CR2\fR for \f(CRhas_version\fR and \f(CR1\fR for \f(CRbest_version\fR (without Portage's traceback); an ambiguous package name exits \f(CR1\fR.
+\f(CRhas_version\fR prints nothing and exits \f(CR0\fR when some installed version satisfies the atom, \f(CR1\fR when none does. \f(CRbest_version\fR prints \f(CRcategory/package\-version\fR for the best installed match (an empty line when nothing matches). \f(CRmass_best_version\fR prints one \f(CRatom:best\fR line per atom.
+.SS installed packages
 .LP
-A standalone \f(CRportageq\fR follows make.conf for the backend, as the applets do; any \f(CRPORTUALE_VDB_BACKEND\fR exported by a parent \f(CRmrg\fR wins without resolving the config (see \fBportuale\-vdb\fR(1)).
+\f(CRmatch <eroot> <atom>\fR lists the installed CPVs matching the atom, one per line. \f(CRexpand_virtual <eroot> <atom>\fR prints the installed packages a virtual expands to. \f(CRmetadata <eroot> <pkgtype> <spec> <key>...\fR prints one metadata value per key; \f(CR<pkgtype>\fR is \f(CRinstalled\fR, \f(CRebuild\fR or \f(CRbinary\fR. \f(CRcontents <eroot> <cat/pf>\fR lists the installed files with the eroot prefix. \f(CRowners <eroot> <path>...\fR prints the installed packages owning each path. \f(CRlist_preserved_libs <eroot>\fR lists the preserved libraries.
+.SS visible tree
 .LP
-Exit status is \f(CR0\fR when the answer is yes (or printed), \f(CR1\fR when no installed version satisfies, \f(CR2\fR for usage and backend errors.
+\f(CRbest_visible <eroot> <atom>\fR prints the best visible candidate for the atom. \f(CRmass_best_visible <eroot> <atom>...\fR prints one \f(CRatom:best\fR line per atom from the tree. \f(CRall_best_visible <eroot> <atom>...\fR prints every best visible candidate per atom.
+.SS repositories
+.LP
+\f(CRrepositories_configuration <eroot>\fR (alias \f(CRrepos_config\fR) prints the repository configuration. \f(CRget_repos <eroot>\fR lists the repository names. \f(CRmaster_repositories <eroot>\fR (alias \f(CRmaster_repos\fR) lists the masters. \f(CRget_repo_path <eroot> <name>\fR prints the path of one repository. \f(CRavailable_eclasses <eroot>\fR lists the eclasses; \f(CReclass_path <eroot> <name>\fR and \f(CRlicense_path <eroot> <name>\fR print the path of one eclass or license. \f(CRportdir\fR prints the main tree path and \f(CRportdir_overlay\fR prints the overlays, from the resolved configuration.
+.SS configuration and paths
+.LP
+\f(CRvdb_path\fR prints the installed\-package database path. \f(CRgentoo_mirrors\fR prints the mirrors. \f(CRconfig_protect\fR and \f(CRconfig_protect_mask\fR print the protected paths and masks. \f(CRpkgdir\fR, \f(CRdistdir\fR and \f(CRcolormap\fR print the binary\-package directory, the distfiles directory and the color map. \f(CRis_protected <eroot> <path>\fR exits \f(CR0\fR iff the path is config\-protected. \f(CRfilter_protected <eroot> <path>...\fR prints the paths that are not protected. \f(CRenvvar <name>\fR prints the value of a configuration variable from the resolved \f(CRmake.conf\fR stack, with the environment winning.
+.SS jobs
+.LP
+\f(CRjobs\fR reads the observability snapshots and reports the running and recent package\-manager jobs.
+.LP
+A standalone \f(CRportageq\fR follows make.conf for the backend, as the applets do; any \f(CRPORTUALE_VDB_BACKEND\fR exported by a parent \f(CRmrg\fR wins without resolving the config (see \fBportuale\-vdb\fR(1)). Over redb held read\-write by a running \f(CRmrg\fR, lookups go to the parent over the socket in \f(CRPORTUALE_VDB_IPC\fR.
+.LP
+Exit status is \f(CR0\fR when the answer is yes (or printed), \f(CR1\fR when no installed version satisfies, \f(CR2\fR for usage errors, and \f(CR4\fR when the helper itself failed (the database cannot be opened).
 .SH OPTIONS
 .TP
 \f(CRhas_version\fR
-print nothing; exit \f(CR0\fR iff some installed version satisfies the atom
+with \f(CR<eroot> <atom>\fR: print nothing; exit \f(CR0\fR iff some installed version satisfies the atom
 .TP
 \f(CRbest_version\fR
-print the best installed match (empty line if none)
+with \f(CR<eroot> <atom>\fR: print the best installed match (empty line if none)
+.TP
+\f(CRmass_best_version\fR
+with \f(CR<eroot> <atom>...\fR: print one \f(CRatom:best\fR line per atom
+.TP
+\f(CRmatch\fR
+with \f(CR<eroot> <atom>\fR: list the installed CPVs matching the atom
+.TP
+\f(CRexpand_virtual\fR
+with \f(CR<eroot> <atom>\fR: print the installed packages a virtual expands to
+.TP
+\f(CRmetadata\fR
+with \f(CR<eroot> <pkgtype> <spec> <key>...\fR: print one metadata value per key
+.TP
+\f(CRcontents\fR
+with \f(CR<eroot> <cat/pf>\fR: list the installed files
+.TP
+\f(CRowners\fR
+with \f(CR<eroot> <path>...\fR: print the installed packages owning each path
+.TP
+\f(CRlist_preserved_libs\fR
+with \f(CR<eroot>\fR: list the preserved libraries
+.TP
+\f(CRbest_visible\fR
+with \f(CR<eroot> <atom>\fR: print the best visible candidate
+.TP
+\f(CRmass_best_visible\fR
+with \f(CR<eroot> <atom>...\fR: print one \f(CRatom:best\fR line per atom from the tree
+.TP
+\f(CRall_best_visible\fR
+with \f(CR<eroot> <atom>...\fR: print every best visible candidate per atom
+.TP
+\f(CRrepositories_configuration\fR
+with \f(CR<eroot>\fR: print the repository configuration (alias \f(CRrepos_config\fR)
+.TP
+\f(CRrepos_config\fR
+alias of \f(CRrepositories_configuration\fR
+.TP
+\f(CRget_repos\fR
+with \f(CR<eroot>\fR: list the repository names
+.TP
+\f(CRmaster_repositories\fR
+with \f(CR<eroot>\fR: list the master repositories (alias \f(CRmaster_repos\fR)
+.TP
+\f(CRmaster_repos\fR
+alias of \f(CRmaster_repositories\fR
+.TP
+\f(CRget_repo_path\fR
+with \f(CR<eroot> <name>\fR: print the path of one repository
+.TP
+\f(CRavailable_eclasses\fR
+with \f(CR<eroot>\fR: list the available eclasses
+.TP
+\f(CReclass_path\fR
+with \f(CR<eroot> <name>\fR: print the path of one eclass
+.TP
+\f(CRlicense_path\fR
+with \f(CR<eroot> <name>\fR: print the path of one license
+.TP
+\f(CRportdir\fR
+print the main tree path
+.TP
+\f(CRportdir_overlay\fR
+print the overlay paths
+.TP
+\f(CRvdb_path\fR
+print the installed\-package database path
+.TP
+\f(CRgentoo_mirrors\fR
+print the mirrors
+.TP
+\f(CRconfig_protect\fR
+print the protected paths
+.TP
+\f(CRconfig_protect_mask\fR
+print the protected\-path masks
+.TP
+\f(CRis_protected\fR
+with \f(CR<eroot> <path>\fR: exit \f(CR0\fR iff the path is config\-protected
+.TP
+\f(CRfilter_protected\fR
+with \f(CR<eroot> <path>...\fR: print the paths that are not protected
+.TP
+\f(CRpkgdir\fR
+print the binary\-package directory
+.TP
+\f(CRdistdir\fR
+print the distfiles directory
+.TP
+\f(CRcolormap\fR
+print the color map
+.TP
+\f(CRenvvar\fR
+with \f(CR<name>\fR: print the value of a configuration variable
+.TP
+\f(CRjobs\fR
+report the running and recent package\-manager jobs
 .TP
 \f(CR<eroot>\fR
-the root whose installed packages are read
+the root whose database or configuration is read (first argument of the commands marked above)
 .TP
-\f(CR<atom>\fR
-the atom to match (USE deps are not allowed in EAPI 1)
+\f(CR<argument>\fR
+the atom, path, key or name the command reads
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage message and exit
+.TP
+\f(CR\-\-version\fR
+print the version and exit
 .SH NOT YET IMPLEMENTED
-Every other portageq command is missing: only \f(CRhas_version\fR and \f(CRbest_version\fR exist.
+None: every command \f(CRbin/portageq\fR knows is answered by a reader portuale already has.
 .SH EXAMPLES
 .RS
 .nf
@@ -41,6 +162,12 @@ $ portuale portageq has_version / sys\-apps/portage; echo "rc=$?"
 rc=0
 .fi
 .RE
+.RS
+.nf
+$ portuale portageq envvar PORTDIR
+/var/db/repos/gentoo
+.fi
+.RE
 .SH DIFFERENCES FROM GENTOO
 .IP "\(bu" 4
 \f(CRhas_version\fR, \f(CRbest_version\fR \(em supported
@@ -48,14 +175,39 @@ rc=0
 same answers and exit codes as Portage, minus the traceback (unverified)
 .RE
 .IP "\(bu" 4
+installed queries \(em supported
+.RS
+\f(CRmass_best_version\fR, \f(CRmatch\fR, \f(CRexpand_virtual\fR, \f(CRmetadata\fR, \f(CRcontents\fR, \f(CRowners\fR, \f(CRlist_preserved_libs\fR, as in Portage (unverified)
+.RE
+.IP "\(bu" 4
+visible queries \(em supported
+.RS
+\f(CRbest_visible\fR, \f(CRmass_best_visible\fR, \f(CRall_best_visible\fR, as in Portage (unverified)
+.RE
+.IP "\(bu" 4
+repository queries \(em supported
+.RS
+\f(CRrepositories_configuration\fR, \f(CRget_repos\fR, \f(CRmaster_repositories\fR, \f(CRget_repo_path\fR, \f(CRavailable_eclasses\fR, \f(CReclass_path\fR, \f(CRlicense_path\fR, \f(CRportdir\fR, \f(CRportdir_overlay\fR, as in Portage (unverified)
+.RE
+.IP "\(bu" 4
+configuration queries \(em supported
+.RS
+\f(CRvdb_path\fR, \f(CRgentoo_mirrors\fR, \f(CRconfig_protect\fR, \f(CRconfig_protect_mask\fR, \f(CRpkgdir\fR, \f(CRdistdir\fR, \f(CRcolormap\fR, \f(CRenvvar\fR, \f(CRis_protected\fR, \f(CRfilter_protected\fR, as in Portage (unverified)
+.RE
+.IP "\(bu" 4
+\f(CRjobs\fR \(em supported
+.RS
+reads the observability snapshots, as in Portage (unverified)
+.RE
+.IP "\(bu" 4
 invalid atom \(em different
 .RS
 \f(CRhas_version\fR exits \f(CR2\fR, \f(CRbest_version\fR \f(CR1\fR, without Portage's traceback
 .RE
 .IP "\(bu" 4
-other portageq commands \(em missing
+\f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
 .RS
-only these two exist
+prints the usage message, as in Portage
 .RE
 .SH COMMON OPTIONS
 \f(CRportageq\fR takes no shared multicall options beyond its own command and arguments.

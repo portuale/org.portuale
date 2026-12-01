@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>portuale-portageq(1) — query the installed-package database · portuale</title>
-  <meta name="description" content="Manual page for portuale-portageq (1): query the installed-package database">
+  <title>portuale-portageq(1) — answer Portage&#x27;s portageq queries · portuale</title>
+  <meta name="description" content="Manual page for portuale-portageq (1): answer Portage&#x27;s portageq queries">
   <link rel="canonical" href="https://portuale.org/man/portuale-portageq.html">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/style.css">
@@ -37,29 +37,78 @@
   <main id="main" data-man-search data-man-name="portuale-portageq">
     <div class="container">
       <p class="man-generated">Generated from <code>man/portuale-portageq.md</code>. <a href="/man.html">All man pages</a>.</p>
-      <h1>portuale-portageq(1) — query the installed-package database</h1>
+      <h1>portuale-portageq(1) — answer Portage&#x27;s portageq queries</h1>
 <h2 id="name">NAME</h2>
-<p><code>portuale portageq</code> answers <code>has_version</code> / <code>best_version</code> over the installed-package database. Those are the only portageq commands.</p>
+<p><code>portuale portageq</code> answers every command of Portage&#x27;s <code>bin/portageq</code>: installed-package queries, best-visible tree queries, repository and configuration paths, <code>envvar</code>, and <code>jobs</code>. Matching reuses the resolver&#x27;s own installed-package matcher; there is no second matcher here.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<pre><code>usage: portuale portageq {has_version|best_version} &lt;eroot&gt; &lt;atom&gt;</code></pre>
+<pre><code>usage: portuale portageq &lt;command&gt; [&lt;eroot&gt;] [&lt;argument&gt;...]
+
+commands: has_version best_version mass_best_version jobs metadata contents owners is_protected filter_protected best_visible mass_best_visible all_best_visible match expand_virtual vdb_path gentoo_mirrors repositories_configuration repos_config portdir config_protect config_protect_mask portdir_overlay pkgdir distdir colormap envvar get_repos master_repositories master_repos get_repo_path available_eclasses eclass_path license_path list_preserved_libs</code></pre>
+<p>Commands marked with <code>&lt;eroot&gt;</code> below take the root as their first argument, which must name a directory; the rest take no root. An invalid atom exits <code>2</code> for <code>has_version</code> and <code>1</code> for <code>best_version</code> (without Portage&#x27;s traceback); an ambiguous package name exits <code>1</code>.</p>
 <h2 id="description">DESCRIPTION</h2>
-<p><code>has_version</code> prints nothing and exits <code>0</code> when some installed version satisfies the atom, <code>1</code> when none does. <code>best_version</code> prints <code>category/package-version</code> for the best installed match (an empty line when nothing matches) and exits <code>0</code>. An invalid atom exits <code>2</code> for <code>has_version</code> and <code>1</code> for <code>best_version</code> (without Portage&#x27;s traceback); an ambiguous package name exits <code>1</code>.</p>
-<p>A standalone <code>portageq</code> follows make.conf for the backend, as the applets do; any <code>PORTUALE_VDB_BACKEND</code> exported by a parent <code>mrg</code> wins without resolving the config (see <a href="portuale-vdb.html">portuale-vdb(1)</a>).</p>
-<p>Exit status is <code>0</code> when the answer is yes (or printed), <code>1</code> when no installed version satisfies, <code>2</code> for usage and backend errors.</p>
+<p><code>has_version</code> prints nothing and exits <code>0</code> when some installed version satisfies the atom, <code>1</code> when none does. <code>best_version</code> prints <code>category/package-version</code> for the best installed match (an empty line when nothing matches). <code>mass_best_version</code> prints one <code>atom:best</code> line per atom.</p>
+<h3 id="installed-packages">installed packages</h3>
+<p><code>match &lt;eroot&gt; &lt;atom&gt;</code> lists the installed CPVs matching the atom, one per line. <code>expand_virtual &lt;eroot&gt; &lt;atom&gt;</code> prints the installed packages a virtual expands to. <code>metadata &lt;eroot&gt; &lt;pkgtype&gt; &lt;spec&gt; &lt;key&gt;...</code> prints one metadata value per key; <code>&lt;pkgtype&gt;</code> is <code>installed</code>, <code>ebuild</code> or <code>binary</code>. <code>contents &lt;eroot&gt; &lt;cat/pf&gt;</code> lists the installed files with the eroot prefix. <code>owners &lt;eroot&gt; &lt;path&gt;...</code> prints the installed packages owning each path. <code>list_preserved_libs &lt;eroot&gt;</code> lists the preserved libraries.</p>
+<h3 id="visible-tree">visible tree</h3>
+<p><code>best_visible &lt;eroot&gt; &lt;atom&gt;</code> prints the best visible candidate for the atom. <code>mass_best_visible &lt;eroot&gt; &lt;atom&gt;...</code> prints one <code>atom:best</code> line per atom from the tree. <code>all_best_visible &lt;eroot&gt; &lt;atom&gt;...</code> prints every best visible candidate per atom.</p>
+<h3 id="repositories">repositories</h3>
+<p><code>repositories_configuration &lt;eroot&gt;</code> (alias <code>repos_config</code>) prints the repository configuration. <code>get_repos &lt;eroot&gt;</code> lists the repository names. <code>master_repositories &lt;eroot&gt;</code> (alias <code>master_repos</code>) lists the masters. <code>get_repo_path &lt;eroot&gt; &lt;name&gt;</code> prints the path of one repository. <code>available_eclasses &lt;eroot&gt;</code> lists the eclasses; <code>eclass_path &lt;eroot&gt; &lt;name&gt;</code> and <code>license_path &lt;eroot&gt; &lt;name&gt;</code> print the path of one eclass or license. <code>portdir</code> prints the main tree path and <code>portdir_overlay</code> prints the overlays, from the resolved configuration.</p>
+<h3 id="configuration-and-paths">configuration and paths</h3>
+<p><code>vdb_path</code> prints the installed-package database path. <code>gentoo_mirrors</code> prints the mirrors. <code>config_protect</code> and <code>config_protect_mask</code> print the protected paths and masks. <code>pkgdir</code>, <code>distdir</code> and <code>colormap</code> print the binary-package directory, the distfiles directory and the color map. <code>is_protected &lt;eroot&gt; &lt;path&gt;</code> exits <code>0</code> iff the path is config-protected. <code>filter_protected &lt;eroot&gt; &lt;path&gt;...</code> prints the paths that are not protected. <code>envvar &lt;name&gt;</code> prints the value of a configuration variable from the resolved <code>make.conf</code> stack, with the environment winning.</p>
+<h3 id="jobs">jobs</h3>
+<p><code>jobs</code> reads the observability snapshots and reports the running and recent package-manager jobs.</p>
+<p>A standalone <code>portageq</code> follows make.conf for the backend, as the applets do; any <code>PORTUALE_VDB_BACKEND</code> exported by a parent <code>mrg</code> wins without resolving the config (see <a href="portuale-vdb.html">portuale-vdb(1)</a>). Over redb held read-write by a running <code>mrg</code>, lookups go to the parent over the socket in <code>PORTUALE_VDB_IPC</code>.</p>
+<p>Exit status is <code>0</code> when the answer is yes (or printed), <code>1</code> when no installed version satisfies, <code>2</code> for usage errors, and <code>4</code> when the helper itself failed (the database cannot be opened).</p>
 <h2 id="options">OPTIONS</h2>
-<dl class="man-opts"><dt><code>has_version</code></dt><dd>print nothing; exit <code>0</code> iff some installed version satisfies the atom</dd></dl>
-<dl class="man-opts"><dt><code>best_version</code></dt><dd>print the best installed match (empty line if none)</dd></dl>
-<dl class="man-opts"><dt><code>&lt;eroot&gt;</code></dt><dd>the root whose installed packages are read</dd></dl>
-<dl class="man-opts"><dt><code>&lt;atom&gt;</code></dt><dd>the atom to match (USE deps are not allowed in EAPI 1)</dd></dl>
+<dl class="man-opts"><dt><code>has_version</code></dt><dd>with <code>&lt;eroot&gt; &lt;atom&gt;</code>: print nothing; exit <code>0</code> iff some installed version satisfies the atom</dd></dl>
+<dl class="man-opts"><dt><code>best_version</code></dt><dd>with <code>&lt;eroot&gt; &lt;atom&gt;</code>: print the best installed match (empty line if none)</dd></dl>
+<dl class="man-opts"><dt><code>mass_best_version</code></dt><dd>with <code>&lt;eroot&gt; &lt;atom&gt;...</code>: print one <code>atom:best</code> line per atom</dd></dl>
+<dl class="man-opts"><dt><code>match</code></dt><dd>with <code>&lt;eroot&gt; &lt;atom&gt;</code>: list the installed CPVs matching the atom</dd></dl>
+<dl class="man-opts"><dt><code>expand_virtual</code></dt><dd>with <code>&lt;eroot&gt; &lt;atom&gt;</code>: print the installed packages a virtual expands to</dd></dl>
+<dl class="man-opts"><dt><code>metadata</code></dt><dd>with <code>&lt;eroot&gt; &lt;pkgtype&gt; &lt;spec&gt; &lt;key&gt;...</code>: print one metadata value per key</dd></dl>
+<dl class="man-opts"><dt><code>contents</code></dt><dd>with <code>&lt;eroot&gt; &lt;cat/pf&gt;</code>: list the installed files</dd></dl>
+<dl class="man-opts"><dt><code>owners</code></dt><dd>with <code>&lt;eroot&gt; &lt;path&gt;...</code>: print the installed packages owning each path</dd></dl>
+<dl class="man-opts"><dt><code>list_preserved_libs</code></dt><dd>with <code>&lt;eroot&gt;</code>: list the preserved libraries</dd></dl>
+<dl class="man-opts"><dt><code>best_visible</code></dt><dd>with <code>&lt;eroot&gt; &lt;atom&gt;</code>: print the best visible candidate</dd></dl>
+<dl class="man-opts"><dt><code>mass_best_visible</code></dt><dd>with <code>&lt;eroot&gt; &lt;atom&gt;...</code>: print one <code>atom:best</code> line per atom from the tree</dd></dl>
+<dl class="man-opts"><dt><code>all_best_visible</code></dt><dd>with <code>&lt;eroot&gt; &lt;atom&gt;...</code>: print every best visible candidate per atom</dd></dl>
+<dl class="man-opts"><dt><code>repositories_configuration</code></dt><dd>with <code>&lt;eroot&gt;</code>: print the repository configuration (alias <code>repos_config</code>)</dd></dl>
+<dl class="man-opts"><dt><code>repos_config</code></dt><dd>alias of <code>repositories_configuration</code></dd></dl>
+<dl class="man-opts"><dt><code>get_repos</code></dt><dd>with <code>&lt;eroot&gt;</code>: list the repository names</dd></dl>
+<dl class="man-opts"><dt><code>master_repositories</code></dt><dd>with <code>&lt;eroot&gt;</code>: list the master repositories (alias <code>master_repos</code>)</dd></dl>
+<dl class="man-opts"><dt><code>master_repos</code></dt><dd>alias of <code>master_repositories</code></dd></dl>
+<dl class="man-opts"><dt><code>get_repo_path</code></dt><dd>with <code>&lt;eroot&gt; &lt;name&gt;</code>: print the path of one repository</dd></dl>
+<dl class="man-opts"><dt><code>available_eclasses</code></dt><dd>with <code>&lt;eroot&gt;</code>: list the available eclasses</dd></dl>
+<dl class="man-opts"><dt><code>eclass_path</code></dt><dd>with <code>&lt;eroot&gt; &lt;name&gt;</code>: print the path of one eclass</dd></dl>
+<dl class="man-opts"><dt><code>license_path</code></dt><dd>with <code>&lt;eroot&gt; &lt;name&gt;</code>: print the path of one license</dd></dl>
+<dl class="man-opts"><dt><code>portdir</code></dt><dd>print the main tree path</dd></dl>
+<dl class="man-opts"><dt><code>portdir_overlay</code></dt><dd>print the overlay paths</dd></dl>
+<dl class="man-opts"><dt><code>vdb_path</code></dt><dd>print the installed-package database path</dd></dl>
+<dl class="man-opts"><dt><code>gentoo_mirrors</code></dt><dd>print the mirrors</dd></dl>
+<dl class="man-opts"><dt><code>config_protect</code></dt><dd>print the protected paths</dd></dl>
+<dl class="man-opts"><dt><code>config_protect_mask</code></dt><dd>print the protected-path masks</dd></dl>
+<dl class="man-opts"><dt><code>is_protected</code></dt><dd>with <code>&lt;eroot&gt; &lt;path&gt;</code>: exit <code>0</code> iff the path is config-protected</dd></dl>
+<dl class="man-opts"><dt><code>filter_protected</code></dt><dd>with <code>&lt;eroot&gt; &lt;path&gt;...</code>: print the paths that are not protected</dd></dl>
+<dl class="man-opts"><dt><code>pkgdir</code></dt><dd>print the binary-package directory</dd></dl>
+<dl class="man-opts"><dt><code>distdir</code></dt><dd>print the distfiles directory</dd></dl>
+<dl class="man-opts"><dt><code>colormap</code></dt><dd>print the color map</dd></dl>
+<dl class="man-opts"><dt><code>envvar</code></dt><dd>with <code>&lt;name&gt;</code>: print the value of a configuration variable</dd></dl>
+<dl class="man-opts"><dt><code>jobs</code></dt><dd>report the running and recent package-manager jobs</dd></dl>
+<dl class="man-opts"><dt><code>&lt;eroot&gt;</code></dt><dd>the root whose database or configuration is read (first argument of the commands marked above)</dd></dl>
+<dl class="man-opts"><dt><code>&lt;argument&gt;</code></dt><dd>the atom, path, key or name the command reads</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage message and exit</dd></dl>
+<dl class="man-opts"><dt><code>--version</code></dt><dd>print the version and exit</dd></dl>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
-<p>Every other portageq command is missing: only <code>has_version</code> and <code>best_version</code> exist.</p>
+<p>None: every command <code>bin/portageq</code> knows is answered by a reader portuale already has.</p>
 <h2 id="examples">EXAMPLES</h2>
 <pre><code>$ portuale portageq best_version / sys-apps/portage
 sys-apps/portage-3.0.83-r1</code></pre>
 <pre><code>$ portuale portageq has_version / sys-apps/portage; echo &quot;rc=$?&quot;
 rc=0</code></pre>
+<pre><code>$ portuale portageq envvar PORTDIR
+/var/db/repos/gentoo</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
-<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>has_version</code>, <code>best_version</code></td><td>supported</td><td>same answers and exit codes as Portage, minus the traceback (unverified)</td></tr><tr><td>invalid atom</td><td>different</td><td><code>has_version</code> exits <code>2</code>, <code>best_version</code> <code>1</code>, without Portage&#x27;s traceback</td></tr><tr><td>other portageq commands</td><td>missing</td><td>only these two exist</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>has_version</code>, <code>best_version</code></td><td>supported</td><td>same answers and exit codes as Portage, minus the traceback (unverified)</td></tr><tr><td>installed queries</td><td>supported</td><td><code>mass_best_version</code>, <code>match</code>, <code>expand_virtual</code>, <code>metadata</code>, <code>contents</code>, <code>owners</code>, <code>list_preserved_libs</code>, as in Portage (unverified)</td></tr><tr><td>visible queries</td><td>supported</td><td><code>best_visible</code>, <code>mass_best_visible</code>, <code>all_best_visible</code>, as in Portage (unverified)</td></tr><tr><td>repository queries</td><td>supported</td><td><code>repositories_configuration</code>, <code>get_repos</code>, <code>master_repositories</code>, <code>get_repo_path</code>, <code>available_eclasses</code>, <code>eclass_path</code>, <code>license_path</code>, <code>portdir</code>, <code>portdir_overlay</code>, as in Portage (unverified)</td></tr><tr><td>configuration queries</td><td>supported</td><td><code>vdb_path</code>, <code>gentoo_mirrors</code>, <code>config_protect</code>, <code>config_protect_mask</code>, <code>pkgdir</code>, <code>distdir</code>, <code>colormap</code>, <code>envvar</code>, <code>is_protected</code>, <code>filter_protected</code>, as in Portage (unverified)</td></tr><tr><td><code>jobs</code></td><td>supported</td><td>reads the observability snapshots, as in Portage (unverified)</td></tr><tr><td>invalid atom</td><td>different</td><td><code>has_version</code> exits <code>2</code>, <code>best_version</code> <code>1</code>, without Portage&#x27;s traceback</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage message, as in Portage</td></tr></tbody></table></div>
 <h2 id="common-options">COMMON OPTIONS</h2>
 <p><code>portageq</code> takes no shared multicall options beyond its own command and arguments.</p>
 <h2 id="see-also">SEE ALSO</h2>

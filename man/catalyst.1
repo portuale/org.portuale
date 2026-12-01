@@ -1,53 +1,98 @@
-.TH CATALYST 1 "2026-11-30" "Portuale portage-3.0.83.0-340-ga520c2d0" "User Commands"
+.TH CATALYST 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
 .SH NAME
-\f(CRsestante catalyst\fR checks a stage spec file, shows the catalyst configuration, or prints the build plan. It never builds: this applet only checks, shows and plans.
+\f(CRsestante catalyst\fR checks a stage spec file, shows the catalyst configuration, prints the build plan, explains a target, makes a repository snapshot, and runs the prepare, setup, run and finish steps of a stage build. Purging, fetching and entering the chroot are refused.
 .SH SYNOPSIS
 .RS
 .nf
-usage: catalyst [\-f SPEC] [\-\-check] [\-\-show\-config] [\-\-plan] [\-c CONF] [\-C key=value]... [\-d] [\-v] [\-V]
+usage: catalyst [\-f SPEC] [\-\-check] [\-\-show\-config] [\-\-plan] [\-\-explain TARGET] [\-s TREEISH [\-\-repo\-uri URI]] [\-\-prepare [\-\-no\-root\-check]] [\-\-setup] [\-\-run [\-\-builder\-dir DIR]] [\-\-finish [\-\-no\-root\-check]] [\-c CONF]... [\-\-versioned\-cachedir] [\-V]
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRcatalyst\fR works in three read\-only modes. \f(CR\-\-check\fR validates the stage spec (\f(CR\-f\fR is required with it) and reports every problem with its key, line and kind. \f(CR\-\-show\-config\fR prints the effective \f(CRcatalyst.conf\fR with \f(CR\-c\fR and \f(CR\-C\fR applied. \f(CR\-\-plan\fR prints the build steps the spec would run. Asking for anything else — including a bare \f(CR\-f SPEC\fR — is refused with \f(CRis not done\fR.
+\f(CRcatalyst\fR follows catalyst 4.2.0. \f(CR\-\-check\fR validates the stage spec (\f(CR\-f\fR is required with it) and reports every problem with its key, line and kind. \f(CR\-\-show\-config\fR prints the effective \f(CRcatalyst.conf\fR with every \f(CR\-c\fR applied. \f(CR\-\-plan\fR prints the directories and files a run of the spec would use. \f(CR\-\-explain TARGET\fR prints the steps catalyst runs for \f(CRTARGET\fR in order: \f(CRsnapshot\fR, \f(CRstage1\fR, \f(CRstage2\fR, \f(CRstage3\fR, \f(CRstage4\fR, \f(CRembedded\fR, \f(CRlivecd\-stage1\fR, \f(CRlivecd\-stage2\fR, \f(CRdiskimage\-stage1\fR, \f(CRdiskimage\-stage2\fR or \f(CRnetboot\fR.
 .LP
-Exit status is \f(CR0\fR when the check is clean (or the show/plan printed) and \f(CR2\fR for a usage error or a refused action.
+\f(CR\-s TREEISH\fR makes a SquashFS snapshot of the ebuild repository, as the \f(CRsnapshot\fR target does: it clones the repository bare (or fetches into it), checks the signature when \f(CRrepo_openpgp_key_path\fR is set, and pipes \f(CRgit archive\fR into \f(CRtar2sqfs\fR. \f(CR\-\-repo\-uri URI\fR selects where \f(CRstable\fR clones from. Only below \f(CRstoredir\fR is written; no root and no chroot is needed.
+.LP
+\f(CR\-\-prepare\fR runs the first four steps of a stage build (\f(CRunpack\fR, \f(CRconfig_profile_link\fR, \f(CRsetup_confdir\fR, \f(CRprocess_repos\fR): it unpacks the seed into the chroot directory and writes the profile link and the repository configuration there. It mounts nothing, enters no chroot and runs no package manager. \f(CR\-\-setup\fR binds the host directories and file systems into the chroot in a private mount namespace and writes \f(CRmake.conf\fR, \f(CRresolv.conf\fR, \f(CRhosts\fR and the rest, then stops; no mount outlives the run and nothing is built. \f(CR\-\-run\fR copies the \f(CRportuale\fR and \f(CRsestante\fR builders into the chroot and performs the \f(CRrun_local\fR and \f(CRpreclean\fR steps of a stage1, stage2 or stage3 build from the host. \f(CR\-\-finish\fR runs \f(CRclean\fR and \f(CRcapture\fR after the build: it takes the build files out of the stage, writes the stage tarball with its \f(CR.CONTENTS.gz\fR (and \f(CR.DIGESTS\fR with \f(CRdigests\fR), then removes the autoresume points and the chroot. Finishing a stage needs root so the tarball keeps its owners; \f(CR\-\-no\-root\-check\fR allows a trial run whose result is not a usable stage. \f(CR\-\-finish\fR cannot be combined with \f(CR\-\-prepare\fR, \f(CR\-\-setup\fR or \f(CR\-\-run\fR.
+.LP
+The configuration layers are every \f(CR\-c\fR file, else the default \f(CRetc/catalyst/catalyst.conf\fR below the root when there is one. A missing \f(CRoptions\fR list is reported as a warning, since catalyst 4.2.0 stops without one.
+.LP
+Exit status is \f(CR0\fR when the check is clean (or the show, plan, explain, snapshot or step printed), \f(CR1\fR when a problem was found or a step failed, and \f(CR2\fR for a usage error, an unreadable file or a refused action.
 .SH OPTIONS
 .TP
 \f(CR\-f, \-\-file SPEC\fR
-the stage spec file to check or plan
+the stage spec file to check, plan or build
 .TP
 \f(CR\-\-check\fR
-validate the spec (the default when \f(CR\-f\fR is given without \f(CR\-\-show\-config\fR or \f(CR\-\-plan\fR)
+validate the spec (the default when \f(CR\-f\fR is given without \f(CR\-\-show\-config\fR, \f(CR\-\-plan\fR, \f(CR\-\-prepare\fR, \f(CR\-\-finish\fR or \f(CR\-\-explain\fR)
 .TP
 \f(CR\-\-show\-config\fR
 print the effective configuration and exit
 .TP
 \f(CR\-\-plan\fR
-print the build steps the spec would run
+print the directories and files a run of the spec would use
+.TP
+\f(CR\-\-explain TARGET\fR
+print the steps catalyst runs for \f(CRTARGET\fR in order
+.TP
+\f(CR\-s, \-\-snapshot TREEISH\fR
+make a SquashFS snapshot of the ebuild repository at \f(CRTREEISH\fR
+.TP
+\f(CR\-\-repo\-uri URI\fR
+where the \f(CRstable\fR treeish clones from (with \f(CR\-s\fR only)
+.TP
+\f(CR\-\-prepare\fR
+unpack the seed and write the profile link and repository configuration (needs \f(CR\-f\fR)
+.TP
+\f(CR\-\-setup\fR
+bind the host directories into the chroot in a private mount namespace (needs \f(CR\-f\fR; implied by \f(CR\-\-run\fR)
+.TP
+\f(CR\-\-run\fR
+perform the \f(CRrun_local\fR and \f(CRpreclean\fR steps of a stage1, stage2 or stage3 build (needs \f(CR\-f\fR)
+.TP
+\f(CR\-\-builder\-dir DIR\fR
+where the \f(CRportuale\fR and \f(CRsestante\fR builder binaries live (with \f(CR\-\-run\fR)
+.TP
+\f(CR\-\-finish\fR
+clean the stage and capture the tarball (needs \f(CR\-f\fR; not with \f(CR\-\-prepare\fR, \f(CR\-\-setup\fR or \f(CR\-\-run\fR)
+.TP
+\f(CR\-\-no\-root\-check\fR
+allow \f(CR\-\-prepare\fR or a trial \f(CR\-\-finish\fR without root
 .TP
 \f(CR\-c, \-\-config CONF\fR
-read configuration from \f(CRCONF\fR
+read configuration from \f(CRCONF\fR (repeatable)
 .TP
-\f(CR\-C, \-\-cli key=value\fR
-set one configuration key (repeatable)
+\f(CR\-\-versioned\-cachedir\fR
+carry the version stamp in the package and kernel cache paths
 .TP
-\f(CR\-s, \-\-snapshot SNAP\fR
-use snapshot \f(CRSNAP\fR
+\f(CR\-\-unversioned\-cachedir\fR
+accepted for compatibility; the caches carry no version stamp without \f(CR\-\-versioned\-cachedir\fR
 .TP
 \f(CR\-a, \-\-clear\-autoresume\fR
-clear autoresume state handling
+refused: clearing the autoresume state is not done
 .TP
 \f(CR\-p, \-\-purge\fR
-purge handling
+refused: purging is not done
 .TP
 \f(CR\-P, \-\-purgeonly\fR
-purge\-only handling
+refused: purging is not done
+.TP
+\f(CR\-T, \-\-purgetmponly\fR
+refused: purging is not done
+.TP
+\f(CR\-F, \-\-fetchonly\fR
+refused: fetching is not done
+.TP
+\f(CR\-\-enter\-chroot\fR
+refused: entering the chroot is not done
 .TP
 \f(CR\-d, \-\-debug\fR
-debug output
+accepted for compatibility; currently changes nothing
 .TP
 \f(CR\-v, \-\-verbose\fR
-verbose output
+accepted for compatibility; currently changes nothing
+.TP
+\f(CR\-\-log\-level, \-\-log\-file, \-\-color, \-\-nocolor, \-\-trace, \-\-profile\fR
+accepted for compatibility; currently change nothing
 .TP
 \f(CR\-V, \-\-version\fR
 print the version and exit
@@ -55,31 +100,73 @@ print the version and exit
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-None parked: building is refused by design (this applet only checks, shows and plans), not queued.
+Purging (\f(CR\-a\fR, \f(CR\-p\fR, \f(CR\-P\fR, \f(CR\-T\fR), fetching (\f(CR\-F\fR) and entering the chroot are refused by design, not queued: this applet only checks, shows, plans, explains, snapshots and runs the prepare, setup, run and finish steps.
 .SH EXAMPLES
 .RS
 .nf
 $ sestante catalyst \-\-check
 catalyst: a spec file (\-f) is needed
-usage: catalyst [\-f SPEC] [\-\-check] [\-\-show\-config] [\-\-plan] [\-c CONF] [\-C key=value]... [\-d] [\-v] [\-V]
+usage: catalyst [\-f SPEC] [\-\-check] [\-\-show\-config] [\-\-plan] [\-\-explain TARGET] [\-s TREEISH [\-\-repo\-uri URI]] [\-\-prepare [\-\-no\-root\-check]] [\-\-setup] [\-\-run [\-\-builder\-dir DIR]] [\-\-finish [\-\-no\-root\-check]] [\-c CONF]... [\-\-versioned\-cachedir] [\-V]
+.fi
+.RE
+.RS
+.nf
+$ sestante catalyst \-\-explain stage1
+prepare: step: unpack
+prepare: step: config_profile_link
+prepare: step: setup_confdir
+prepare: step: process_repos
+build: step: bind
+build: step: chroot_setup
+build: step: setup_environment
+build: step: enter_chroot (only with \-\-enter\-chroot)
+build: step: run_local
+build: step: preclean
+finish: step: clean
+finish: step: capture (not with \-F)
 .fi
 .RE
 .RS
 .nf
 $ sestante catalyst \-\-help
-usage: catalyst [\-f SPEC] [\-\-check] [\-\-show\-config] [\-\-plan] [\-c CONF] [\-C key=value]... [\-d] [\-v] [\-V]
+usage: catalyst [\-f SPEC] [\-\-check] [\-\-show\-config] [\-\-plan] [\-\-explain TARGET] [\-s TREEISH [\-\-repo\-uri URI]] [\-\-prepare [\-\-no\-root\-check]] [\-\-setup] [\-\-run [\-\-builder\-dir DIR]] [\-\-finish [\-\-no\-root\-check]] [\-c CONF]... [\-\-versioned\-cachedir] [\-V]
 .fi
 .RE
 .SH DIFFERENCES FROM GENTOO
 .IP "\(bu" 4
 \f(CR\-f\fR, \f(CR\-\-check\fR, \f(CR\-\-show\-config\fR, \f(CR\-\-plan\fR \(em supported
 .RS
-the read\-only subset (unverified against Gentoo flag spellings)
+the read\-only subset, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-build actions \(em missing
+\f(CR\-\-explain\fR \(em extra
 .RS
-refused: Gentoo's \f(CRcatalyst\fR builds stages; sestante only checks, shows and plans
+no Gentoo equivalent: prints the steps a target would run
+.RE
+.IP "\(bu" 4
+\f(CR\-s\fR, \f(CR\-\-repo\-uri\fR \(em supported
+.RS
+the \f(CRsnapshot\fR target, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-\-prepare\fR, \f(CR\-\-setup\fR, \f(CR\-\-run\fR, \f(CR\-\-finish\fR \(em supported
+.RS
+the stage build steps, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-c\fR, \f(CR\-\-versioned\-cachedir\fR \(em supported
+.RS
+configuration layers and cache paths, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+purge, fetch, enter\-chroot \(em missing
+.RS
+refused: Gentoo purges, fetches and enters the chroot
+.RE
+.IP "\(bu" 4
+\f(CR\-d\fR, \f(CR\-v\fR and the logging options \(em different
+.RS
+accepted; currently change nothing
 .RE
 .IP "\(bu" 4
 \f(CR\-h\fR, \f(CR\-\-help\fR \(em supported
