@@ -410,6 +410,7 @@ DEFAULT_NAV = (
     '            <li><a href="/architecture.html">How it works</a></li>\n'
     '            <li><a href="/docs.html">Docs</a></li>\n'
     '            <li><a href="/man.html" aria-current="page">Man pages</a></li>\n'
+    '            <li><a href="/ponte.html">ponte</a></li>\n'
     '            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>'
 )
 

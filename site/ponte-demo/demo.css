@@ -1,0 +1,24 @@
+/* Demo-only additions on top of ponte.css (copied from the ponte project). */
+.demo-banner {
+  background: #fff4e5; color: #7c3a06; border-bottom: 1px solid #f3d3a8;
+  padding: 0.5rem 1rem; font-size: 0.875rem; text-align: center;
+}
+.demo-banner a { color: #7c3a06; margin-left: 0.5rem; font-weight: 600; }
+.layout { min-height: calc(100vh - 2.5rem); }
+.sidebar .nav { cursor: pointer; }
+.sidebar .nav.off { opacity: 0.45; cursor: default; }
+.demo-note { color: var(--muted); font-size: 0.8125rem; }
+tr.sel-row { cursor: pointer; }
+tr.sel-row:hover { background: #f7f8fa; }
+.toast {
+  position: fixed; right: 1rem; bottom: 5rem; background: #1c1c1e; color: #fff;
+  padding: 0.625rem 0.875rem; border-radius: 0.5rem; font-size: 0.875rem; z-index: 10;
+}
+pre.cmd { margin: 0; white-space: pre-wrap; font-size: 0.8125rem; }
+@media (max-width: 52rem) {
+  .layout { flex-direction: column; }
+  .sidebar { width: auto; flex-direction: row; flex-wrap: wrap; padding: 0.5rem; }
+  .sidebar .brand { padding: 0.25rem 0.75rem; }
+  .sidebar-status { display: none; }
+  .content { padding: 1rem; }
+}
