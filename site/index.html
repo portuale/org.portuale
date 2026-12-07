@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>portuale — a package manager for Gentoo, in Rust</title>
-  <meta name="description" content="portuale is a package manager for Gentoo written in Rust. It keeps the options of emerge, adds mrg for remote merges, and aims at a healthy installation: dependencies hold, the build order is legal, packages are as new as possible, removal is safe and error messages help.">
+  <meta name="description" content="portuale is an experimental package manager for Gentoo written in Rust, for test environments only. It keeps the options of emerge, adds mrg for remote merges, and aims at a healthy installation: dependencies hold, the build order is legal, packages are as new as possible, removal is safe and error messages help.">
   <link rel="canonical" href="https://portuale.org/">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/style.css">
@@ -61,6 +61,20 @@
       </div>
     </section>
 
+    <section id="experimental">
+      <div class="container">
+        <div class="note warn" role="note">
+          <strong>Experimental software: test environments only.</strong>
+          portuale is still in an experimental phase, and some of its parts are
+          prototypes. Do not use it outside test environments: not on a production system,
+          and not on a machine whose packages you cannot rebuild or restore. Behaviour,
+          options and on-disk formats may change without notice. The goal is a first usable
+          release in the second quarter of 2027 (April–June), but this is a hope,
+          not a commitment.
+        </div>
+      </div>
+    </section>
+
     <section class="alt" id="goals">
       <div class="container">
         <span class="eyebrow">Correctness</span>
@@ -111,7 +125,7 @@
         <span class="eyebrow">Status</span>
         <h2>It builds, merges and unmerges real packages</h2>
         <p class="lead">
-          The core <code>emerge</code> / <code>ebuild</code> loop works on real systems today.
+          This is a prototype, to be tried in a test environment only. The core <code>emerge</code> / <code>ebuild</code> loop works on real systems today.
           It has built, merged and unmerged <code>app-arch/unzip</code>, <code>sys-fs/fuse</code>
           and <code>app-arch/xz-utils</code> end to end against an actual Gentoo tree.
         </p>
