@@ -42,7 +42,7 @@
 <h2 id="name">NAME</h2>
 <p><code>eshowkw</code> shows the keywords of every version of a package as a table.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<pre><code>usage: eshowkw [-a ARCH[,ARCH...]] [-P] [-O] [-S] &lt;package&gt;...  : show the keywords of each version of a package</code></pre>
+<pre><code>usage: eshowkw [-a ARCH[,ARCH...]] [-A {top,bottom}] [-T {archlist,versionlist}] [-B] [-C] [-P] [-O] [-S] [-v] &lt;package&gt;...  : show the keywords of each version of a package</code></pre>
 <h2 id="description">DESCRIPTION</h2>
 <p><code>eshowkw</code> reads the repository tree and prints one row per version of each named package: the stability of every architecture (<code>+</code> stable, <code>~</code> testing, <code>-</code> masked, <code>o</code> missing), the slot, and the repository. Architectures that never differ across the versions are hidden unless <code>-O</code> keeps the overlay column or the set is narrowed with <code>-a</code>. <a href="equery.html">equery(1)</a> <code>keywords</code> shows the same table for installed packages.</p>
 <p>Exit status is <code>0</code> when every name matched something and <code>2</code> for a usage error or an unreadable tree.</p>
@@ -51,12 +51,14 @@
 <dl class="man-opts"><dt><code>-P, --prefix</code></dt><dd>also show the <code>*-prefixed</code> architectures</dd></dl>
 <dl class="man-opts"><dt><code>-O, --overlays</code></dt><dd>keep the repository column even when every row shares it</dd></dl>
 <dl class="man-opts"><dt><code>-S, --ignore-slot</code></dt><dd>judge redundancy over all slots together</dd></dl>
-<dl class="man-opts"><dt><code>-C, --color</code></dt><dd>accepted for compatibility; output is never colored</dd></dl>
+<dl class="man-opts"><dt><code>-C, --color</code></dt><dd>force colour</dd></dl>
+<dl class="man-opts"><dt><code>-A, --align {top,bottom}</code></dt><dd>header alignment</dd></dl>
+<dl class="man-opts"><dt><code>-T, --top-position {archlist,versionlist}</code></dt><dd>which list goes across the top</dd></dl>
+<dl class="man-opts"><dt><code>-B, --bold</code></dt><dd>bold every other column when colour is on</dd></dl>
+<dl class="man-opts"><dt><code>-v</code></dt><dd>print the sestante version</dd></dl>
 <dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
-<dl class="man-opts"><dt><code>-A, --align</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
-<dl class="man-opts"><dt><code>-T, --top-position</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
-<dl class="man-opts"><dt><code>-B, --bold</code></dt><dd>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</dd></dl>
+<p>None: every option of the usage line is handled.</p>
 <h2 id="examples">EXAMPLES</h2>
 <pre><code>$ sestante eshowkw app-shells/bash
 Keywords for app-shells/bash:
@@ -74,7 +76,7 @@ Keywords for app-shells/bash:
                           | d | a s l     | e
                           | 6 | p e o     | p</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
-<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-a</code>, <code>--arch</code></td><td>supported</td><td>narrows the table to the named architectures, as in Gentoo (unverified)</td></tr><tr><td><code>-P</code>, <code>--prefix</code></td><td>supported</td><td>also shows the prefix architectures, as in Gentoo (unverified)</td></tr><tr><td><code>-O</code>, <code>--overlays</code></td><td>supported</td><td>keeps the repository column, as in Gentoo (unverified)</td></tr><tr><td><code>-S</code>, <code>--ignore-slot</code></td><td>supported</td><td>redundancy judged over all slots together, as in Gentoo (unverified)</td></tr><tr><td><code>-C</code>, <code>--color</code></td><td>different</td><td>accepted; output is never colored</td></tr><tr><td><code>-A</code>, <code>-T</code>, <code>-B</code></td><td>missing</td><td>rejected with <code>is not implemented yet</code> (Gentoo behavior unverified)</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>-a</code>, <code>--arch</code></td><td>supported</td><td>narrows the table to the named architectures, as in Gentoo (unverified)</td></tr><tr><td><code>-P</code>, <code>--prefix</code></td><td>supported</td><td>also shows the prefix architectures, as in Gentoo (unverified)</td></tr><tr><td><code>-O</code>, <code>--overlays</code></td><td>supported</td><td>keeps the repository column, as in Gentoo (unverified)</td></tr><tr><td><code>-S</code>, <code>--ignore-slot</code></td><td>supported</td><td>redundancy judged over all slots together, as in Gentoo (unverified)</td></tr><tr><td><code>-C</code>, <code>--color</code></td><td>different</td><td>forces colour, with bold-only escapes</td></tr><tr><td><code>-A</code>, <code>-T</code>, <code>-B</code></td><td>different</td><td>supported; <code>-A</code> and <code>-T</code> need a value, and <code>-T versionlist</code> does not interleave slots</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
 <h2 id="common-options">COMMON OPTIONS</h2>
 <p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
 <p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>

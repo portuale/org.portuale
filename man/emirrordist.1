@@ -1,17 +1,20 @@
-.TH EMIRRORDIST 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
+.TH EMIRRORDIST 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
 .SH NAME
 \f(CRsestante emirrordist\fR checks that a distfiles directory holds what the repository Manifests name. Nothing is ever fetched: a missing or damaged distfile is reported, and a real run that would have to fetch stops with exit \f(CR2\fR.
 .SH SYNOPSIS
 .RS
 .nf
-usage: emirrordist \-\-distfiles DIR [\-\-repo NAME] [\-\-dry\-run] [\-\-delete] [\-\-recycle\-dir DIR] [\-\-layout\-conf FILE] [\-\-whitelist\-from FILE] [\-\-success\-log F] [\-\-failure\-log F] [\-\-deletion\-log F]
+usage: emirrordist \-\-mirror \-\-distfiles DIR [\-\-repo NAME] [\-\-dry\-run] [\-\-delete] [\-\-recycle\-dir DIR] [\-\-layout\-conf FILE] [\-\-whitelist\-from FILE] [\-\-success\-log F] [\-\-failure\-log F] [\-\-deletion\-log F]
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRemirrordist\fR walks the Manifests of \f(CR\-\-repo\fR (default: the main repository) and compares each named distfile with the file under \f(CR\-\-distfiles\fR (required), following \f(CRlayout.conf\fR (flat or hashed layout). With \f(CR\-\-dry\-run\fR (the safe default to reach for first) it only reports; \f(CR\-\-delete\fR also removes the files no Manifest names. Logs record successes, failures and deletions.
+\f(CRemirrordist\fR walks the Manifests of \f(CR\-\-repo\fR (default: the main repository) and compares each named distfile with the file under \f(CR\-\-distfiles\fR (required), following \f(CRlayout.conf\fR (flat or hashed layout). With \f(CR\-\-dry\-run\fR (the safe default to reach for first) it only reports; \f(CR\-\-delete\fR also removes the files no Manifest names. Logs record successes, failures and deletions. Nothing is deleted from a tree that can only be read in part.
 .LP
 Exit status is \f(CR0\fR when the directory holds what the Manifests name, \f(CR1\fR when a dry run found a missing or bad distfile, and \f(CR2\fR for a usage error, an I/O error, an unsupported layout, or a real run that would need a fetch.
 .SH OPTIONS
+.TP
+\f(CR\-\-mirror\fR
+the mirroring action, named in the usage line
 .TP
 \f(CR\-\-distfiles DIR\fR
 the distfiles directory to check (required)
@@ -40,7 +43,7 @@ write the reports to \f(CRF\fR
 \f(CR\-\-changed\-log\fR, \f(CR\-\-scheduled\-deletion\-log\fR, \f(CR\-j\fR, \f(CR\-\-jobs\fR, \f(CR\-\-fetch\-log\-dir\fR, \f(CR\-\-distfiles\-db\fR, \f(CR\-\-distfiles\-local\fR, \f(CR\-\-restrict\-mirror\-exemptions\fR, \f(CR\-\-deletion\-db\fR, \f(CR\-\-deletion\-delay\fR, \f(CR\-\-temp\-dir\fR, \f(CR\-\-recycle\-db\fR, \f(CR\-\-recycle\-deletion\-delay\fR, \f(CR\-\-load\-average\fR, \f(CR\-\-tries\fR
 accepted and ignored: scheduling and database options of the original that change nothing here
 .TP
-\f(CR\-\-mirror\fR, \f(CR\-\-ignore\-use\fR, \f(CR\-\-verify\-existing\-digest\fR
+\f(CR\-\-ignore\-use\fR, \f(CR\-\-verify\-existing\-digest\fR
 accepted for compatibility; change nothing
 .TP
 \f(CR\-v, \-\-verbose\fR
@@ -60,7 +63,7 @@ emirrordist: /nonexistent: no such directory
 .RS
 .nf
 $ sestante emirrordist \-\-help
-usage: emirrordist \-\-distfiles DIR [\-\-repo NAME] [\-\-dry\-run] [\-\-delete] [\-\-recycle\-dir DIR] [\-\-layout\-conf FILE] [\-\-whitelist\-from FILE] [\-\-success\-log F] [\-\-failure\-log F] [\-\-deletion\-log F]
+usage: emirrordist \-\-mirror \-\-distfiles DIR [\-\-repo NAME] [\-\-dry\-run] [\-\-delete] [\-\-recycle\-dir DIR] [\-\-layout\-conf FILE] [\-\-whitelist\-from FILE] [\-\-success\-log F] [\-\-failure\-log F] [\-\-deletion\-log F]
 .fi
 .RE
 .SH DIFFERENCES FROM GENTOO

@@ -54,6 +54,9 @@ output, old and new file). `diff`, `pager` and `less-opts` are accepted
 and ignored: the diff shown is internal. Replaced files and their
 `.dist` copies are kept under the archive directory.
 
+Pending updates below a linked directory are found too, as long as
+the link does not leave the root.
+
 Exit status is `0` when updates were listed or handled, `1` when there
 is nothing to do, and `2` for a usage or I/O error.
 

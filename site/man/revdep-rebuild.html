@@ -44,18 +44,17 @@
 <h2 id="synopsis">SYNOPSIS</h2>
 <pre><code>usage: revdep-rebuild -p  : list the installed ELF files with a missing library and the packages to rebuild</code></pre>
 <h2 id="description">DESCRIPTION</h2>
-<p><code>revdep-rebuild</code> scans <code>/lib</code>, <code>/usr/lib</code>, <code>/lib64</code> and <code>/usr/lib64</code> for installed ELF files whose needed libraries are gone, and reports the owning packages so they can be rebuilt. <code>-p</code> is required: without it the original would run the package manager, and sestante never runs the package manager.</p>
+<p><code>revdep-rebuild</code> scans <code>/lib</code>, <code>/usr/lib</code>, <code>/lib64</code> and <code>/usr/lib64</code> for installed libraries and executables whose needed libraries are gone (firmware and other data in ELF form is not checked), honours <code>SEARCH_DIRS_MASK</code> and <code>LD_LIBRARY_MASK</code> from the environment and <code>/etc/revdep-rebuild</code>, and reports the owning packages so they can be rebuilt. <code>-p</code> is required: without it the original would run the package manager, and sestante never runs the package manager.</p>
 <p>Exit status is <code>0</code> when nothing is broken and <code>1</code> when something is.</p>
 <h2 id="options">OPTIONS</h2>
 <dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>required: list the breakage without rebuilding anything</dd></dl>
+<dl class="man-opts"><dt><code>--json</code></dt><dd>the shared option: print the packages to rebuild as JSON</dd></dl>
 <dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
 <p>None: the rebuild itself is out of scope by design (sestante never runs the package manager), not queued.</p>
 <h2 id="examples">EXAMPLES</h2>
-<pre><code>$ sestante revdep-rebuild -p
-broken: /lib/firmware/ath10k/WCN3990/hw1.0/wlanmdsp.mbn (sys-kernel/linux-firmware-20261019) needs CORE_USER.so
-packages to rebuild:
-  sys-kernel/linux-firmware:0</code></pre>
+<pre><code>$ sestante revdep-rebuild -p --json
+{&quot;rebuild&quot;:[]}</code></pre>
 <pre><code>$ sestante revdep-rebuild
 revdep-rebuild: without -p this would run emerge, and sestante never runs the package manager</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>

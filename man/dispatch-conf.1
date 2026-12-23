@@ -1,4 +1,4 @@
-.TH DISPATCH-CONF 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
+.TH DISPATCH-CONF 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
 .SH NAME
 \f(CRsestante dispatch\-conf\fR shows each pending configuration update as a diff and lets you pick what happens to it.
 .SH SYNOPSIS
@@ -13,6 +13,8 @@ usage: dispatch\-conf [\-\-list] [\-\-auto] [\-\-protect\-mask=DIR] [\-h|\-\-hel
 \f(CR\-\-auto\fR applies, per target and oldest first: an update identical to the target is removed; an update differing only by CVS keywords is applied when \f(CRreplace\-cvs\fR is \f(CRyes\fR (the default); an update differing only by white space or comments is applied when \f(CRauto\-merge\fR is \f(CRyes\fR (the default, also spelled \f(CRreplace\-wscomments\fR); an update for a masked target or for a target equal to its archived copy is applied when \f(CRreplace\-unmodified\fR is \f(CRyes\fR; an update identical to the archived \f(CR.dist\fR copy is dropped when \f(CRignore\-previously\-merged\fR is \f(CRyes\fR. A target listed in \f(CRfrozen\-files\fR has its updates deleted automatically and is reported at the end. Anything else stays pending. Before a replacement the current file is copied to \f(CR<archive\-dir>/<path>\fR and the applied update to \f(CR<archive\-dir>/<path>.dist\fR (the last version that came with the package, even when a merged file was installed). Applied diffs are appended to \f(CRlog\-file\fR when set.
 .LP
 \f(CRuse\-rcs=yes\fR exits 2: RCS archives are not supported, the archive is always plain files. Configuration lives in \f(CRetc/dispatch\-conf.conf\fR below the root: \f(CRarchive\-dir\fR (default \f(CRetc/config\-archive\fR), \f(CRreplace\-cvs\fR (default \f(CRyes\fR), \f(CRreplace\-wscomments\fR/\f(CRauto\-merge\fR (default \f(CRyes\fR), \f(CRreplace\-unmodified\fR (default \f(CRno\fR), \f(CRignore\-previously\-merged\fR (default \f(CRno\fR), \f(CRlog\-file\fR (unset by default), \f(CRfrozen\-files\fR (space\-separated, unset by default), \f(CRmerge\fR (default \f(CRsdiff \-\-suppress\-common\-lines \-\-output='%s' '%s' '%s'\fR with output, old and new file). \f(CRdiff\fR, \f(CRpager\fR and \f(CRless\-opts\fR are accepted and ignored: the diff shown is internal. Replaced files and their \f(CR.dist\fR copies are kept under the archive directory.
+.LP
+Pending updates below a linked directory are found too, as long as the link does not leave the root.
 .LP
 Exit status is \f(CR0\fR when updates were listed or handled, \f(CR1\fR when there is nothing to do, and \f(CR2\fR for a usage or I/O error.
 .SH OPTIONS

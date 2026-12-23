@@ -1,0 +1,67 @@
+.TH PROFILE 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.SH NAME
+\f(CRsestante profile\fR reads and changes the \f(CRmake.profile\fR symlink, after the \f(CRprofile\fR module of eselect.
+.SH SYNOPSIS
+.RS
+.nf
+usage: profile show [\-\-brief]
+       profile list [\-\-brief]
+       profile set [\-\-force] <number|[repo:]name>
+.fi
+.RE
+.SH DESCRIPTION
+\f(CRshow\fR prints the profile the \f(CRmake.profile\fR symlink points to. \f(CRlist\fR prints the profiles of the current architecture from the \f(CRprofiles.desc\fR of every configured repository, \f(CRgentoo\fR first. \f(CRset\fR points the symlink at another one, named by its number in \f(CRlist\fR or by \f(CR[repo:]name\fR. Only \f(CRset\fR writes, and it writes only that link.
+.LP
+Exit status is \f(CR0\fR when done and \f(CR2\fR on any error.
+.SH OPTIONS
+.TP
+\f(CRshow\fR
+print the active profile
+.TP
+\f(CRlist\fR
+list the available profiles with their number and status
+.TP
+\f(CRset TARGET\fR
+make \f(CRTARGET\fR the active profile
+.TP
+\f(CR\-\-brief\fR
+shorter output for \f(CRshow\fR and \f(CRlist\fR
+.TP
+\f(CR\-\-force\fR
+with \f(CRset\fR: accept a named profile that \f(CRprofiles.desc\fR does not list for this architecture
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage lines and exit
+.SH NOT YET IMPLEMENTED
+None: every action of the usage lines is handled.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante profile list
+Available profile symlink targets:
+  [1]   default/linux/amd64/23.0 (stable)
+  [2]   default/linux/amd64/23.0/systemd (stable)
+  [3]   default/linux/amd64/23.0/desktop (stable)
+.fi
+.RE
+.LP
+Only the first rows are shown.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+\f(CRshow\fR, \f(CRlist\fR, \f(CRset\fR \(em supported
+.RS
+after eselect's \f(CRprofile\fR module (unverified)
+.RE
+.IP "\(bu" 4
+other eselect modules \(em missing
+.RS
+only \f(CRprofile\fR is provided
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " make.conf "(5)"

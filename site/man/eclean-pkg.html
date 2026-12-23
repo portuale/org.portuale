@@ -46,13 +46,14 @@
        eclean-pkg [-p] [-d] [-n] [-t TIME] [-e FILE] [-q]</code></pre>
 <h2 id="description">DESCRIPTION</h2>
 <p>Without <code>-p</code> the unreferenced packages are deleted with no prompt, so <code>-p</code> shows first what would go. Files a package index names are never removed.</p>
+<p><code>/etc/eclean/packages.exclude</code> is read unless <code>-e</code> names another file; a line that cannot be understood stops the run. The run also stops when a repository, or a directory in one, cannot be read.</p>
 <p>Exit status is <code>0</code> when done (even when nothing needed cleaning) and <code>2</code> for a usage error, a missing directory, or a file that could not be removed.</p>
 <h2 id="options">OPTIONS</h2>
 <dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>list what would be deleted without deleting it</dd></dl>
 <dl class="man-opts"><dt><code>-d, -D, --deep, --destructive</code></dt><dd>also delete files that look usable but are not referenced (use with care)</dd></dl>
 <dl class="man-opts"><dt><code>-t, --time-limit TIME</code></dt><dd>only consider files older than <code>TIME</code></dd></dl>
 <dl class="man-opts"><dt><code>-n, --package-names</code></dt><dd>print <code>category/package</code> names instead of file names</dd></dl>
-<dl class="man-opts"><dt><code>-e, --exclude-file FILE</code></dt><dd>skip files whose path matches any regular expression listed in <code>FILE</code> (one per line)</dd></dl>
+<dl class="man-opts"><dt><code>-e, --exclude-file FILE</code></dt><dd>read the exclusions from <code>FILE</code>, in gentoolkit&#x27;s format, instead of <code>/etc/eclean/packages.exclude</code></dd></dl>
 <dl class="man-opts"><dt><code>-q, --quiet</code></dt><dd>print less</dd></dl>
 <dl class="man-opts"><dt><code>-C, --nocolor</code></dt><dd>do not use color (output is never colored)</dd></dl>
 <dl class="man-opts"><dt><code>-i, --ignore-failure</code></dt><dd>keep going when a file cannot be removed</dd></dl>

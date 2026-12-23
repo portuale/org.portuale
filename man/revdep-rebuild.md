@@ -14,7 +14,10 @@ usage: revdep-rebuild -p  : list the installed ELF files with a missing library 
 ## DESCRIPTION
 
 `revdep-rebuild` scans `/lib`, `/usr/lib`, `/lib64` and `/usr/lib64`
-for installed ELF files whose needed libraries are gone, and reports
+for installed libraries and executables whose needed libraries are
+gone (firmware and other data in ELF form is not checked), honours
+`SEARCH_DIRS_MASK` and `LD_LIBRARY_MASK` from the environment and
+`/etc/revdep-rebuild`, and reports
 the owning packages so they can be rebuilt. `-p` is required: without
 it the original would run the package manager, and sestante never runs
 the package manager.
@@ -24,6 +27,7 @@ Exit status is `0` when nothing is broken and `1` when something is.
 ## OPTIONS
 
 - `-p, --pretend` — required: list the breakage without rebuilding anything
+- `--json` — the shared option: print the packages to rebuild as JSON
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
@@ -34,10 +38,8 @@ the package manager), not queued.
 ## EXAMPLES
 
 ```
-$ sestante revdep-rebuild -p
-broken: /lib/firmware/ath10k/WCN3990/hw1.0/wlanmdsp.mbn (sys-kernel/linux-firmware-20261019) needs CORE_USER.so
-packages to rebuild:
-  sys-kernel/linux-firmware:0
+$ sestante revdep-rebuild -p --json
+{"rebuild":[]}
 ```
 
 ```

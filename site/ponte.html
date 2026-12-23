@@ -70,7 +70,7 @@
         <div class="note warn" role="note">
           <strong>Experimental software: test environments only.</strong>
           ponte is a prototype, like the rest of the project. Several parts are drafts, it can
-          start system-changing jobs as root, and it has no authentication of its own. Do not
+          start system-changing jobs as root through its agent, and it has no authentication of its own. Do not
           expose it on a network and do not use it outside test environments. It follows the same
           schedule as portuale: a first usable release is hoped for in the second quarter of 2027,
           and that is a hope, not a commitment.
@@ -86,7 +86,7 @@
           The demo is a static copy of the interface that runs entirely in your browser. The
           packages, versions and build logs are made up and no command is run, but the pages are
           ponte's own: search, install and remove, an update plan you can change, and a job queue
-          that streams a log. The demo is in Italian, like the interface.
+          that streams a log. The demo is in Italian; the application itself now offers Italian and English. The demo does not show the newest pages.
         </p>
         <div class="demo-frame">
           <iframe src="/ponte-demo/#/updates" title="ponte demo, with made-up data" loading="lazy"></iframe>
@@ -118,11 +118,19 @@
           </div>
           <div class="card">
             <h3>Configurazione</h3>
-            <p>World, per-package USE, keywords, masks, <code>make.conf</code> as it is read, the active profile and unread news. It shows these; the files are written by portuale and sestante.</p>
+            <p>World, per-package USE, keywords, masks, <code>make.conf</code> as it is read, the active profile and unread news. It shows these; the files are written by portuale and sestante. The active profile can be changed from here.</p>
+          </div>
+          <div class="card">
+            <h3>Client remoti</h3>
+            <p>Machines managed over SSH with <code>mrg</code>: check that one is reachable, preview and run an install, a removal or an <code>@world</code> update on it, and read its installed packages and install ledger.</p>
+          </div>
+          <div class="card">
+            <h3>Grafo delle dipendenze</h3>
+            <p>The dependencies among installed packages, as a graph or as a table.</p>
           </div>
           <div class="card">
             <h3>Strumenti, Log, Terminale</h3>
-            <p>The sestante applets by class, Portage build and elog logs, and an interactive terminal for jobs such as <code>dispatch-conf</code>. The terminal and the interactive tools need the agent described below.</p>
+            <p>The sestante applets by class, including <code>eix-update</code>, <code>eclean</code> and <code>euse</code> jobs, Portage build and elog logs, and an interactive terminal for jobs such as <code>dispatch-conf</code>. The terminal and the interactive tools need the agent described below.</p>
           </div>
         </div>
         <p class="note">The demo includes Scopri, Installati, Aggiornamenti and Coda. The other pages are in the real application only.</p>
@@ -144,8 +152,8 @@
             <p>Every read is a subprocess of the read-only <code>portuale</code> and <code>sestante</code> applets, never a linked library. Results are cached, and the cache is dropped when the installed-package database, <code>/etc/portage</code> or the tree changes.</p>
           </div>
           <div class="card">
-            <h3>Writes: an agent is planned</h3>
-            <p>Today the daemon runs as root and starts write jobs itself, one at a time. The planned design splits it into ponte (an unprivileged web server) and <code>portuale-agent</code>, a small root service that checks each command against an allowlist, starts a new process for it, and owns the terminal and the logs. A client for the agent exists but is not yet wired into jobs and pages, and the pages that depend on it say so.</p>
+            <h3>Writes: through the agent</h3>
+            <p>The web server runs as an unprivileged user. Every job that changes the system goes to <code>portuale-agent</code>, the only root component: it checks each command against an allowlist, starts a new process for it, and owns the terminal and the logs. Without an agent, write jobs run as ponte’s own user and fail for lack of privileges.</p>
           </div>
         </div>
         <div class="note">

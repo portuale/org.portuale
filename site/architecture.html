@@ -189,7 +189,7 @@
           <code>mrg</code> is a portuale-only front end, a second one beside <code>emerge</code>. With
           the <code>--remote-*</code> options it installs binary packages on another
           machine over SSH. The client needs only bash, a few POSIX tools and an SSH server:
-          no Portage, no portuale, no Python, and no internet access.
+          no Portage, no Python, and no internet access. No package manager has to be there beforehand: on the first run the server installs its own static portuale binary on the client and verifies it.
         </p>
         <figure class="figure">
           <div class="svg-wrap">
@@ -242,7 +242,7 @@
             </svg>
           </div>
           <figcaption>
-            Resolution never leaves the server; the client never builds anything. Without the remote options, <code>mrg</code> also offers <code>--check-world</code> and <code>--plan-world</code>, and a choice of solver (<code>--solver=portage|pubgrub</code>). Details in
+            Resolution never leaves the server; the client never builds anything. The same remote options preview a run (<code>--pretend</code>, resolved against the client’s installed state), remove packages (<code>--unmerge</code>, <code>--depclean</code>) and list what is installed. Without them, <code>mrg</code> also offers <code>--check-world</code> and <code>--plan-world</code>, and a choice of solver (<code>--solver=portage|pubgrub</code>). Details in
             <a href="https://github.com/portuale/portuale/blob/main/docs/remote-merge.md">docs/remote-merge.md</a>.
           </figcaption>
         </figure>

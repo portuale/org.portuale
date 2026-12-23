@@ -1,4 +1,4 @@
-.TH ETC-UPDATE 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
+.TH ETC-UPDATE 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
 .SH NAME
 \f(CRsestante etc\-update\fR scans the configuration files for pending updates and, with \f(CR\-\-automode\fR or \f(CR\-\-preen\fR, handles them without asking.
 .SH SYNOPSIS
@@ -9,6 +9,8 @@ usage: etc\-update [\-p|\-\-preen] [\-q|\-\-quiet] [\-v|\-\-verbose] [\-\-automo
 .RE
 .SH DESCRIPTION
 \f(CRetc\-update\fR compares each configuration file with its pending updates. With no mode it lists what needs attention and changes nothing. \f(CR\-\-preen\fR merges the updates that differ only in comments and white space. \f(CR\-\-automode \-3\fR and \f(CR\-5\fR replace every target with its newest update, \f(CR\-\-automode \-7\fR removes every update. \f(CR\-\-preen\fR and \f(CR\-\-automode\fR cannot be combined, and \f(CR\-9\fR is refused (it asks for confirmation in the original and sestante never prompts: use \f(CR\-7\fR).
+.LP
+Pending updates below a linked directory are found too, as long as the link does not leave the root.
 .LP
 Exit status is \f(CR0\fR when updates were listed or handled and \f(CR1\fR when there is nothing to do.
 .SH OPTIONS

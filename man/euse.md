@@ -10,7 +10,7 @@ and `package.use`.
 
 ```
 usage: euse [-g|-l] -i|-I|-a [flag...]  : describe USE flags (-i), with the installed packages that use them (-I), or show the active ones (-a)
-       euse [-p PKG] -E|-D|-R|-P [flag...] [--pretend]  : edit USE settings (globally, or for PKG in package.use)
+       euse -E|-D|-R|-P [-p package] [--pretend] flag...  : enable, disable or prune flags in make.conf, or for one package in package.use
 ```
 
 ## DESCRIPTION
@@ -49,6 +49,8 @@ error or an unreadable database.
 - `--pretend` — print the planned edits without writing anything
 - `-h, --help` — print the usage line and exit
 - `-V, --version` — print the version and exit
+
+- `--` — every later word is a flag; a `-flag` word there turns the flag off (`euse -E -p cat/pkg -- -nls ssl`)
 
 ## NOT YET IMPLEMENTED
 

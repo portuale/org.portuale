@@ -10,7 +10,7 @@ stops with exit `2`.
 ## SYNOPSIS
 
 ```
-usage: emirrordist --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]
+usage: emirrordist --mirror --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]
 ```
 
 ## DESCRIPTION
@@ -20,7 +20,8 @@ repository) and compares each named distfile with the file under
 `--distfiles` (required), following `layout.conf` (flat or hashed
 layout). With `--dry-run` (the safe default to reach for first) it
 only reports; `--delete` also removes the files no Manifest names.
-Logs record successes, failures and deletions.
+Logs record successes, failures and deletions. Nothing is deleted
+from a tree that can only be read in part.
 
 Exit status is `0` when the directory holds what the Manifests name,
 `1` when a dry run found a missing or bad distfile, and `2` for a
@@ -29,6 +30,7 @@ would need a fetch.
 
 ## OPTIONS
 
+- `--mirror` — the mirroring action, named in the usage line
 - `--distfiles DIR` — the distfiles directory to check (required)
 - `--repo NAME` — check the Manifests of repository `NAME`
 - `--dry-run` — report only; change and delete nothing
@@ -38,7 +40,7 @@ would need a fetch.
 - `--whitelist-from FILE` — never delete the files listed in `FILE`
 - `--success-log F`, `--failure-log F`, `--deletion-log F` — write the reports to `F`
 - `--changed-log`, `--scheduled-deletion-log`, `-j`, `--jobs`, `--fetch-log-dir`, `--distfiles-db`, `--distfiles-local`, `--restrict-mirror-exemptions`, `--deletion-db`, `--deletion-delay`, `--temp-dir`, `--recycle-db`, `--recycle-deletion-delay`, `--load-average`, `--tries` — accepted and ignored: scheduling and database options of the original that change nothing here
-- `--mirror`, `--ignore-use`, `--verify-existing-digest` — accepted for compatibility; change nothing
+- `--ignore-use`, `--verify-existing-digest` — accepted for compatibility; change nothing
 - `-v, --verbose` — verbose output
 - `-h, --help` — print the usage line and exit
 
@@ -56,7 +58,7 @@ emirrordist: /nonexistent: no such directory
 
 ```
 $ sestante emirrordist --help
-usage: emirrordist --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]
+usage: emirrordist --mirror --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]
 ```
 
 ## DIFFERENCES FROM GENTOO

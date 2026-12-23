@@ -95,7 +95,7 @@
           <div class="card">
             <div class="num">2</div>
             <h3>Legal build order</h3>
-            <p>Every <code>DEPEND</code> and <code>BDEPEND</code> is installed before the package it builds; <code>RDEPEND</code> need only be present at the end. A cycle no order satisfies is reported, never hidden by building a package twice with an identical environment.</p>
+            <p>Every <code>DEPEND</code> and <code>BDEPEND</code> is installed before the package it builds; <code>RDEPEND</code> need only be present at the end. A cycle no order satisfies is reported, never hidden by building a package twice with an identical environment. The explicit <code>--cycle-break</code> option builds a package first with reduced USE flags and then as requested, and marks the temporary build in the merge list.</p>
           </div>
           <div class="card">
             <div class="num">3</div>
@@ -134,8 +134,8 @@
         <div class="stats">
           <div class="stat"><div class="value">1</div><div class="label">static binary: <code>emerge</code>, <code>ebuild</code>, <code>mrg</code>, <code>vdb</code> and <code>portageq</code> as one multicall executable</div></div>
           <div class="stat"><div class="value">0</div><div class="label">dynamic runtime dependencies (musl)</div></div>
-          <div class="stat"><div class="value">9×</div><div class="label">faster for <code>emerge -puD @world</code> on one real system: 5&nbsp;s against 45&nbsp;s for Portage (<a href="/benchmarks.html">benchmark and method</a>)</div></div>
-          <div class="stat"><div class="value">5,000+</div><div class="label">black-box contract tests in <code>pmtest</code>, plus 3,400+ Rust unit tests that every change has to pass</div></div>
+          <div class="stat"><div class="value">3.8×</div><div class="label">faster for <code>emerge -puD @world</code> on one real system: 6.5&nbsp;s against 24.6&nbsp;s for Portage (<a href="/benchmarks.html">benchmark and method</a>)</div></div>
+          <div class="stat"><div class="value">5,500+</div><div class="label">black-box contract tests in <code>pmtest</code>, plus 5,000+ Rust tests that every change has to pass</div></div>
           <div class="stat"><div class="value">EAPI 7+</div><div class="label">for ebuilds, which is what the Gentoo tree uses today; profiles use EAPI 5</div></div>
         </div>
 

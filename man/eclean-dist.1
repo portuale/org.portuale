@@ -1,4 +1,4 @@
-.TH ECLEAN-DIST 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
+.TH ECLEAN-DIST 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
 .SH NAME
 \f(CRsestante eclean\-dist\fR deletes stale source tarballs from the download directory. Its options are listed below; \f(CReclean\-pkg\fR cleans binary packages instead.
 .SH SYNOPSIS
@@ -10,6 +10,8 @@ usage: eclean\-dist [\-p] [\-d] [\-n] [\-t TIME] [\-s SIZE] [\-f] [\-e FILE] [\-
 .RE
 .SH DESCRIPTION
 Without \f(CR\-p\fR the unreferenced files are deleted with no prompt, so \f(CR\-p\fR shows first what would go. Files a package index names are never removed.
+.LP
+\f(CR/etc/eclean/distfiles.exclude\fR is read unless \f(CR\-e\fR names another file; a line that cannot be understood stops the run. Distfiles of installed packages are kept, also when their version has left the tree. Nothing is deleted when the distfiles of a wanted package cannot be learnt. The run also stops when a repository, or a directory in one, cannot be read.
 .LP
 Exit status is \f(CR0\fR when done (even when nothing needed cleaning) and \f(CR2\fR for a usage error, a missing directory, or a file that could not be removed.
 .SH OPTIONS
@@ -27,7 +29,7 @@ only consider files older than \f(CRTIME\fR
 print \f(CRcategory/package\fR names instead of file names
 .TP
 \f(CR\-e, \-\-exclude\-file FILE\fR
-skip files whose path matches any regular expression listed in \f(CRFILE\fR (one per line)
+read the exclusions from \f(CRFILE\fR, in gentoolkit's format, instead of \f(CR/etc/eclean/distfiles.exclude\fR
 .TP
 \f(CR\-q, \-\-quiet\fR
 print less

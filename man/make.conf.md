@@ -31,6 +31,11 @@ for the full selection order. Per-package refinements live in
 and `package.license` under `/etc/portage/`; the whole `USE_ORDER`
 chain applies.
 
+The build log and elog directory is `PORTUALE_LOGDIR`, else
+`PORTAGE_LOGDIR` (or the old `PORT_LOGDIR`), else
+`<ROOT>/var/log/portuale`; the environment wins over `make.conf`, and
+an empty value switches build logs off.
+
 ## EXAMPLES
 
 ```

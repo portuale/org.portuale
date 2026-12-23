@@ -42,6 +42,8 @@ Exit status is `0` on success and `1` on failure.
 - `--info` — show system information for the package manager
 - `--check-world` — list the `@world` slots no visible ebuild satisfies (exit 1 if any)
 - `--plan-world[=<update|emptytree>]` — list what `@world` would install, without the resolver
+- `--sort <alpha|depend|resolver>` — row order of `--plan-world` (default `alpha`)
+- `--json` — JSON output for `--check-world`, `--plan-world` and the preflight-only remote run
 - `--list-sets` — show all sets
 - `--regen` — regenerate metadata cache, no questions asked
 - `-s, --search` — search for a package by name (`-S` also matches descriptions)
@@ -60,10 +62,13 @@ Exit status is `0` on success and `1` on failure.
 - `-N, --newuse` — reinstall packages whose USE have changed
 - `-O, --nodeps` — skip dependency resolution entirely
 - `-n, --noreplace` — do not reinstall already-installed packages
+- `-1, --oneshot` — do not add the packages to the world file
 - `--nospinner` — suppress the spinner
 - `-o, --onlydeps` — only merge the dependencies, not the packages
 - `-p, --pretend` — only show what would be done (dry run)
-- `-r, --resume` — resume the last merge operation (`--skipfirst` drops entry 1)
+- `-r, --resume` — resume the last merge operation
+- `--skipfirst` — drop the first package on a `--resume` run
+- `-S, --searchdesc` — search the descriptions too
 - `-t, --tree` — display the dependency tree
 - `-u, --update` — update packages to the best available version
 - `-a, --ask` — prompt before performing any actions (`--read-news` with it)
@@ -104,8 +109,9 @@ Exit status is `0` on success and `1` on failure.
 ### Remote merge (`--remote-*`)
 
 With `--remote-hostname`, `mrg` installs gpkg binary packages on a
-client over SSH; the client needs no package manager and no internet
-access. A `client:` VDB always stays a files tree: combining it with
+client over SSH; the client needs no package manager beforehand (the
+server installs and verifies its own portuale binary there) and no
+internet access. A `client:` VDB always stays a files tree: combining it with
 `--vdb-backend` or `--vdb-path` is an error.
 
 - `--remote-hostname HOST` — remote client hostname (selects remote execution)
@@ -124,11 +130,25 @@ access. A `client:` VDB always stays a files tree: combining it with
 - `--remote-config-protect-mask LIST` — CONFIG_PROTECT_MASK list (default `/etc/env.d`)
 - `--remote-etc-portage <server:path|client:path>` — where /etc/portage resolves from (default `client:/etc/portage`)
 - `--remote-vdb <server:path|client:path>` — where the client installed-db lives (default `client:<root>/var/db/pkg`)
-- `--remote-edb <server:path>` — binhost-index cache side, informational (default `server:<root>/var/cache/edb`)
+- `--remote-edb <server:path>` — binhost index cache directory on the server (default its `ROOT/var/cache/edb`)
 - `--remote-ledger-dir DIR` — server ledger directory override
 - `--remote-require-ledger-match` — enforce ledger provenance match before merging
 - `--remote-portuale-binary FILE` — portuale binary to install and verify on the client (default: this binary)
-- `--remote-portuale-dir DIR` — client directory holding the portuale binary
+- `--remote-portuale-dir DIR` — client directory holding the portuale binary (default: the first writable of `/opt/bin`, `/usr/local/bin`)
+- `--remote-list-installed` — print the packages installed on the client as a JSON array
+- `--remote-list-ledger` — print the install ledger of the client as a JSON array
+
+### What a remote run reads and writes
+
+The plan is resolved against the installed state of the client, never
+of the server, and package moves are applied on the client before the
+first package. A successful install records the requested atoms and
+sets in the client's world file. `--pretend` with `--remote-hostname`
+previews the run: preflight, plan and read-only checks, with nothing
+installed. `--unmerge` and `--depclean` remove packages from the
+client (`--depclean` without atoms covers the whole client); they need
+no `--getbinpkgonly`, which every remote install requires. An atom-less
+run with `--remote-hostname` only performs the preflight.
 
 ### VDB selection and future options
 
@@ -162,6 +182,14 @@ downgrade
 golang-rebuild
 installed
 ```
+
+```
+$ portuale mrg --remote-hostname=box --getbinpkgonly --pretend sys-apps/portage
+$ portuale mrg --remote-hostname=box --depclean --pretend
+$ portuale mrg --remote-hostname=box --remote-list-installed
+```
+
+The host `box` is a placeholder; these commands change nothing on it.
 
 ## DIFFERENCES FROM GENTOO
 

@@ -43,7 +43,7 @@
 <p><code>euse</code> describes USE flags, lists the installed packages using them, shows the active ones, or edits the <code>USE</code> settings in <code>make.conf</code> and <code>package.use</code>.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
 <pre><code>usage: euse [-g|-l] -i|-I|-a [flag...]  : describe USE flags (-i), with the installed packages that use them (-I), or show the active ones (-a)
-       euse [-p PKG] -E|-D|-R|-P [flag...] [--pretend]  : edit USE settings (globally, or for PKG in package.use)</code></pre>
+       euse -E|-D|-R|-P [-p package] [--pretend] flag...  : enable, disable or prune flags in make.conf, or for one package in package.use</code></pre>
 <h2 id="description">DESCRIPTION</h2>
 <p><code>euse</code> reads the global and local USE flag descriptions from the repository and the active settings from the root. Exactly one mode is required: <code>-i</code> describes each named flag, <code>-I</code> adds the installed packages whose recorded <code>IUSE</code> has the flag, and <code>-a</code> prints the active setting of each named flag. <code>-g</code> and <code>-l</code> restrict the descriptions to global or local ones; by default both are shown.</p>
 <p>The editing forms change <code>USE</code> settings: <code>-E</code> adds flags, <code>-D</code> records <code>-flag</code>, <code>-R</code>/<code>-P</code> drop both signs, globally in <code>make.conf</code> (a file or a <code>make.conf/</code> directory, the last file holding <code>USE</code> or a new <code>make.conf/euse</code> entry) or, with <code>-p PKG</code>, in <code>package.use</code> (a file or a <code>package.use/</code> directory). Writes are atomic (temporary file plus rename) below <code>--root</code>, symlinks escaping the root are refused, nothing prompts, and <code>--pretend</code> prints the plan without writing. Exit status is <code>0</code> when something was shown or written, <code>1</code> when nothing matched, and <code>2</code> for a usage error or an unreadable database.</p>
@@ -62,6 +62,7 @@
 <dl class="man-opts"><dt><code>--pretend</code></dt><dd>print the planned edits without writing anything</dd></dl>
 <dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
 <dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
+<dl class="man-opts"><dt><code>--</code></dt><dd>every later word is a flag; a <code>-flag</code> word there turns the flag off (<code>euse -E -p cat/pkg -- -nls ssl</code>)</dd></dl>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
 <p>None: every flag the applet accepts is handled.</p>
 <h2 id="examples">EXAMPLES</h2>

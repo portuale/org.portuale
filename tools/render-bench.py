@@ -32,9 +32,15 @@ rows = []
 for c in data["cases"]:
     pm, pu = c["portage"], c["portuale"]
     speed = ""
-    if pm and pu and pu["median"] > 0:
+    failed = bool(pm and pu) and pm["rc"] == 0 and pu["rc"] != 0
+    if pm and pu and pu["median"] > 0 and not failed:
         speed = f'{pm["median"] / pu["median"]:.1f}×'
-    if pm and pu and pm["list"] is not None and pu["list"] is not None and (pm["list"] or pu["list"]):
+    if failed:
+        same = (f'<span class="badge no">portuale failed</span> <small>exit code {pu["rc"]}, no merge '
+                f'list; Portage lists {len(pm["list"])} entries, so the times do not compare</small>')
+    elif pm and pu and pm["rc"] == 0 and not pm["list"] and not pu["list"] and "@world" in c["args"]:
+        same = '<span class="badge ok">same list</span> <small>both empty: nothing to merge</small>'
+    elif pm and pu and pm["list"] is not None and pu["list"] is not None and (pm["list"] or pu["list"]):
         a, b = {cp(x) for x in pm["list"]}, {cp(x) for x in pu["list"]}
         if c.get("same_order"):
             same = '<span class="badge ok">same list</span>'

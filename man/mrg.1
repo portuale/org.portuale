@@ -1,4 +1,4 @@
-.TH MRG 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
+.TH MRG 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
 .SH NAME
 \f(CRmrg\fR accepts emerge's own options, with the same spellings, and runs the same resolver and merge code as \fBemerge\fR(1). Only the options described here are specific to \f(CRmrg\fR.
 .SH SYNOPSIS
@@ -33,6 +33,12 @@ list the \f(CR@world\fR slots no visible ebuild satisfies (exit 1 if any)
 .TP
 \f(CR\-\-plan\-world[=<update|emptytree>]\fR
 list what \f(CR@world\fR would install, without the resolver
+.TP
+\f(CR\-\-sort <alpha|depend|resolver>\fR
+row order of \f(CR\-\-plan\-world\fR (default \f(CRalpha\fR)
+.TP
+\f(CR\-\-json\fR
+JSON output for \f(CR\-\-check\-world\fR, \f(CR\-\-plan\-world\fR and the preflight\-only remote run
 .TP
 \f(CR\-\-list\-sets\fR
 show all sets
@@ -80,6 +86,9 @@ skip dependency resolution entirely
 \f(CR\-n, \-\-noreplace\fR
 do not reinstall already\-installed packages
 .TP
+\f(CR\-1, \-\-oneshot\fR
+do not add the packages to the world file
+.TP
 \f(CR\-\-nospinner\fR
 suppress the spinner
 .TP
@@ -90,7 +99,13 @@ only merge the dependencies, not the packages
 only show what would be done (dry run)
 .TP
 \f(CR\-r, \-\-resume\fR
-resume the last merge operation (\f(CR\-\-skipfirst\fR drops entry 1)
+resume the last merge operation
+.TP
+\f(CR\-\-skipfirst\fR
+drop the first package on a \f(CR\-\-resume\fR run
+.TP
+\f(CR\-S, \-\-searchdesc\fR
+search the descriptions too
 .TP
 \f(CR\-t, \-\-tree\fR
 display the dependency tree
@@ -201,7 +216,7 @@ space\-separated atoms to never build as binpkgs
 atoms to prefer old binpkgs over newer ebuilds
 .SS Remote merge (\f(CR\-\-remote\-*\fR)
 .LP
-With \f(CR\-\-remote\-hostname\fR, \f(CRmrg\fR installs gpkg binary packages on a client over SSH; the client needs no package manager and no internet access. A \f(CRclient:\fR VDB always stays a files tree: combining it with \f(CR\-\-vdb\-backend\fR or \f(CR\-\-vdb\-path\fR is an error.
+With \f(CR\-\-remote\-hostname\fR, \f(CRmrg\fR installs gpkg binary packages on a client over SSH; the client needs no package manager beforehand (the server installs and verifies its own portuale binary there) and no internet access. A \f(CRclient:\fR VDB always stays a files tree: combining it with \f(CR\-\-vdb\-backend\fR or \f(CR\-\-vdb\-path\fR is an error.
 .TP
 \f(CR\-\-remote\-hostname HOST\fR
 remote client hostname (selects remote execution)
@@ -252,7 +267,7 @@ where /etc/portage resolves from (default \f(CRclient:/etc/portage\fR)
 where the client installed\-db lives (default \f(CRclient:<root>/var/db/pkg\fR)
 .TP
 \f(CR\-\-remote\-edb <server:path>\fR
-binhost\-index cache side, informational (default \f(CRserver:<root>/var/cache/edb\fR)
+binhost index cache directory on the server (default its \f(CRROOT/var/cache/edb\fR)
 .TP
 \f(CR\-\-remote\-ledger\-dir DIR\fR
 server ledger directory override
@@ -264,7 +279,16 @@ enforce ledger provenance match before merging
 portuale binary to install and verify on the client (default: this binary)
 .TP
 \f(CR\-\-remote\-portuale\-dir DIR\fR
-client directory holding the portuale binary
+client directory holding the portuale binary (default: the first writable of \f(CR/opt/bin\fR, \f(CR/usr/local/bin\fR)
+.TP
+\f(CR\-\-remote\-list\-installed\fR
+print the packages installed on the client as a JSON array
+.TP
+\f(CR\-\-remote\-list\-ledger\fR
+print the install ledger of the client as a JSON array
+.SS What a remote run reads and writes
+.LP
+The plan is resolved against the installed state of the client, never of the server, and package moves are applied on the client before the first package. A successful install records the requested atoms and sets in the client's world file. \f(CR\-\-pretend\fR with \f(CR\-\-remote\-hostname\fR previews the run: preflight, plan and read\-only checks, with nothing installed. \f(CR\-\-unmerge\fR and \f(CR\-\-depclean\fR remove packages from the client (\f(CR\-\-depclean\fR without atoms covers the whole client); they need no \f(CR\-\-getbinpkgonly\fR, which every remote install requires. An atom\-less run with \f(CR\-\-remote\-hostname\fR only performs the preflight.
 .SS VDB selection and future options
 .TP
 \f(CR\-\-vdb\-backend <files|sqlite|redb>\fR
@@ -302,6 +326,15 @@ golang\-rebuild
 installed
 .fi
 .RE
+.RS
+.nf
+$ portuale mrg \-\-remote\-hostname=box \-\-getbinpkgonly \-\-pretend sys\-apps/portage
+$ portuale mrg \-\-remote\-hostname=box \-\-depclean \-\-pretend
+$ portuale mrg \-\-remote\-hostname=box \-\-remote\-list\-installed
+.fi
+.RE
+.LP
+The host \f(CRbox\fR is a placeholder; these commands change nothing on it.
 .SH DIFFERENCES FROM GENTOO
 .IP "\(bu" 4
 emerge\-style options \(em supported

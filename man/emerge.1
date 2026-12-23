@@ -1,4 +1,4 @@
-.TH EMERGE 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
+.TH EMERGE 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
 .SH NAME
 \f(CRemerge\fR resolves dependencies and builds, merges or unmerges packages. Any Portage emerge option or action not listed here is recognized by name: using one reports that it is not yet implemented, rather than a generic error.
 .SH SYNOPSIS
@@ -215,7 +215,10 @@ reuse another root's installed packages as binaries
 .SS Build scheduling
 .TP
 \f(CR\-j, \-\-jobs[=N]\fR
-run up to \f(CRN\fR package builds in parallel
+run up to \f(CRN\fR package builds in parallel; with \f(CR\-\-depclean\fR / \f(CR\-\-prune\fR also unmerge in parallel, each package after the ones that depend on it (\f(CR\-\-unmerge\fR stays sequential)
+.TP
+\f(CR\-\-cycle\-break[=y|n]\fR
+build one package of a circular dependency twice, first with USE flags that drop the dependency, then as requested (default \f(CRn\fR)
 .TP
 \f(CR\-l, \-\-load\-average N\fR
 hold new builds while the load average exceeds \f(CRN\fR
@@ -246,7 +249,7 @@ redirect a build's phase output to \f(CR${T}/build.log\fR (implied by \f(CR\-j >
 resolve and print the merge list; do nothing
 .TP
 \f(CR\-v, \-\-verbose[=y|n]\fR
-add the \f(CRUSE="..."\fR column to each \f(CR[ebuild ...]\fR line
+add the \f(CRUSE="..."\fR column to each \f(CR[ebuild ...]\fR line; given twice (\f(CR\-vv\fR), also echo the cgroup resource summary of background builds (needs \f(CRFEATURES=cgroup\fR)
 .TP
 \f(CR\-q, \-\-quiet[=y|n]\fR
 verbosity level 1: drop the mask column and the USE line
@@ -290,6 +293,9 @@ which real shell runs a merge / unmerge / \f(CR\-\-config\fR phase chain (defaul
 .TP
 \f(CR\-\-solver <solver>\fR
 which dependency solver resolves the graph: \f(CRportage\fR (default) or \f(CRpubgrub\fR
+.SS Build logs and failures
+.LP
+Build logs go to the first of \f(CRPORTUALE_LOGDIR\fR, \f(CRPORTAGE_LOGDIR\fR (or \f(CRPORT_LOGDIR\fR), else \f(CR<ROOT>/var/log/portuale\fR; an empty value switches them off. Before the first build, installed dependencies that were built against an outdated pinned version are rebuilt. \f(CRFEATURES=fail\-clean\fR removes the build directory of a failed build. A blocker that cannot be solved refuses every run that would act, not only the ones that print the merge list.
 .SH NOT YET IMPLEMENTED
 Every other Portage emerge option or action is recognized by name and reports that it is not yet implemented; \f(CR\-\-sync\fR is a permanent non\-goal and exits \f(CR1\fR.
 .SH EXAMPLES
@@ -327,6 +333,16 @@ full \f(CR\-\-pretend\fR, real ebuild phases, merge/unmerge semantics as in Port
 unlisted options \(em different
 .RS
 recognized by name and reported as not yet implemented, instead of a generic error
+.RE
+.IP "\(bu" 4
+\f(CR\-\-cycle\-break\fR \(em extra
+.RS
+no Gentoo equivalent: two builds of one package, the first marked as temporary in the merge list
+.RE
+.IP "\(bu" 4
+build log directory \(em different
+.RS
+\f(CR/var/log/portuale\fR unless \f(CRPORTUALE_LOGDIR\fR or \f(CRPORTAGE_LOGDIR\fR says otherwise
 .RE
 .IP "\(bu" 4
 \f(CR\-\-sync\fR \(em missing

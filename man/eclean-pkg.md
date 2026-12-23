@@ -19,6 +19,10 @@ Without `-p` the unreferenced packages are deleted with no prompt, so
 `-p` shows first what would go. Files a package index names are never
 removed.
 
+`/etc/eclean/packages.exclude` is read unless `-e` names another file;
+a line that cannot be understood stops the run. The run also stops when a repository, or a directory in one, cannot
+be read.
+
 Exit status is `0` when done (even when nothing needed cleaning) and
 `2` for a usage error, a missing directory, or a file that could not
 be removed.
@@ -29,7 +33,7 @@ be removed.
 - `-d, -D, --deep, --destructive` — also delete files that look usable but are not referenced (use with care)
 - `-t, --time-limit TIME` — only consider files older than `TIME`
 - `-n, --package-names` — print `category/package` names instead of file names
-- `-e, --exclude-file FILE` — skip files whose path matches any regular expression listed in `FILE` (one per line)
+- `-e, --exclude-file FILE` — read the exclusions from `FILE`, in gentoolkit's format, instead of `/etc/eclean/packages.exclude`
 - `-q, --quiet` — print less
 - `-C, --nocolor` — do not use color (output is never colored)
 - `-i, --ignore-failure` — keep going when a file cannot be removed

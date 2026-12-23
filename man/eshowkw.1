@@ -1,10 +1,10 @@
-.TH ESHOWKW 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
+.TH ESHOWKW 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
 .SH NAME
 \f(CReshowkw\fR shows the keywords of every version of a package as a table.
 .SH SYNOPSIS
 .RS
 .nf
-usage: eshowkw [\-a ARCH[,ARCH...]] [\-P] [\-O] [\-S] <package>...  : show the keywords of each version of a package
+usage: eshowkw [\-a ARCH[,ARCH...]] [\-A {top,bottom}] [\-T {archlist,versionlist}] [\-B] [\-C] [\-P] [\-O] [\-S] [\-v] <package>...  : show the keywords of each version of a package
 .fi
 .RE
 .SH DESCRIPTION
@@ -26,20 +26,24 @@ keep the repository column even when every row shares it
 judge redundancy over all slots together
 .TP
 \f(CR\-C, \-\-color\fR
-accepted for compatibility; output is never colored
+force colour
+.TP
+\f(CR\-A, \-\-align {top,bottom}\fR
+header alignment
+.TP
+\f(CR\-T, \-\-top\-position {archlist,versionlist}\fR
+which list goes across the top
+.TP
+\f(CR\-B, \-\-bold\fR
+bold every other column when colour is on
+.TP
+\f(CR\-v\fR
+print the sestante version
 .TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-A, \-\-align\fR
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
-.TP
-\f(CR\-T, \-\-top\-position\fR
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
-.TP
-\f(CR\-B, \-\-bold\fR
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+None: every option of the usage line is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -89,12 +93,12 @@ redundancy judged over all slots together, as in Gentoo (unverified)
 .IP "\(bu" 4
 \f(CR\-C\fR, \f(CR\-\-color\fR \(em different
 .RS
-accepted; output is never colored
+forces colour, with bold\-only escapes
 .RE
 .IP "\(bu" 4
-\f(CR\-A\fR, \f(CR\-T\fR, \f(CR\-B\fR \(em missing
+\f(CR\-A\fR, \f(CR\-T\fR, \f(CR\-B\fR \(em different
 .RS
-rejected with \f(CRis not implemented yet\fR (Gentoo behavior unverified)
+supported; \f(CR\-A\fR and \f(CR\-T\fR need a value, and \f(CR\-T versionlist\fR does not interleave slots
 .RE
 .IP "\(bu" 4
 \f(CR\-h\fR, \f(CR\-\-help\fR \(em supported

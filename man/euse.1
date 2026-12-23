@@ -1,11 +1,11 @@
-.TH EUSE 1 "2026-12-01" "Portuale portage-3.0.83.0-358-g7ae6e6c8" "User Commands"
+.TH EUSE 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
 .SH NAME
 \f(CReuse\fR describes USE flags, lists the installed packages using them, shows the active ones, or edits the \f(CRUSE\fR settings in \f(CRmake.conf\fR and \f(CRpackage.use\fR.
 .SH SYNOPSIS
 .RS
 .nf
 usage: euse [\-g|\-l] \-i|\-I|\-a [flag...]  : describe USE flags (\-i), with the installed packages that use them (\-I), or show the active ones (\-a)
-       euse [\-p PKG] \-E|\-D|\-R|\-P [flag...] [\-\-pretend]  : edit USE settings (globally, or for PKG in package.use)
+       euse \-E|\-D|\-R|\-P [\-p package] [\-\-pretend] flag...  : enable, disable or prune flags in make.conf, or for one package in package.use
 .fi
 .RE
 .SH DESCRIPTION
@@ -55,6 +55,9 @@ print the usage line and exit
 .TP
 \f(CR\-V, \-\-version\fR
 print the version and exit
+.TP
+\f(CR\-\-\fR
+every later word is a flag; a \f(CR\-flag\fR word there turns the flag off (\f(CReuse \-E \-p cat/pkg \-\- \-nls ssl\fR)
 .SH NOT YET IMPLEMENTED
 None: every flag the applet accepts is handled.
 .SH EXAMPLES

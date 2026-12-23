@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>profile(1) — show, list and set the active profile · portuale</title>
+  <meta name="description" content="Manual page for profile (1): show, list and set the active profile">
+  <link rel="canonical" href="https://portuale.org/man/profile.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="/ponte.html">ponte</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="profile">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/profile.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>profile(1) — show, list and set the active profile</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante profile</code> reads and changes the <code>make.profile</code> symlink, after the <code>profile</code> module of eselect.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: profile show [--brief]
+       profile list [--brief]
+       profile set [--force] &lt;number|[repo:]name&gt;</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>show</code> prints the profile the <code>make.profile</code> symlink points to. <code>list</code> prints the profiles of the current architecture from the <code>profiles.desc</code> of every configured repository, <code>gentoo</code> first. <code>set</code> points the symlink at another one, named by its number in <code>list</code> or by <code>[repo:]name</code>. Only <code>set</code> writes, and it writes only that link.</p>
+<p>Exit status is <code>0</code> when done and <code>2</code> on any error.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>show</code></dt><dd>print the active profile</dd></dl>
+<dl class="man-opts"><dt><code>list</code></dt><dd>list the available profiles with their number and status</dd></dl>
+<dl class="man-opts"><dt><code>set TARGET</code></dt><dd>make <code>TARGET</code> the active profile</dd></dl>
+<dl class="man-opts"><dt><code>--brief</code></dt><dd>shorter output for <code>show</code> and <code>list</code></dd></dl>
+<dl class="man-opts"><dt><code>--force</code></dt><dd>with <code>set</code>: accept a named profile that <code>profiles.desc</code> does not list for this architecture</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage lines and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None: every action of the usage lines is handled.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>$ sestante profile list
+Available profile symlink targets:
+  [1]   default/linux/amd64/23.0 (stable)
+  [2]   default/linux/amd64/23.0/systemd (stable)
+  [3]   default/linux/amd64/23.0/desktop (stable)</code></pre>
+<p>Only the first rows are shown.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>show</code>, <code>list</code>, <code>set</code></td><td>supported</td><td>after eselect&#x27;s <code>profile</code> module (unverified)</td></tr><tr><td>other eselect modules</td><td>missing</td><td>only <code>profile</code> is provided</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
+<p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>
+<p>The applet is the first argument (<code>sestante qlist ...</code>); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are <code>0</code> when something matched, <code>1</code> when nothing matched, and <code>2</code> for a bad command line or an unreadable database.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="make.conf.5.html">make.conf(5)</a>, and the <code>eselect</code> tool from Gentoo.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

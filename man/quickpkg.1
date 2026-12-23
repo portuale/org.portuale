@@ -1,0 +1,53 @@
+.TH QUICKPKG 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.SH NAME
+\f(CRsestante quickpkg\fR builds binary packages out of what is installed, with the command line of Portage's \f(CRquickpkg\fR.
+.SH SYNOPSIS
+.RS
+.nf
+usage: quickpkg [\-\-include\-config=y|n] [\-\-include\-unmodified\-config=y|n] [\-\-umask=MODE] [\-\-ignore\-default\-opts] <atom>...
+.fi
+.RE
+.SH DESCRIPTION
+Each installed package matching an atom is packed into \f(CR$PKGDIR\fR, in the format \f(CRBINPKG_FORMAT\fR selects, and the \f(CRPackages\fR index is written. Files under \f(CRCONFIG_PROTECT\fR are left out unless asked for. \f(CRQUICKPKG_DEFAULT_OPTS\fR is read first, so the command line wins.
+.LP
+Exit status is \f(CR0\fR when the selected packages were built, \f(CR1\fR when nothing matched or a package failed, and \f(CR2\fR for a usage or database error.
+.SH OPTIONS
+.TP
+\f(CR\-\-include\-config=y|n\fR
+also pack the protected configuration files
+.TP
+\f(CR\-\-include\-unmodified\-config=y|n\fR
+also pack the protected files that were not modified
+.TP
+\f(CR\-\-umask=MODE\fR
+umask of the files written
+.TP
+\f(CR\-\-ignore\-default\-opts\fR
+ignore \f(CRQUICKPKG_DEFAULT_OPTS\fR
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.SH NOT YET IMPLEMENTED
+None: every option of the usage line is handled.
+.SH EXAMPLES
+.RS
+.nf
+$ sestante quickpkg app\-shells/bash
+.fi
+.RE
+.LP
+Writes a binary package of the installed \f(CRbash\fR below \f(CR$PKGDIR\fR.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+command line \(em supported
+.RS
+the options of Portage's \f(CRquickpkg\fR (unverified)
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.
+.LP
+\f(CR\-\-vdb=files\fR reads \f(CR<root>/var/db/pkg\fR (the default); \f(CR\-\-vdb=sqlite:PATH\fR and \f(CR\-\-vdb=redb:PATH\fR read a SQLite or redb database file instead. \f(CR\-\-root=PATH\fR (or the \f(CR$ROOT\fR environment variable, default \f(CR/\fR) relocates every path lookup. \f(CR\-\-host=NAME\fR runs the applet on another machine over SSH and relays its output. \f(CR\-\-json\fR prints one JSON object per result line instead of text. \f(CR\-\-\fR ends option parsing: everything after it is a positional argument.
+.LP
+The applet is the first argument (\f(CRsestante qlist ...\fR); when the binary is invoked through a symlink named after an applet, that applet runs instead and the first argument is already one of its options. Exit codes are \f(CR0\fR when something matched, \f(CR1\fR when nothing matched, and \f(CR2\fR for a bad command line or an unreadable database.
+.SH SEE ALSO
+.BR sestante "(1), " qpkg "(1)"

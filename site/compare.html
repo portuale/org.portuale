@@ -76,10 +76,10 @@
               <tr><td>Language</td><td>Python + bash</td><td>Rust + the same bash phase scripts</td></tr>
               <tr><td>Runtime dependencies</td><td>Python interpreter and modules</td><td>None: a single static musl binary</td></tr>
               <tr><td>Executables</td><td><code>emerge</code>, <code>ebuild</code>, <code>portageq</code>, and more</td><td>One multicall binary, dispatched by <code>argv[0]</code> (<code>emerge</code>, <code>ebuild</code>, <code>mrg</code>, <code>vdb</code>, <code>portageq</code>)</td></tr>
-              <tr><td>Remote hosts</td><td>Each host runs its own Portage; binary packages are shared through a binhost</td><td><code>mrg</code> merges gpkg packages onto a remote host over SSH. Resolution runs on the server and the phases on the client, which needs only bash, a few POSIX tools and <code>sshd</code>: no Portage, no portuale, no Python, no internet access</td></tr>
+              <tr><td>Remote hosts</td><td>Each host runs its own Portage; binary packages are shared through a binhost</td><td><code>mrg</code> merges gpkg packages onto a remote host over SSH. Resolution runs on the server and the phases on the client, which needs only bash, a few POSIX tools and <code>sshd</code>: no package manager installed beforehand, no Python, no internet access. The server installs its own static portuale binary there</td></tr>
               <tr><td>Phase shell</td><td><code>bash</code></td><td><code>bash</code> (default) or embedded <a href="https://github.com/reubeno/brush">brush</a></td></tr>
               <tr><td>Output</td><td>Its own format</td><td>Modelled on Portage's layout and colours; the order of packages and the messages may differ</td></tr>
-              <tr><td>Supported EAPIs</td><td>0 – 8</td><td>Ebuilds: EAPI 7 and later. Profiles: EAPI 5. Older EAPIs are no longer used in the Gentoo tree.</td></tr>
+              <tr><td>Supported EAPIs</td><td>0 – 8</td><td>Ebuilds: EAPI 7 and later. Profiles: EAPI 5. Older EAPIs are no longer used in the Gentoo tree. <code>EAPI 10-pre</code> is accepted as an experiment.</td></tr>
               <tr><td>Platforms</td><td>Linux, BSD, Prefix</td><td>Linux only</td></tr>
               <tr><td>Relationship</td><td>Upstream</td><td>Not a fork and not a replacement: separate code, and the <code>pmtest</code> suite is a shared regression and comparison tool</td></tr>
             </tbody>
@@ -99,9 +99,11 @@
               <tr><td><code>emerge --pretend</code></td><td class="st"><span class="badge ok">shipped</span></td><td>Full atom, slot, sub-slot and USE-dep grammar, <code>||</code> groups, every <code>*DEPEND</code> key, <code>USE_EXPAND</code>, <code>REQUIRED_USE</code>, keyword/license/PROPERTIES/RESTRICT masking.</td></tr>
               <tr><td><code>--update</code> / <code>--deep</code> / <code>--newuse</code> family</td><td class="st"><span class="badge ok">shipped</span></td><td>Includes <code>--changed-*</code>, <code>--with-*</code>, <code>--exclude</code>, <code>--newrepo</code>.</td></tr>
               <tr><td>Configuration</td><td class="st"><span class="badge ok">shipped</span></td><td>Profiles, <code>make.conf</code>, every <code>package.*</code> file, the whole <code>USE_ORDER</code> chain, overlays.</td></tr>
-              <tr><td>Blockers and slot conflicts</td><td class="st"><span class="badge ok">shipped</span></td><td>Detection, with a slot-collision notice that names the packages and flags involved.</td></tr>
-              <tr><td>Backtracking</td><td class="st"><span class="badge partial">partial</span></td><td>Real node-stack search with ranked masks: reconciles solvable slot conflicts and masks unsolvable ones. Some merge-order residue remains on large real-world graphs.</td></tr>
-              <tr><td>Dependency cycles</td><td class="st"><span class="badge na">differs</span></td><td>A cycle that no order satisfies is reported. In <code>--tree</code> view portuale lists each package once, where Portage repeats nodes under a cycle.</td></tr>
+              <tr><td>Blockers and slot conflicts</td><td class="st"><span class="badge ok">shipped</span></td><td>Detection, with a slot-collision notice that names the packages and flags involved. A blocker that cannot be solved refuses every run that would act.</td></tr>
+              <tr><td>Backtracking</td><td class="st"><span class="badge partial">partial</span></td><td>Real node-stack search with ranked masks: reconciles solvable slot conflicts and masks unsolvable ones. When it fails it shows what it kept running into. Some merge-order residue remains on large real-world graphs.</td></tr>
+              <tr><td>Dependency cycles</td><td class="st"><span class="badge na">differs</span></td><td>Cycles are broken where an older version or an autounmask USE change allows it, and a cycle that no order satisfies is reported. In <code>--tree</code> view portuale lists each package once, where Portage repeats nodes under a cycle.</td></tr>
+              <tr><td><code>--cycle-break</code></td><td class="st"><span class="badge na">extra</span></td><td>Opt-in: builds one package of a cycle twice, first with USE flags that drop the dependency, then as requested. The temporary build is marked in the merge list.</td></tr>
+              <tr><td><code>MASKED_USE</code></td><td class="st"><span class="badge partial">partial</span></td><td>Experimental <code>EAPI 10-pre</code> variable: flags that only mean something for some settings of other flags. Not part of any approved EAPI.</td></tr>
               <tr><td>Options not implemented yet</td><td class="st"><span class="badge na">differs</span></td><td>A recognised <code>emerge</code> option that portuale does not implement says “not yet implemented in portuale” instead of “unknown option”.</td></tr>
               <tr><td>Autounmask (suggest)</td><td class="st"><span class="badge ok">shipped</span></td><td>The whole read-only <code>--autounmask*</code> family.</td></tr>
               <tr><td><code>--autounmask-write</code></td><td class="st"><span class="badge no">out of scope</span></td><td>portuale never writes to <code>/etc/portage</code>; the read-only suggestions are available.</td></tr>
@@ -121,11 +123,14 @@
               <tr><td>Ebuild phases</td><td class="st"><span class="badge ok">shipped</span></td><td>The full <code>pkg_pretend → … → install</code> chain over unmodified <code>bin/*.sh</code>, with real eclass <code>inherit</code>.</td></tr>
               <tr><td>Fetching</td><td class="st"><span class="badge ok">shipped</span></td><td><code>SRC_URI</code>, Manifest digests, <code>mirror://</code>, <code>RESTRICT</code>, resume.</td></tr>
               <tr><td>Merge / unmerge</td><td class="st"><span class="badge ok">shipped</span></td><td><code>CONFIG_PROTECT</code>, collision-protect, protect-owned, preserve-libs (on both merge and unmerge), <code>env_update</code> / <code>ldconfig</code>.</td></tr>
-              <tr><td>Parallel builds</td><td class="st"><span class="badge ok">shipped</span></td><td><code>-jN</code>, <code>--load-average</code>, build logs, <code>--keep-going</code>, <code>--resume</code>.</td></tr>
+              <tr><td>Parallel builds and unmerges</td><td class="st"><span class="badge ok">shipped</span></td><td><code>-jN</code>, <code>--load-average</code>, <code>--keep-going</code>, <code>--resume</code>. With <code>--depclean</code> or <code>--prune</code>, <code>--jobs</code> also unmerges in parallel, dependents first.</td></tr>
+              <tr><td>Build logs and failed builds</td><td class="st"><span class="badge na">differs</span></td><td>Logs go to <code>/var/log/portuale</code> (or <code>PORTUALE_LOGDIR</code> / <code>PORTAGE_LOGDIR</code>). Installed dependencies built against an outdated pinned version are rebuilt before the merge starts. <code>FEATURES=fail-clean</code> is honoured.</td></tr>
+              <tr><td>Resource usage</td><td class="st"><span class="badge na">extra</span></td><td>With <code>FEATURES=cgroup</code>, a cgroup resource summary for each build and install.</td></tr>
               <tr><td>Sandbox / isolation</td><td class="st"><span class="badge partial">partial</span></td><td><code>unshare</code> + <code>sandbox</code> around the <code>src_*</code> phases. SELinux, <code>userpriv</code> and <code>fakeroot</code> are out of scope.</td></tr>
               <tr><td>Binary packages</td><td class="st"><span class="badge ok">shipped</span></td><td>xpak and gpkg, multi-instance, <code>--getbinpkg[only]</code>, <code>--buildpkg[only]</code>, gpkg <code>.sig</code> signing and verification.</td></tr>
               <tr><td>File merge order</td><td class="st"><span class="badge na">differs</span></td><td>Sorted by filename so results are reproducible. Portage uses the arbitrary order of <code>os.listdir()</code>.</td></tr>
-              <tr><td><code>mrg</code> remote merge</td><td class="st"><span class="badge na">extra</span></td><td>A second front end beside <code>emerge</code>, free to use its own solver. It installs gpkg packages on a client over SSH; the client needs no Portage, no portuale and no internet access.</td></tr>
+              <tr><td><code>mrg</code> remote merge</td><td class="st"><span class="badge na">extra</span></td><td>A second front end beside <code>emerge</code>, free to use its own solver. It installs gpkg packages on a client over SSH; the client needs no Portage, no Python and no internet access.</td></tr>
+              <tr><td>Managing a client with <code>mrg</code></td><td class="st"><span class="badge na">extra</span></td><td><code>--pretend</code> previews a run from the client’s own installed state; <code>--unmerge</code> and <code>--depclean</code> remove packages there; the client’s world file and package moves are kept up to date; installed packages and the install ledger can be listed as JSON.</td></tr>
             </tbody>
           </table>
         </div>
@@ -142,9 +147,10 @@
               <tr><td><code>--info</code>, <code>--regen</code>, <code>--search</code>, <code>--config</code>, <code>--check-news</code></td><td class="st"><span class="badge ok">shipped</span></td><td>Checked against a live Portage run.</td></tr>
               <tr><td><code>emerge --sync</code></td><td class="st"><span class="badge no">out of scope</span></td><td>Repository syncing, and GPG verification of syncs, are left to other tools.</td></tr>
               <tr><td>GLSA / <code>@security</code>, RPM binpkgs</td><td class="st"><span class="badge no">out of scope</span></td><td>Security advisories and RPM packages are not covered.</td></tr>
-              <tr><td>Prefix, cross-<code>ROOT</code> beyond <code>ESYSROOT</code>, BSD</td><td class="st"><span class="badge no">out of scope</span></td><td>portuale targets Linux.</td></tr>
+              <tr><td>Cross <code>ROOT</code></td><td class="st"><span class="badge partial">partial</span></td><td>Build dependencies are planned in both roots, and <code>sestante crossdev</code> can build a cross toolchain into a scratch root.</td></tr>
+              <tr><td>Prefix, BSD</td><td class="st"><span class="badge no">out of scope</span></td><td>portuale targets Linux.</td></tr>
               <tr><td>xpak packages with <code>mrg</code></td><td class="st"><span class="badge no">out of scope</span></td><td><code>mrg</code> targets the gpkg format. <code>emerge</code> and <code>ebuild</code> keep full xpak support.</td></tr>
-              <tr><td><code>equery</code>, <code>etc-update</code>, <code>dispatch-conf</code></td><td class="st"><span class="badge no">out of scope</span></td><td>Separate tools. (A native <code>portageq</code> applet exists, for the queries portuale itself needs.)</td></tr>
+              <tr><td><code>equery</code>, <code>etc-update</code>, <code>dispatch-conf</code>, <code>eclean</code>, <code>euse</code> and other tools</td><td class="st"><span class="badge na">differs</span></td><td>Not part of <code>emerge</code>: they are applets of the companion <a href="/man/sestante.html">sestante</a> binary. (A native <code>portageq</code> applet exists in portuale itself.)</td></tr>
               <tr><td>Ebuilds in EAPI 0–6</td><td class="st"><span class="badge no">out of scope</span></td><td>No longer used in the Gentoo tree.</td></tr>
             </tbody>
           </table>
@@ -156,18 +162,18 @@
       <div class="container">
         <h2>Performance</h2>
         <p>
-          Workload: <code>emerge -puD @world</code> on a real system (2177 installed packages),
+          Workload: <code>emerge -puD @world</code> on a real system (2200 installed packages, with nothing left to update),
           median wall-clock time of three runs, lower is better. The same commands, the
           script to repeat them and the merge-list comparison are on the
           <a href="/benchmarks.html">benchmarks page</a>, with ten more cases.
           portuale's speed comes from removing redundant work, not from changing the resolver algorithm.
         </p>
-        <div class="bars" role="img" aria-label="emerge -puD @world: Portage 45.5 seconds, portuale 5.1 seconds">
-          <div class="bar-row"><span>Portage</span><div class="bar-track"><div class="bar" style="width:100%"></div></div><span class="v">45.5 s</span></div>
-          <div class="bar-row"><span>portuale</span><div class="bar-track"><div class="bar hl" style="width:11%"></div></div><span class="v">5.1 s</span></div>
+        <div class="bars" role="img" aria-label="emerge -puD @world: Portage 24.6 seconds, portuale 6.5 seconds">
+          <div class="bar-row"><span>Portage</span><div class="bar-track"><div class="bar" style="width:100%"></div></div><span class="v">24.6 s</span></div>
+          <div class="bar-row"><span>portuale</span><div class="bar-track"><div class="bar hl" style="width:27%"></div></div><span class="v">6.5 s</span></div>
         </div>
         <p class="note">
-          Small commands gain less: about 2.5× on a single-package <code>--pretend</code>, where start-up dominates.
+          Small commands gain less: about 1.5× on a single-package <code>--pretend</code>, where start-up dominates.
           The history of the tuning, from 77 s down, is in
           <a href="https://github.com/portuale/portuale/blob/main/docs/performances-tuning.md">performances-tuning.md</a>.
         </p>
@@ -228,7 +234,7 @@
         </figure>
 
         <div class="grid grid-4">
-          <div class="card"><h3>Contract suite (5,000+ tests)</h3><p>pytest cases on synthetic fixture trees, run through the CLI. The same suite can run against several package managers; a registry picks which one.</p></div>
+          <div class="card"><h3>Contract suite (5,500+ tests)</h3><p>pytest cases on synthetic fixture trees, run through the CLI. The same suite can run against several package managers; a registry picks which one.</p></div>
           <div class="card"><h3>Resolver on a real tree</h3><p>Containers compare the merge lists that portuale and real <code>emerge</code> produce for the same targets on a real Gentoo tree.</p></div>
           <div class="card"><h3>Merge and build</h3><p>Binary merges and source builds are compared on the resulting files and vdb entries.</p></div>
           <div class="card"><h3>Cross-install</h3><p>Real Portage installs packages built by portuale in a fresh container. The result is diffed against Portage's own build.</p></div>

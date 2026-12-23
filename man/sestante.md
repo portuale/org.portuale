@@ -29,6 +29,7 @@ etc-update
 dispatch-conf
 eclean-dist
 eclean-pkg
+profile
 eread
 elogv
 revdep-rebuild
@@ -44,6 +45,7 @@ qmanifest
 qtbz2
 qxpak
 qpkg
+quickpkg
 enalyze
 eix-update
 eix
@@ -77,6 +79,9 @@ are complete examples.
 - `--json` — print one JSON object per result line instead of text
 - `--root=PATH` — relocate every path lookup (or set `$ROOT`)
 
+A directory or file that cannot be read is reported as a warning,
+because the answer may then be incomplete.
+
 ## NOT YET IMPLEMENTED
 
 The multicall layer itself parks nothing; each applet page lists the flags
@@ -92,7 +97,7 @@ $ sestante qlist --json -I app-shells/bash
 ```
 $ sestante
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] <applet> [args]
-applets: etc-update dispatch-conf eclean-dist eclean-pkg eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 ```
 
 ```
@@ -101,7 +106,7 @@ exit=1
 $ sestante frobnicate; echo "exit=$?"
 sestante: unknown applet "frobnicate"
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] <applet> [args]
-applets: etc-update dispatch-conf eclean-dist eclean-pkg eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 exit=2
 ```
 

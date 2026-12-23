@@ -42,11 +42,12 @@
 <h2 id="name">NAME</h2>
 <p><code>sestante emirrordist</code> checks that a distfiles directory holds what the repository Manifests name. Nothing is ever fetched: a missing or damaged distfile is reported, and a real run that would have to fetch stops with exit <code>2</code>.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<pre><code>usage: emirrordist --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]</code></pre>
+<pre><code>usage: emirrordist --mirror --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]</code></pre>
 <h2 id="description">DESCRIPTION</h2>
-<p><code>emirrordist</code> walks the Manifests of <code>--repo</code> (default: the main repository) and compares each named distfile with the file under <code>--distfiles</code> (required), following <code>layout.conf</code> (flat or hashed layout). With <code>--dry-run</code> (the safe default to reach for first) it only reports; <code>--delete</code> also removes the files no Manifest names. Logs record successes, failures and deletions.</p>
+<p><code>emirrordist</code> walks the Manifests of <code>--repo</code> (default: the main repository) and compares each named distfile with the file under <code>--distfiles</code> (required), following <code>layout.conf</code> (flat or hashed layout). With <code>--dry-run</code> (the safe default to reach for first) it only reports; <code>--delete</code> also removes the files no Manifest names. Logs record successes, failures and deletions. Nothing is deleted from a tree that can only be read in part.</p>
 <p>Exit status is <code>0</code> when the directory holds what the Manifests name, <code>1</code> when a dry run found a missing or bad distfile, and <code>2</code> for a usage error, an I/O error, an unsupported layout, or a real run that would need a fetch.</p>
 <h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>--mirror</code></dt><dd>the mirroring action, named in the usage line</dd></dl>
 <dl class="man-opts"><dt><code>--distfiles DIR</code></dt><dd>the distfiles directory to check (required)</dd></dl>
 <dl class="man-opts"><dt><code>--repo NAME</code></dt><dd>check the Manifests of repository <code>NAME</code></dd></dl>
 <dl class="man-opts"><dt><code>--dry-run</code></dt><dd>report only; change and delete nothing</dd></dl>
@@ -56,7 +57,7 @@
 <dl class="man-opts"><dt><code>--whitelist-from FILE</code></dt><dd>never delete the files listed in <code>FILE</code></dd></dl>
 <dl class="man-opts"><dt><code>--success-log F</code>, <code>--failure-log F</code>, <code>--deletion-log F</code></dt><dd>write the reports to <code>F</code></dd></dl>
 <dl class="man-opts"><dt><code>--changed-log</code>, <code>--scheduled-deletion-log</code>, <code>-j</code>, <code>--jobs</code>, <code>--fetch-log-dir</code>, <code>--distfiles-db</code>, <code>--distfiles-local</code>, <code>--restrict-mirror-exemptions</code>, <code>--deletion-db</code>, <code>--deletion-delay</code>, <code>--temp-dir</code>, <code>--recycle-db</code>, <code>--recycle-deletion-delay</code>, <code>--load-average</code>, <code>--tries</code></dt><dd>accepted and ignored: scheduling and database options of the original that change nothing here</dd></dl>
-<dl class="man-opts"><dt><code>--mirror</code>, <code>--ignore-use</code>, <code>--verify-existing-digest</code></dt><dd>accepted for compatibility; change nothing</dd></dl>
+<dl class="man-opts"><dt><code>--ignore-use</code>, <code>--verify-existing-digest</code></dt><dd>accepted for compatibility; change nothing</dd></dl>
 <dl class="man-opts"><dt><code>-v, --verbose</code></dt><dd>verbose output</dd></dl>
 <dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
@@ -65,7 +66,7 @@
 <pre><code>$ sestante emirrordist --distfiles /nonexistent --dry-run
 emirrordist: /nonexistent: no such directory</code></pre>
 <pre><code>$ sestante emirrordist --help
-usage: emirrordist --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]</code></pre>
+usage: emirrordist --mirror --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>--distfiles</code>, <code>--repo</code></td><td>supported</td><td>what and where to check (unverified against Gentoo spellings)</td></tr><tr><td><code>--dry-run</code>, <code>--delete</code></td><td>supported</td><td>report, or report and delete, as in Gentoo (unverified)</td></tr><tr><td>fetching</td><td>missing</td><td>refused: Gentoo fetches missing files; sestante reports them and stops with exit <code>2</code></td></tr><tr><td>scheduling/database flags</td><td>different</td><td>accepted and ignored; they change nothing here</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
 <h2 id="common-options">COMMON OPTIONS</h2>

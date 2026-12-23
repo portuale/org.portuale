@@ -112,7 +112,8 @@ change block, and exits `0`.
 
 ### Build scheduling
 
-- `-j, --jobs[=N]` — run up to `N` package builds in parallel
+- `-j, --jobs[=N]` — run up to `N` package builds in parallel; with `--depclean` / `--prune` also unmerge in parallel, each package after the ones that depend on it (`--unmerge` stays sequential)
+- `--cycle-break[=y|n]` — build one package of a circular dependency twice, first with USE flags that drop the dependency, then as requested (default `n`)
 - `-l, --load-average N` — hold new builds while the load average exceeds `N`
 - `-a, --ask[=y|n]` — prompt for confirmation before a real merge or removal
 - `--ask-enter-invalid` — with `--ask`: a bare Enter is not accepted as Yes
@@ -125,7 +126,7 @@ change block, and exits `0`.
 ### Output
 
 - `-p, --pretend` — resolve and print the merge list; do nothing
-- `-v, --verbose[=y|n]` — add the `USE="..."` column to each `[ebuild ...]` line
+- `-v, --verbose[=y|n]` — add the `USE="..."` column to each `[ebuild ...]` line; given twice (`-vv`), also echo the cgroup resource summary of background builds (needs `FEATURES=cgroup`)
 - `-q, --quiet[=y|n]` — verbosity level 1: drop the mask column and the USE line
 - `-t, --tree` — show the merge list as a dependency tree
 - `--columns` — lay the merge list out in columns (not together with `--tree`)
@@ -143,6 +144,16 @@ change block, and exits `0`.
 - `--json` — dump the resolved graph as one JSON line instead of the display
 - `--shell <bash|brush>` — which real shell runs a merge / unmerge / `--config` phase chain (default `bash`)
 - `--solver <solver>` — which dependency solver resolves the graph: `portage` (default) or `pubgrub`
+
+### Build logs and failures
+
+Build logs go to the first of `PORTUALE_LOGDIR`, `PORTAGE_LOGDIR`
+(or `PORT_LOGDIR`), else `<ROOT>/var/log/portuale`; an empty value
+switches them off. Before the first build, installed dependencies that
+were built against an outdated pinned version are rebuilt.
+`FEATURES=fail-clean` removes the build directory of a failed build.
+A blocker that cannot be solved refuses every run that would act, not
+only the ones that print the merge list.
 
 ## NOT YET IMPLEMENTED
 
@@ -180,6 +191,8 @@ Searching...
 | --- | --- | --- |
 | resolver, phases, merge | supported | full `--pretend`, real ebuild phases, merge/unmerge semantics as in Portage |
 | unlisted options | different | recognized by name and reported as not yet implemented, instead of a generic error |
+| `--cycle-break` | extra | no Gentoo equivalent: two builds of one package, the first marked as temporary in the merge list |
+| build log directory | different | `/var/log/portuale` unless `PORTUALE_LOGDIR` or `PORTAGE_LOGDIR` says otherwise |
 | `--sync` | missing | permanent non-goal: prints that functionality moved to `emaint sync`, exits `1` |
 | `--json`, `--shell`, `--solver` | extra | no Gentoo equivalent: machine-readable graph, shell backend, alternate solver |
 | `--autounmask-write` | missing | portuale never writes to `/etc/portage` |

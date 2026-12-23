@@ -7,7 +7,7 @@
 ## SYNOPSIS
 
 ```
-usage: eshowkw [-a ARCH[,ARCH...]] [-P] [-O] [-S] <package>...  : show the keywords of each version of a package
+usage: eshowkw [-a ARCH[,ARCH...]] [-A {top,bottom}] [-T {archlist,versionlist}] [-B] [-C] [-P] [-O] [-S] [-v] <package>...  : show the keywords of each version of a package
 ```
 
 ## DESCRIPTION
@@ -29,14 +29,16 @@ usage error or an unreadable tree.
 - `-P, --prefix` — also show the `*-prefixed` architectures
 - `-O, --overlays` — keep the repository column even when every row shares it
 - `-S, --ignore-slot` — judge redundancy over all slots together
-- `-C, --color` — accepted for compatibility; output is never colored
+- `-C, --color` — force colour
+- `-A, --align {top,bottom}` — header alignment
+- `-T, --top-position {archlist,versionlist}` — which list goes across the top
+- `-B, --bold` — bold every other column when colour is on
+- `-v` — print the sestante version
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
 
-- `-A, --align` — rejected with `is not implemented yet` (Gentoo behavior unverified)
-- `-T, --top-position` — rejected with `is not implemented yet` (Gentoo behavior unverified)
-- `-B, --bold` — rejected with `is not implemented yet` (Gentoo behavior unverified)
+None: every option of the usage line is handled.
 
 ## EXAMPLES
 
@@ -71,8 +73,8 @@ Keywords for app-shells/bash:
 | `-P`, `--prefix` | supported | also shows the prefix architectures, as in Gentoo (unverified) |
 | `-O`, `--overlays` | supported | keeps the repository column, as in Gentoo (unverified) |
 | `-S`, `--ignore-slot` | supported | redundancy judged over all slots together, as in Gentoo (unverified) |
-| `-C`, `--color` | different | accepted; output is never colored |
-| `-A`, `-T`, `-B` | missing | rejected with `is not implemented yet` (Gentoo behavior unverified) |
+| `-C`, `--color` | different | forces colour, with bold-only escapes |
+| `-A`, `-T`, `-B` | different | supported; `-A` and `-T` need a value, and `-T versionlist` does not interleave slots |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 
 ## COMMON OPTIONS

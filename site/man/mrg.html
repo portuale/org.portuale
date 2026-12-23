@@ -55,6 +55,8 @@
 <dl class="man-opts"><dt><code>--info</code></dt><dd>show system information for the package manager</dd></dl>
 <dl class="man-opts"><dt><code>--check-world</code></dt><dd>list the <code>@world</code> slots no visible ebuild satisfies (exit 1 if any)</dd></dl>
 <dl class="man-opts"><dt><code>--plan-world[=&lt;update|emptytree&gt;]</code></dt><dd>list what <code>@world</code> would install, without the resolver</dd></dl>
+<dl class="man-opts"><dt><code>--sort &lt;alpha|depend|resolver&gt;</code></dt><dd>row order of <code>--plan-world</code> (default <code>alpha</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--json</code></dt><dd>JSON output for <code>--check-world</code>, <code>--plan-world</code> and the preflight-only remote run</dd></dl>
 <dl class="man-opts"><dt><code>--list-sets</code></dt><dd>show all sets</dd></dl>
 <dl class="man-opts"><dt><code>--regen</code></dt><dd>regenerate metadata cache, no questions asked</dd></dl>
 <dl class="man-opts"><dt><code>-s, --search</code></dt><dd>search for a package by name (<code>-S</code> also matches descriptions)</dd></dl>
@@ -71,10 +73,13 @@
 <dl class="man-opts"><dt><code>-N, --newuse</code></dt><dd>reinstall packages whose USE have changed</dd></dl>
 <dl class="man-opts"><dt><code>-O, --nodeps</code></dt><dd>skip dependency resolution entirely</dd></dl>
 <dl class="man-opts"><dt><code>-n, --noreplace</code></dt><dd>do not reinstall already-installed packages</dd></dl>
+<dl class="man-opts"><dt><code>-1, --oneshot</code></dt><dd>do not add the packages to the world file</dd></dl>
 <dl class="man-opts"><dt><code>--nospinner</code></dt><dd>suppress the spinner</dd></dl>
 <dl class="man-opts"><dt><code>-o, --onlydeps</code></dt><dd>only merge the dependencies, not the packages</dd></dl>
 <dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>only show what would be done (dry run)</dd></dl>
-<dl class="man-opts"><dt><code>-r, --resume</code></dt><dd>resume the last merge operation (<code>--skipfirst</code> drops entry 1)</dd></dl>
+<dl class="man-opts"><dt><code>-r, --resume</code></dt><dd>resume the last merge operation</dd></dl>
+<dl class="man-opts"><dt><code>--skipfirst</code></dt><dd>drop the first package on a <code>--resume</code> run</dd></dl>
+<dl class="man-opts"><dt><code>-S, --searchdesc</code></dt><dd>search the descriptions too</dd></dl>
 <dl class="man-opts"><dt><code>-t, --tree</code></dt><dd>display the dependency tree</dd></dl>
 <dl class="man-opts"><dt><code>-u, --update</code></dt><dd>update packages to the best available version</dd></dl>
 <dl class="man-opts"><dt><code>-a, --ask</code></dt><dd>prompt before performing any actions (<code>--read-news</code> with it)</dd></dl>
@@ -112,7 +117,7 @@
 <dl class="man-opts"><dt><code>--buildpkg-exclude ATOMS</code></dt><dd>space-separated atoms to never build as binpkgs</dd></dl>
 <dl class="man-opts"><dt><code>--useoldpkg-atoms ATOMS</code></dt><dd>atoms to prefer old binpkgs over newer ebuilds</dd></dl>
 <h3 id="remote-merge-remote">Remote merge (<code>--remote-*</code>)</h3>
-<p>With <code>--remote-hostname</code>, <code>mrg</code> installs gpkg binary packages on a client over SSH; the client needs no package manager and no internet access. A <code>client:</code> VDB always stays a files tree: combining it with <code>--vdb-backend</code> or <code>--vdb-path</code> is an error.</p>
+<p>With <code>--remote-hostname</code>, <code>mrg</code> installs gpkg binary packages on a client over SSH; the client needs no package manager beforehand (the server installs and verifies its own portuale binary there) and no internet access. A <code>client:</code> VDB always stays a files tree: combining it with <code>--vdb-backend</code> or <code>--vdb-path</code> is an error.</p>
 <dl class="man-opts"><dt><code>--remote-hostname HOST</code></dt><dd>remote client hostname (selects remote execution)</dd></dl>
 <dl class="man-opts"><dt><code>--remote-user USER</code></dt><dd>SSH login user on the client (must own the target ROOT)</dd></dl>
 <dl class="man-opts"><dt><code>--remote-port N</code></dt><dd>SSH port on the client (default <code>22</code>)</dd></dl>
@@ -129,11 +134,15 @@
 <dl class="man-opts"><dt><code>--remote-config-protect-mask LIST</code></dt><dd>CONFIG_PROTECT_MASK list (default <code>/etc/env.d</code>)</dd></dl>
 <dl class="man-opts"><dt><code>--remote-etc-portage &lt;server:path|client:path&gt;</code></dt><dd>where /etc/portage resolves from (default <code>client:/etc/portage</code>)</dd></dl>
 <dl class="man-opts"><dt><code>--remote-vdb &lt;server:path|client:path&gt;</code></dt><dd>where the client installed-db lives (default <code>client:&lt;root&gt;/var/db/pkg</code>)</dd></dl>
-<dl class="man-opts"><dt><code>--remote-edb &lt;server:path&gt;</code></dt><dd>binhost-index cache side, informational (default <code>server:&lt;root&gt;/var/cache/edb</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-edb &lt;server:path&gt;</code></dt><dd>binhost index cache directory on the server (default its <code>ROOT/var/cache/edb</code>)</dd></dl>
 <dl class="man-opts"><dt><code>--remote-ledger-dir DIR</code></dt><dd>server ledger directory override</dd></dl>
 <dl class="man-opts"><dt><code>--remote-require-ledger-match</code></dt><dd>enforce ledger provenance match before merging</dd></dl>
 <dl class="man-opts"><dt><code>--remote-portuale-binary FILE</code></dt><dd>portuale binary to install and verify on the client (default: this binary)</dd></dl>
-<dl class="man-opts"><dt><code>--remote-portuale-dir DIR</code></dt><dd>client directory holding the portuale binary</dd></dl>
+<dl class="man-opts"><dt><code>--remote-portuale-dir DIR</code></dt><dd>client directory holding the portuale binary (default: the first writable of <code>/opt/bin</code>, <code>/usr/local/bin</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--remote-list-installed</code></dt><dd>print the packages installed on the client as a JSON array</dd></dl>
+<dl class="man-opts"><dt><code>--remote-list-ledger</code></dt><dd>print the install ledger of the client as a JSON array</dd></dl>
+<h3 id="what-a-remote-run-reads-and-writes">What a remote run reads and writes</h3>
+<p>The plan is resolved against the installed state of the client, never of the server, and package moves are applied on the client before the first package. A successful install records the requested atoms and sets in the client&#x27;s world file. <code>--pretend</code> with <code>--remote-hostname</code> previews the run: preflight, plan and read-only checks, with nothing installed. <code>--unmerge</code> and <code>--depclean</code> remove packages from the client (<code>--depclean</code> without atoms covers the whole client); they need no <code>--getbinpkgonly</code>, which every remote install requires. An atom-less run with <code>--remote-hostname</code> only performs the preflight.</p>
 <h3 id="vdb-selection-and-future-options">VDB selection and future options</h3>
 <dl class="man-opts"><dt><code>--vdb-backend &lt;files|sqlite|redb&gt;</code></dt><dd>installed-package database backend (default <code>files</code>); also <code>PORTUALE_VDB_BACKEND</code></dd></dl>
 <dl class="man-opts"><dt><code>--vdb-path PATH</code></dt><dd>database file for sqlite/redb (default <code>&lt;ROOT&gt;/var/lib/portage/vdb.sqlite</code> or <code>vdb.redb</code>); also <code>PORTUALE_VDB_PATH</code>; ignored with <code>files</code></dd></dl>
@@ -155,6 +164,10 @@ deprecated-live-rebuild
 downgrade
 golang-rebuild
 installed</code></pre>
+<pre><code>$ portuale mrg --remote-hostname=box --getbinpkgonly --pretend sys-apps/portage
+$ portuale mrg --remote-hostname=box --depclean --pretend
+$ portuale mrg --remote-hostname=box --remote-list-installed</code></pre>
+<p>The host <code>box</code> is a placeholder; these commands change nothing on it.</p>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>emerge-style options</td><td>supported</td><td>same spellings as Portage emerge, driving the same code path</td></tr><tr><td><code>--remote-*</code></td><td>extra</td><td>no Gentoo equivalent: merge over SSH onto a bare client</td></tr><tr><td><code>--vdb-backend</code>, <code>--vdb-path</code></td><td>extra</td><td>sqlite/redb backends; Gentoo (and <code>emerge</code>) always use the files tree</td></tr><tr><td><code>--future-options</code></td><td>extra</td><td>no Gentoo equivalent: opt-in alpha behaviour</td></tr><tr><td><code>--sync</code></td><td>supported</td><td>syncs the repos (unlike <code>emerge --sync</code>, which refuses)</td></tr></tbody></table></div>
 <h2 id="common-options">COMMON OPTIONS</h2>

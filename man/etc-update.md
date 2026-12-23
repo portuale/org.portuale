@@ -22,6 +22,9 @@ its newest update, `--automode -7` removes every update. `--preen`
 and `--automode` cannot be combined, and `-9` is refused (it asks for
 confirmation in the original and sestante never prompts: use `-7`).
 
+Pending updates below a linked directory are found too, as long as
+the link does not leave the root.
+
 Exit status is `0` when updates were listed or handled and `1` when
 there is nothing to do.
 
