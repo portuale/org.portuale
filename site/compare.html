@@ -79,7 +79,7 @@
               <tr><td>Remote hosts</td><td>Each host runs its own Portage; binary packages are shared through a binhost</td><td><code>mrg</code> merges gpkg packages onto a remote host over SSH. Resolution runs on the server and the phases on the client, which needs only bash, a few POSIX tools and <code>sshd</code>: no package manager installed beforehand, no Python, no internet access. The server installs its own static portuale binary there</td></tr>
               <tr><td>Phase shell</td><td><code>bash</code></td><td><code>bash</code> (default) or embedded <a href="https://github.com/reubeno/brush">brush</a></td></tr>
               <tr><td>Output</td><td>Its own format</td><td>Modelled on Portage's layout and colours; the order of packages and the messages may differ</td></tr>
-              <tr><td>Supported EAPIs</td><td>0 – 8</td><td>Ebuilds: EAPI 7 and later. Profiles: EAPI 5. Older EAPIs are no longer used in the Gentoo tree. <code>EAPI 10-pre</code> is accepted as an experiment.</td></tr>
+              <tr><td>Supported EAPIs</td><td>5, 7 – <code>10-pre</code></td><td>5, 7 – <code>10-pre</code>. Ebuilds: EAPI 7 (deprecated) and later. Profiles: EAPI 5. The Gentoo tree bans EAPI 0 – 6 for ebuilds. <code>10-pre</code> is experimental.</td></tr>
               <tr><td>Platforms</td><td>Linux, BSD, Prefix</td><td>Linux only</td></tr>
               <tr><td>Relationship</td><td>Upstream</td><td>Not a fork and not a replacement: separate code, and the <code>pmtest</code> suite is a shared regression and comparison tool</td></tr>
             </tbody>
