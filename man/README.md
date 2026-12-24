@@ -2,7 +2,7 @@
 
 Sources are `man/*.md` (hand-edited); `tools/build-manpages.py` emits
 `man/*.[15]` (roff) and `site/man/*.html` (themed site pages). `tools/` is
-rsync-excluded, so generated files are committed alongside sources.
+not published, so generated files are committed alongside sources.
 
 `build` also regenerates `site/man.html` (landing page: one table row and card
 per page, overviews first, then commands, then file formats),

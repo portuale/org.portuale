@@ -2,6 +2,6 @@
 # plus portuale apps and file formats). Update this file (full hash + date)
 # every time man/ is re-synced, so the next check can diff from here instead
 # of re-auditing everything.
-# Not deployed (tools/ is rsync-excluded); informational only.
+# Not deployed (only site/ is published); informational only.
 PORTUALE_COMMIT=a520c2d04b4df18ee51442000d70a39c79077597
 PORTUALE_DATE=2026-11-30

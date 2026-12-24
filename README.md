@@ -27,9 +27,9 @@ tools/              local helper scripts (not uploaded)
 - Diagrams: `make diagrams` copies `../portuale/docs/archify/*.html` into `site/diagrams/` (standalone Archify pages, linked from `docs.html`).
 - Benchmarks: run `site/assets/bench/bench-pretend.py --portuale <binary> --out assets/data/bench-pretend.json`
   on a Gentoo host, then `make bench` to rebuild the table in `site/benchmarks.html`.
-- Deploy: `make deploy-dry`, then `make deploy DEST=user@host:/path/`. Anything
-  listed in `rsync-exclude.txt` is not uploaded: `.git*`, `CNAME`, `.nojekyll`, the local `graft/` index
-  and these tooling files.
+- Deploy: GitHub Pages. Every push to `main` runs `.github/workflows/static.yml`,
+  which publishes the `site/` directory only; the workflow can also be started by
+  hand from the Actions tab. Nothing outside `site/` is uploaded.
 
 The facts on `compare.html` come from `LLM/scope-backlog.md`,
 `docs/performances-tuning.md` and `docs/charter.md` in the portuale repository.

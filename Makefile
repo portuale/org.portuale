@@ -1,8 +1,8 @@
-# Local preview and deploy for portuale.org (a static site, no build step).
-DEST ?= user@portuale.org:/var/www/portuale.org/
+# Local preview and generators for portuale.org (a static site, no build step).
+# Publishing is a push to main: see .github/workflows/static.yml.
 PORTUALE ?= ../portuale
 
-.PHONY: serve index bench diagrams man man-check deploy deploy-dry
+.PHONY: serve index bench diagrams man man-check
 PORT ?= 8000
 BIND ?= 127.0.0.1
 serve:
@@ -28,9 +28,3 @@ man:
 
 man-check:
 	tools/build-manpages.py check
-
-deploy-dry:
-	rsync -avzn --delete --exclude-from=rsync-exclude.txt site/ $(DEST)
-
-deploy:
-	rsync -avz --delete --exclude-from=rsync-exclude.txt site/ $(DEST)
