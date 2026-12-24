@@ -1,11 +1,10 @@
-# emirrordist(1) — verify a distfiles mirror against the Manifests
+# emirrordist(1) — mirror the distfiles the Manifests name
 
 ## NAME
 
-`sestante emirrordist` checks that a distfiles directory holds what
-the repository Manifests name. Nothing is ever fetched: a missing or
-damaged distfile is reported, and a real run that would have to fetch
-stops with exit `2`.
+`sestante emirrordist` mirrors the distfiles of a repository: it checks
+every file the Manifests name, fetches the missing and damaged ones, and
+with `--delete` removes the unused ones.
 
 ## SYNOPSIS
 
@@ -15,23 +14,20 @@ usage: emirrordist --mirror --distfiles DIR [--repo NAME] [--dry-run] [--delete]
 
 ## DESCRIPTION
 
-`emirrordist` walks the Manifests of `--repo` (default: the main
-repository) and compares each named distfile with the file under
-`--distfiles` (required), following `layout.conf` (flat or hashed
-layout). With `--dry-run` (the safe default to reach for first) it
-only reports; `--delete` also removes the files no Manifest names.
-Logs record successes, failures and deletions. Nothing is deleted
-from a tree that can only be read in part.
-
-Exit status is `0` when the directory holds what the Manifests name,
-`1` when a dry run found a missing or bad distfile, and `2` for a
-usage error, an I/O error, an unsupported layout, or a real run that
-would need a fetch.
+`emirrordist` walks the Manifests of `--repo` and compares each named
+distfile with the file under `--distfiles` (required), following
+`layout.conf` (flat, hashed or content-hash layout). A missing or damaged
+distfile is fetched, from the filesystem mirrors first and then from the
+URIs of `SRC_URI`, with `wget`. With `--dry-run`, the safe option to
+reach for first, it only reports. `--delete` also removes the files no
+Manifest names, at once or, with a deletion database and `--deletion-delay`,
+after a delay. Nothing is deleted from a tree that can only be read in
+part.
 
 ## OPTIONS
 
 - `--mirror` — the mirroring action, named in the usage line
-- `--distfiles DIR` — the distfiles directory to check (required)
+- `--distfiles DIR` — the distfiles directory (required)
 - `--repo NAME` — check the Manifests of repository `NAME`
 - `--dry-run` — report only; change and delete nothing
 - `--delete` — delete the files no Manifest names
@@ -39,15 +35,26 @@ would need a fetch.
 - `--layout-conf FILE` — read the directory layout from `FILE`
 - `--whitelist-from FILE` — never delete the files listed in `FILE`
 - `--success-log F`, `--failure-log F`, `--deletion-log F` — write the reports to `F`
-- `--changed-log`, `--scheduled-deletion-log`, `-j`, `--jobs`, `--fetch-log-dir`, `--distfiles-db`, `--distfiles-local`, `--restrict-mirror-exemptions`, `--deletion-db`, `--deletion-delay`, `--temp-dir`, `--recycle-db`, `--recycle-deletion-delay`, `--load-average`, `--tries` — accepted and ignored: scheduling and database options of the original that change nothing here
-- `--ignore-use`, `--verify-existing-digest` — accepted for compatibility; change nothing
+- `-j, --jobs N` — check the files on `N` threads
+- `-l, --load-average N` — use one thread while the load is above `N`
+- `--tries N` — attempts per file (default `10`, `0` for no limit)
+- `--fetch-log-dir DIR`, `--temp-dir DIR` — where fetch logs and partial downloads go
+- `--distfiles-local DIR` — take files from this directory instead of downloading them
+- `--mirror-overrides FILE`, `--mirror-skip NAMES` — change or skip entries of the mirror list
+- `--restrict-mirror-exemptions LICENSES` — mirror restricted files of these exemptions
+- `--distfiles-db FILE`, `--content-db FILE`, `--deletion-db FILE`, `--recycle-db FILE` — the databases of the mirror
+- `--deletion-delay SECONDS`, `--recycle-deletion-delay SECONDS` — delay removal of unused and recycled files
+- `--scheduled-deletion-log FILE` — write what is due to be deleted
+- `--strict-manifests y|n` — how strictly the Manifests are read
+- `--ignore-use`, `--verify-existing-digest`, `--changed-log FILE` — accepted for compatibility; change nothing
 - `-v, --verbose` — verbose output
+- `-V, --version` — print the version and exit
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
 
-None parked: fetching is refused by design (a real run that would have
-to fetch stops with exit `2`), not queued.
+None parked. `--ignore-use`, `--verify-existing-digest` and
+`--changed-log` are accepted and change nothing.
 
 ## EXAMPLES
 
@@ -67,8 +74,8 @@ usage: emirrordist --mirror --distfiles DIR [--repo NAME] [--dry-run] [--delete]
 | --- | --- | --- |
 | `--distfiles`, `--repo` | supported | what and where to check (unverified against Gentoo spellings) |
 | `--dry-run`, `--delete` | supported | report, or report and delete, as in Gentoo (unverified) |
-| fetching | missing | refused: Gentoo fetches missing files; sestante reports them and stops with exit `2` |
-| scheduling/database flags | different | accepted and ignored; they change nothing here |
+| fetching | supported | missing and damaged files are fetched, as in Gentoo (unverified) |
+| `--ignore-use`, `--verify-existing-digest`, `--changed-log` | different | accepted and ignored |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 
 ## COMMON OPTIONS

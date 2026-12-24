@@ -1,20 +1,23 @@
-.TH CROSSDEV 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH CROSSDEV 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
-\f(CRsestante crossdev\fR plans a cross\-compilation toolchain for a target tuple. Building the toolchain is not done: crossdev here only plans, and only \f(CR\-\-init\-overlay\fR writes anything.
+\f(CRsestante crossdev\fR plans a cross\-compilation toolchain for a target tuple, builds it with \f(CR\-\-execute\fR, checks it with \f(CR\-\-check\fR and removes it with \f(CR\-\-clean\fR.
 .SH SYNOPSIS
 .RS
 .nf
-usage: crossdev \-t TUPLE [\-S] [\-v] [\-P OPTS] [\-s0..\-s4] [\-\-init\-target] [\-\-show\-target\-cfg] [\-\-ex\-gcc] [\-\-ex\-gdb] [\-\-binutils V] [\-\-gcc V] [\-\-libc V] [\-\-kernel V] [\-\-gdb V] [\-O DIR] [\-\-init\-overlay]
+usage: crossdev \-t TUPLE [\-S] [\-v] [\-P OPTS] [\-s0..\-s4] [\-\-init\-target] [\-\-show\-target\-cfg] [\-\-ex\-gcc] [\-\-ex\-gdb] [\-\-binutils V] [\-\-gcc V] [\-\-libc V] [\-\-kernel V] [\-\-gdb V] [\-O DIR] [\-\-init\-overlay] [\-\-execute] [\-\-check] [\-\-spec PATH] [\-\-with\-headers] [\-\-i\-know\-this\-writes\-the\-live\-system]
+crossdev \-C TUPLE [\-\-yes] [\-O DIR] [\-\-i\-know\-this\-writes\-the\-live\-system]
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRcrossdev\fR resolves the target tuple (Linux and bare\-metal ELF/EABI targets only) and prints the toolchain plan: the stages \f(CR\-s0\fR to \f(CR\-s4\fR, the component versions, and what each stage builds. \f(CR\-t\fR is required. \f(CR\-\-show\-target\-cfg\fR prints the target configuration as \f(CRkey=value\fR lines. \f(CR\-\-init\-overlay\fR links the overlay into the tree, refusing to touch anything that is already a conflicting file, link or directory.
+\f(CRcrossdev\fR resolves the target tuple (Linux and bare\-metal ELF/EABI targets only) and prints the toolchain plan: the stages \f(CR\-s0\fR to \f(CR\-s4\fR, the component versions, and what each stage builds. \f(CR\-\-show\-target\-cfg\fR prints the target configuration as \f(CRkey=value\fR lines.
 .LP
-Exit status is \f(CR0\fR when the plan printed (or the overlay linked) and \f(CR2\fR for usage errors and refused actions.
+With \f(CR\-\-execute\fR the plan runs: the configuration is written under the root, then one \f(CRportuale emerge\fR per step, each verified before the next starts. A failed step can be fixed and \f(CR\-\-execute\fR run again, which resumes. \f(CR\-\-clean TUPLE\fR unmerges what \f(CR\-\-execute\fR built and removes the files it wrote. Writing to the live system is refused unless \f(CR\-\-i\-know\-this\-writes\-the\-live\-system\fR is given; otherwise pass \f(CR\-\-root\fR. \f(CRportuale\fR must be in \f(CRPATH\fR or named by \f(CR$PORTUALE\fR.
+.LP
+Exit status is \f(CR0\fR on success, \f(CR1\fR when a step or the check fails and \f(CR2\fR for usage errors and refused actions.
 .SH OPTIONS
 .TP
 \f(CR\-t, \-\-target TUPLE\fR
-the target tuple (required)
+the target tuple (or \f(CRTARGET\fR in the spec file)
 .TP
 \f(CR\-S, \-\-stable\fR
 prefer stable versions
@@ -25,8 +28,11 @@ verbose output
 \f(CR\-P, \-\-portage OPTS\fR
 pass \f(CROPTS\fR to the package manager calls the plan describes
 .TP
-\f(CR\-C, \-\-clean\fR
-clean handling
+\f(CR\-C, \-\-clean TUPLE\fR
+remove the toolchain \f(CR\-\-execute\fR built for \f(CRTUPLE\fR
+.TP
+\f(CR\-\-yes\fR
+with \f(CR\-\-clean\fR: confirm the removal
 .TP
 \f(CR\-s, \-\-stage0 .. \-\-stage4\fR
 plan up to (and including) that stage
@@ -50,15 +56,27 @@ pin one component version
 overlay output directory
 .TP
 \f(CR\-\-init\-overlay\fR
-link the overlay into the tree (the only writing action)
+write the overlay skeleton under the root
 .TP
 \f(CR\-\-execute\fR
-accepted for compatibility; the plan is printed, nothing is executed
+build the planned stages
+.TP
+\f(CR\-\-check\fR
+report, read\-only, whether the toolchain is installed and usable
+.TP
+\f(CR\-\-spec PATH\fR
+read target, versions and stage from a \f(CRKEY=VALUE\fR file
+.TP
+\f(CR\-\-with\-headers\fR
+build the headers in stage 1 (implied when executing in a disposable root)
+.TP
+\f(CR\-\-i\-know\-this\-writes\-the\-live\-system\fR
+allow \f(CR\-\-execute\fR and \f(CR\-\-clean\fR on the live root
 .TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-None parked: building is refused by design (crossdev here only plans), not queued.
+None: every option of the usage lines is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -82,14 +100,14 @@ usage: crossdev \-t TUPLE [\-S] [\-v] [\-P OPTS] [\-s0..\-s4] [\-\-init\-target]
 planning and target config (unverified against Gentoo spellings)
 .RE
 .IP "\(bu" 4
-build actions \(em missing
+\f(CR\-\-execute\fR, \f(CR\-\-clean\fR, \f(CR\-\-check\fR \(em different
 .RS
-refused: Gentoo's \f(CRcrossdev\fR builds the toolchain; sestante only plans
+builds through \f(CRportuale\fR, only in another root unless told otherwise
 .RE
 .IP "\(bu" 4
 \f(CR\-\-init\-overlay\fR \(em different
 .RS
-links the overlay, refusing conflicts; Gentoo behavior unverified
+writes the overlay skeleton under the root; Gentoo behavior unverified
 .RE
 .IP "\(bu" 4
 \f(CR\-h\fR, \f(CR\-\-help\fR \(em supported

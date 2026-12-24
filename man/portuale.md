@@ -25,6 +25,9 @@ emerge option surface driving the same code path; `vdb` converts or
 verifies the installed-package database between backends; `portageq`
 answers `has_version` / `best_version` queries.
 
+Beside the multicall binary, portuale-agent(1) is a separate daemon
+that runs package-manager jobs for a web interface.
+
 `emerge --sync` is a permanent non-goal: it prints that functionality
 has moved to `emaint sync` and exits `1`. Repository syncing is out
 of scope for portuale.
@@ -75,4 +78,4 @@ portuale-portageq(1).
 ## SEE ALSO
 
 emerge(1), ebuild(1), mrg(1), portuale-vdb(1), portuale-portageq(1),
-and the `emerge` tool from Gentoo Portage.
+portuale-agent(1), and the `emerge` tool from Gentoo Portage.

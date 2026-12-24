@@ -1,4 +1,4 @@
-.TH EMERGE 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH EMERGE 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRemerge\fR resolves dependencies and builds, merges or unmerges packages. Any Portage emerge option or action not listed here is recognized by name: using one reports that it is not yet implemented, rather than a generic error.
 .SH SYNOPSIS
@@ -245,6 +245,9 @@ which merges wait for idle builders (\f(CRdeep\fR is the default)
 redirect a build's phase output to \f(CR${T}/build.log\fR (implied by \f(CR\-j >1\fR and \f(CR\-q\fR)
 .SS Output
 .TP
+\f(CR\-\-status\fR
+show the running emerge jobs
+.TP
 \f(CR\-p, \-\-pretend\fR
 resolve and print the merge list; do nothing
 .TP
@@ -293,6 +296,12 @@ which real shell runs a merge / unmerge / \f(CR\-\-config\fR phase chain (defaul
 .TP
 \f(CR\-\-solver <solver>\fR
 which dependency solver resolves the graph: \f(CRportage\fR (default) or \f(CRpubgrub\fR
+.SS MASKED_USE, running jobs and events
+.LP
+Flags an ebuild masks with \f(CRMASKED_USE\fR (see \fBebuild\fR(5)) are left out of \f(CRUSE\fR and listed in a separate \f(CRMASKED_USE\fR column. \f(CR\-\-status\fR shows the jobs running now, for runs started with \f(CRFEATURES=observability\fR. With \f(CRPORTUALE_EVENT_FD\fR set to an open file descriptor, a run writes one JSON line per event to it: plan, package start and done, phase, fetch progress, elog, prompts and news.
+.SS Plans, removals and resume
+.LP
+A plan can contain \f(CR[uninstall]\fR rows, which are run in order. \f(CR\-\-resume\fR checks the saved rows again and recomputes the removals.
 .SS Build logs and failures
 .LP
 Build logs go to the first of \f(CRPORTUALE_LOGDIR\fR, \f(CRPORTAGE_LOGDIR\fR (or \f(CRPORT_LOGDIR\fR), else \f(CR<ROOT>/var/log/portuale\fR; an empty value switches them off. Before the first build, installed dependencies that were built against an outdated pinned version are rebuilt. \f(CRFEATURES=fail\-clean\fR removes the build directory of a failed build. A blocker that cannot be solved refuses every run that would act, not only the ones that print the merge list.

@@ -1,4 +1,4 @@
-.TH MAKE.CONF 5 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH MAKE.CONF 5 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRmake.conf\fR sets the build and merge configuration: toolchain flags, USE flags, mirrors, features and the portuale database selection.
 .SH SYNOPSIS
@@ -13,6 +13,8 @@ Shell\-like \f(CRVAR="value"\fR assignments, sourced in order with the profile \
 \f(CRmake.conf\fR holds the variables every other page refers to. The ones portuale reads include the toolchain (\f(CRCFLAGS\fR, \f(CRCXXFLAGS\fR, \f(CRLDFLAGS\fR, \f(CRCHOST\fR, \f(CRMAKEOPTS\fR), the package configuration (\f(CRUSE\fR, \f(CRACCEPT_KEYWORDS\fR, \f(CRACCEPT_LICENSE\fR, \f(CRFEATURES\fR, \f(CREMERGE_DEFAULT_OPTS\fR, \f(CREBUILD_DEFAULT_OPTS\fR), the mirrors (\f(CRGENTOO_MIRRORS\fR, \f(CRPORTAGE_BINHOST\fR, \f(CRPORTAGE_RSYNC_EXTRA_OPTS\fR) and the database selection (\f(CRPORTUALE_VDB_BACKEND\fR, \f(CRPORTUALE_VDB_PATH\fR): see \fBmrg\fR(1) for the full selection order. Per\-package refinements live in \f(CRpackage.use\fR, \f(CRpackage.mask\fR, \f(CRpackage.unmask\fR, \f(CRpackage.accept_keywords\fR and \f(CRpackage.license\fR under \f(CR/etc/portage/\fR; the whole \f(CRUSE_ORDER\fR chain applies.
 .LP
 The build log and elog directory is \f(CRPORTUALE_LOGDIR\fR, else \f(CRPORTAGE_LOGDIR\fR (or the old \f(CRPORT_LOGDIR\fR), else \f(CR<ROOT>/var/log/portuale\fR; the environment wins over \f(CRmake.conf\fR, and an empty value switches build logs off.
+.LP
+Some \f(CRFEATURES\fR values change what portuale does around a build: \f(CRcgroup\fR runs each package in its own cgroup and reports the resources it used, \f(CRobservability\fR publishes the state of the running jobs, \f(CRfail\-clean\fR removes the build directory of a failed build, \f(CRbuildpkg\-proactive\fR rebuilds an installed package that has no usable binary package, and \f(CRdigest\fR refreshes the Manifest before it is checked.
 .SH EXAMPLES
 .RS
 .nf

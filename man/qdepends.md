@@ -43,6 +43,7 @@ Exit status is `0` when a package matched and `1` when none did.
 - `-R, --resolve` — resolve each dependency atom against the installed packages before printing
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
+- `-V, --version` — print the version and exit
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
@@ -99,7 +100,7 @@ x11-misc/xdg-utils-1.2.1-r11: app-alternatives/awk
 | `-R`, `--resolve` | supported | atoms resolved against installed packages, display only, as in Gentoo (unverified) |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
-| `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |
+| `-V`, `--version` | different | prints `qdepends (sestante) VERSION` |
 
 ## COMMON OPTIONS
 

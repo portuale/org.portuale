@@ -36,6 +36,7 @@ when a package matched and `1` when none did.
 - `-q, --quiet` — accepted for compatibility; currently changes nothing
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
+- `-V, --version` — print the version and exit
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
@@ -74,7 +75,7 @@ app-shells/bash::gentoo: The standard GNU Bourne again shell
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
-| `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |
+| `-V`, `--version` | different | prints `qsearch (sestante) VERSION` |
 
 ## COMMON OPTIONS
 

@@ -100,6 +100,7 @@ Exit status is `0` on success and `1` on failure.
 - `-d, --debug` — enable debug output
 - `-X, --exclude ATOMS` — space-separated atoms to exclude entirely
 - `--reinstall-atoms ATOMS` — atoms to treat as if they were not installed
+- `--columns` — lay the merge list out in columns
 - `--rebuild-exclude ATOMS` / `--rebuild-ignore ATOMS` — atoms to never rebuild / never trigger on
 - `--usepkg-exclude ATOMS` / `--usepkg-include ATOMS` — atoms to ignore / use from binary packages
 - `--getbinpkg-exclude ATOMS` / `--getbinpkg-include ATOMS` — atoms to not fetch / fetch from remote repos

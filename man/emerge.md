@@ -125,6 +125,7 @@ change block, and exits `0`.
 
 ### Output
 
+- `--status` — show the running emerge jobs
 - `-p, --pretend` — resolve and print the merge list; do nothing
 - `-v, --verbose[=y|n]` — add the `USE="..."` column to each `[ebuild ...]` line; given twice (`-vv`), also echo the cgroup resource summary of background builds (needs `FEATURES=cgroup`)
 - `-q, --quiet[=y|n]` — verbosity level 1: drop the mask column and the USE line
@@ -144,6 +145,20 @@ change block, and exits `0`.
 - `--json` — dump the resolved graph as one JSON line instead of the display
 - `--shell <bash|brush>` — which real shell runs a merge / unmerge / `--config` phase chain (default `bash`)
 - `--solver <solver>` — which dependency solver resolves the graph: `portage` (default) or `pubgrub`
+
+### MASKED_USE, running jobs and events
+
+Flags an ebuild masks with `MASKED_USE` (see ebuild(5)) are left out of
+`USE` and listed in a separate `MASKED_USE` column. `--status` shows the
+jobs running now, for runs started with `FEATURES=observability`. With
+`PORTUALE_EVENT_FD` set to an open file descriptor, a run writes one JSON
+line per event to it: plan, package start and done, phase, fetch progress,
+elog, prompts and news.
+
+### Plans, removals and resume
+
+A plan can contain `[uninstall]` rows, which are run in order.
+`--resume` checks the saved rows again and recomputes the removals.
 
 ### Build logs and failures
 

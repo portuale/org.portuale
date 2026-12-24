@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>emirrordist(1) — verify a distfiles mirror against the Manifests · portuale</title>
-  <meta name="description" content="Manual page for emirrordist (1): verify a distfiles mirror against the Manifests">
+  <title>emirrordist(1) — mirror the distfiles the Manifests name · portuale</title>
+  <meta name="description" content="Manual page for emirrordist (1): mirror the distfiles the Manifests name">
   <link rel="canonical" href="https://portuale.org/man/emirrordist.html">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/style.css">
@@ -38,17 +38,16 @@
   <main id="main" data-man-search data-man-name="emirrordist">
     <div class="container">
       <p class="man-generated">Generated from <code>man/emirrordist.md</code>. <a href="/man.html">All man pages</a>.</p>
-      <h1>emirrordist(1) — verify a distfiles mirror against the Manifests</h1>
+      <h1>emirrordist(1) — mirror the distfiles the Manifests name</h1>
 <h2 id="name">NAME</h2>
-<p><code>sestante emirrordist</code> checks that a distfiles directory holds what the repository Manifests name. Nothing is ever fetched: a missing or damaged distfile is reported, and a real run that would have to fetch stops with exit <code>2</code>.</p>
+<p><code>sestante emirrordist</code> mirrors the distfiles of a repository: it checks every file the Manifests name, fetches the missing and damaged ones, and with <code>--delete</code> removes the unused ones.</p>
 <h2 id="synopsis">SYNOPSIS</h2>
 <pre><code>usage: emirrordist --mirror --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]</code></pre>
 <h2 id="description">DESCRIPTION</h2>
-<p><code>emirrordist</code> walks the Manifests of <code>--repo</code> (default: the main repository) and compares each named distfile with the file under <code>--distfiles</code> (required), following <code>layout.conf</code> (flat or hashed layout). With <code>--dry-run</code> (the safe default to reach for first) it only reports; <code>--delete</code> also removes the files no Manifest names. Logs record successes, failures and deletions. Nothing is deleted from a tree that can only be read in part.</p>
-<p>Exit status is <code>0</code> when the directory holds what the Manifests name, <code>1</code> when a dry run found a missing or bad distfile, and <code>2</code> for a usage error, an I/O error, an unsupported layout, or a real run that would need a fetch.</p>
+<p><code>emirrordist</code> walks the Manifests of <code>--repo</code> and compares each named distfile with the file under <code>--distfiles</code> (required), following <code>layout.conf</code> (flat, hashed or content-hash layout). A missing or damaged distfile is fetched, from the filesystem mirrors first and then from the URIs of <code>SRC_URI</code>, with <code>wget</code>. With <code>--dry-run</code>, the safe option to reach for first, it only reports. <code>--delete</code> also removes the files no Manifest names, at once or, with a deletion database and <code>--deletion-delay</code>, after a delay. Nothing is deleted from a tree that can only be read in part.</p>
 <h2 id="options">OPTIONS</h2>
 <dl class="man-opts"><dt><code>--mirror</code></dt><dd>the mirroring action, named in the usage line</dd></dl>
-<dl class="man-opts"><dt><code>--distfiles DIR</code></dt><dd>the distfiles directory to check (required)</dd></dl>
+<dl class="man-opts"><dt><code>--distfiles DIR</code></dt><dd>the distfiles directory (required)</dd></dl>
 <dl class="man-opts"><dt><code>--repo NAME</code></dt><dd>check the Manifests of repository <code>NAME</code></dd></dl>
 <dl class="man-opts"><dt><code>--dry-run</code></dt><dd>report only; change and delete nothing</dd></dl>
 <dl class="man-opts"><dt><code>--delete</code></dt><dd>delete the files no Manifest names</dd></dl>
@@ -56,19 +55,30 @@
 <dl class="man-opts"><dt><code>--layout-conf FILE</code></dt><dd>read the directory layout from <code>FILE</code></dd></dl>
 <dl class="man-opts"><dt><code>--whitelist-from FILE</code></dt><dd>never delete the files listed in <code>FILE</code></dd></dl>
 <dl class="man-opts"><dt><code>--success-log F</code>, <code>--failure-log F</code>, <code>--deletion-log F</code></dt><dd>write the reports to <code>F</code></dd></dl>
-<dl class="man-opts"><dt><code>--changed-log</code>, <code>--scheduled-deletion-log</code>, <code>-j</code>, <code>--jobs</code>, <code>--fetch-log-dir</code>, <code>--distfiles-db</code>, <code>--distfiles-local</code>, <code>--restrict-mirror-exemptions</code>, <code>--deletion-db</code>, <code>--deletion-delay</code>, <code>--temp-dir</code>, <code>--recycle-db</code>, <code>--recycle-deletion-delay</code>, <code>--load-average</code>, <code>--tries</code></dt><dd>accepted and ignored: scheduling and database options of the original that change nothing here</dd></dl>
-<dl class="man-opts"><dt><code>--ignore-use</code>, <code>--verify-existing-digest</code></dt><dd>accepted for compatibility; change nothing</dd></dl>
+<dl class="man-opts"><dt><code>-j, --jobs N</code></dt><dd>check the files on <code>N</code> threads</dd></dl>
+<dl class="man-opts"><dt><code>-l, --load-average N</code></dt><dd>use one thread while the load is above <code>N</code></dd></dl>
+<dl class="man-opts"><dt><code>--tries N</code></dt><dd>attempts per file (default <code>10</code>, <code>0</code> for no limit)</dd></dl>
+<dl class="man-opts"><dt><code>--fetch-log-dir DIR</code>, <code>--temp-dir DIR</code></dt><dd>where fetch logs and partial downloads go</dd></dl>
+<dl class="man-opts"><dt><code>--distfiles-local DIR</code></dt><dd>take files from this directory instead of downloading them</dd></dl>
+<dl class="man-opts"><dt><code>--mirror-overrides FILE</code>, <code>--mirror-skip NAMES</code></dt><dd>change or skip entries of the mirror list</dd></dl>
+<dl class="man-opts"><dt><code>--restrict-mirror-exemptions LICENSES</code></dt><dd>mirror restricted files of these exemptions</dd></dl>
+<dl class="man-opts"><dt><code>--distfiles-db FILE</code>, <code>--content-db FILE</code>, <code>--deletion-db FILE</code>, <code>--recycle-db FILE</code></dt><dd>the databases of the mirror</dd></dl>
+<dl class="man-opts"><dt><code>--deletion-delay SECONDS</code>, <code>--recycle-deletion-delay SECONDS</code></dt><dd>delay removal of unused and recycled files</dd></dl>
+<dl class="man-opts"><dt><code>--scheduled-deletion-log FILE</code></dt><dd>write what is due to be deleted</dd></dl>
+<dl class="man-opts"><dt><code>--strict-manifests y|n</code></dt><dd>how strictly the Manifests are read</dd></dl>
+<dl class="man-opts"><dt><code>--ignore-use</code>, <code>--verify-existing-digest</code>, <code>--changed-log FILE</code></dt><dd>accepted for compatibility; change nothing</dd></dl>
 <dl class="man-opts"><dt><code>-v, --verbose</code></dt><dd>verbose output</dd></dl>
+<dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
 <dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
-<p>None parked: fetching is refused by design (a real run that would have to fetch stops with exit <code>2</code>), not queued.</p>
+<p>None parked. <code>--ignore-use</code>, <code>--verify-existing-digest</code> and <code>--changed-log</code> are accepted and change nothing.</p>
 <h2 id="examples">EXAMPLES</h2>
 <pre><code>$ sestante emirrordist --distfiles /nonexistent --dry-run
 emirrordist: /nonexistent: no such directory</code></pre>
 <pre><code>$ sestante emirrordist --help
 usage: emirrordist --mirror --distfiles DIR [--repo NAME] [--dry-run] [--delete] [--recycle-dir DIR] [--layout-conf FILE] [--whitelist-from FILE] [--success-log F] [--failure-log F] [--deletion-log F]</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
-<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>--distfiles</code>, <code>--repo</code></td><td>supported</td><td>what and where to check (unverified against Gentoo spellings)</td></tr><tr><td><code>--dry-run</code>, <code>--delete</code></td><td>supported</td><td>report, or report and delete, as in Gentoo (unverified)</td></tr><tr><td>fetching</td><td>missing</td><td>refused: Gentoo fetches missing files; sestante reports them and stops with exit <code>2</code></td></tr><tr><td>scheduling/database flags</td><td>different</td><td>accepted and ignored; they change nothing here</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td><code>--distfiles</code>, <code>--repo</code></td><td>supported</td><td>what and where to check (unverified against Gentoo spellings)</td></tr><tr><td><code>--dry-run</code>, <code>--delete</code></td><td>supported</td><td>report, or report and delete, as in Gentoo (unverified)</td></tr><tr><td>fetching</td><td>supported</td><td>missing and damaged files are fetched, as in Gentoo (unverified)</td></tr><tr><td><code>--ignore-use</code>, <code>--verify-existing-digest</code>, <code>--changed-log</code></td><td>different</td><td>accepted and ignored</td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>supported</td><td>prints the usage line, as in Gentoo</td></tr></tbody></table></div>
 <h2 id="common-options">COMMON OPTIONS</h2>
 <p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. A shared option placed before the applet name is taken as the applet name and fails.</p>
 <p><code>--vdb=files</code> reads <code>&lt;root&gt;/var/db/pkg</code> (the default); <code>--vdb=sqlite:PATH</code> and <code>--vdb=redb:PATH</code> read a SQLite or redb database file instead. <code>--root=PATH</code> (or the <code>$ROOT</code> environment variable, default <code>/</code>) relocates every path lookup. <code>--host=NAME</code> runs the applet on another machine over SSH and relays its output. <code>--json</code> prints one JSON object per result line instead of text. <code>--</code> ends option parsing: everything after it is a positional argument.</p>

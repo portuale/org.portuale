@@ -4,18 +4,19 @@
 
 `gemato` verifies a full-tree Manifest, hashes files, checks
 OpenPGP signatures, and creates and updates Manifest trees.
-`gpg-wrap` is refused.
+`gpg-wrap` runs a command with a
+keyring that holds the given key.
 
 ## SYNOPSIS
 
 ```
 usage: gemato <command> [options] [args]
 commands: verify [-s] [-k] [-K KEYS] [-P] [-x] [--require-secure-hashes] [PATH...]
-          hash [-H HASHES] [FILE...]
-          openpgp-verify [-K KEYS] [FILE...]
-          openpgp-verify-detached [-K KEYS] SIG DATA
-create|update [-p PROFILE] [-H HASHES] [-s [-k KEY]] [-S] [-c N] [-f] [-t] [-i] [-x] [PATH...]
-gpg-wrap is not implemented
+          hash -H HASHES [FILE...]
+          openpgp-verify [--no-require-all-good] [-K KEYS] [FILE...]
+          openpgp-verify-detached [--no-require-all-good] [-K KEYS] SIG DATA
+create|update [-p PROFILE] [-H HASHES] [-j N] [-s [-k KEY]] [-S] [-c N] [-C FORMAT] [-f] [-t] [-i] [-x] [PATH...]
+gpg-wrap [-K KEYS] [-R] [-W] [--keyserver S] [--proxy P] [--timeout N] -- COMMAND...
 ```
 
 ## DESCRIPTION
@@ -44,10 +45,10 @@ them. Without a `PATH` the current directory is checked.
 - `-x` — stay on one filesystem
 - `-j` — accepted for compatibility; currently changes nothing
 - `-q` — print nothing; the exit status alone tells whether everything verified
-- `-R, -W` — accepted for compatibility; currently change nothing
+- `-R, -W` — with `-K`: do not refresh the imported keys (`-R`), or do not try WKD (`-W`)
 - `- --require-secure-hashes` — fail when a Manifest uses a hash that is not secure
 - `- --no-require-secure-hashes` — allow Manifests with hashes that are not secure
-- `- --keyserver, --proxy, --timeout` — accepted for compatibility; currently change nothing
+- `- --keyserver, --proxy, --timeout` — with `-K`: the keyserver, HTTP proxy and timeout used to refresh the keys
 - `- --debug` — accepted for compatibility; currently changes nothing
 - `-h, --help` — print the usage summary and exit
 
@@ -79,8 +80,8 @@ when none is given) with the system `gpg`.
 
 - `-K KEYS` — verify against the key file `KEYS`
 - `-q` — accepted for compatibility; currently changes nothing
-- `-R, -W` — accepted for compatibility; currently change nothing
-- `- --keyserver, --proxy, --timeout` — accepted for compatibility; currently change nothing
+- `-R, -W` — with `-K`: do not refresh the imported keys (`-R`), or do not try WKD (`-W`)
+- `- --keyserver, --proxy, --timeout` — with `-K`: the keyserver, HTTP proxy and timeout used to refresh the keys
 - `- --debug` — accepted for compatibility; currently changes nothing
 - `- --help` — print the usage summary and exit
 
@@ -99,8 +100,8 @@ with the system `gpg`.
 
 - `-K KEYS` — verify against the key file `KEYS`
 - `-q` — accepted for compatibility; currently changes nothing
-- `-R, -W` — accepted for compatibility; currently change nothing
-- `- --keyserver, --proxy, --timeout` — accepted for compatibility; currently change nothing
+- `-R, -W` — with `-K`: do not refresh the imported keys (`-R`), or do not try WKD (`-W`)
+- `- --keyserver, --proxy, --timeout` — with `-K`: the keyserver, HTTP proxy and timeout used to refresh the keys
 - `- --debug` — accepted for compatibility; currently changes nothing
 - `- --help` — print the usage summary and exit
 
@@ -132,10 +133,11 @@ unsigned.
 - `-x` — stay on one filesystem
 - `-j` — accepted for compatibility; currently changes nothing
 - `-q` — print nothing on success
-- `-K, -R, -W` — accepted for compatibility; currently change nothing
+- `-K, --keys KEYS` — sign and verify with the keys in `KEYS`
+- `-R, -W` — with `-K`: do not refresh the keys, or do not try WKD
 - `- --require-secure-hashes` — fail when asked to write with a hash that is not secure
 - `- --no-require-secure-hashes` — allow writing with hashes that are not secure
-- `- --keyserver, --proxy, --timeout` — accepted for compatibility; currently change nothing
+- `- --keyserver, --proxy, --timeout` — with `-K`: the keyserver, HTTP proxy and timeout used to refresh the keys
 - `- --debug` — accepted for compatibility; currently changes nothing
 - `-h, --help` — print the usage summary and exit
 
@@ -166,10 +168,11 @@ only.
 - `-x` — stay on one filesystem
 - `-j` — accepted for compatibility; currently changes nothing
 - `-q` — print nothing on success
-- `-K, -R, -W` — accepted for compatibility; currently change nothing
+- `-K, --keys KEYS` — sign and verify with the keys in `KEYS`
+- `-R, -W` — with `-K`: do not refresh the keys, or do not try WKD
 - `- --require-secure-hashes` — fail when asked to write with a hash that is not secure
 - `- --no-require-secure-hashes` — allow writing with hashes that are not secure
-- `- --keyserver, --proxy, --timeout` — accepted for compatibility; currently change nothing
+- `- --keyserver, --proxy, --timeout` — with `-K`: the keyserver, HTTP proxy and timeout used to refresh the keys
 - `- --debug` — accepted for compatibility; currently changes nothing
 - `-h, --help` — print the usage summary and exit
 
@@ -177,6 +180,16 @@ only.
 $ rm -rf /tmp/gmdemo && mkdir -p /tmp/gmdemo && echo "data one" > /tmp/gmdemo/a.txt && sestante gemato create -H SHA256 -q /tmp/gmdemo && echo "data two" > /tmp/gmdemo/b.txt && sestante gemato update -H SHA256 /tmp/gmdemo
 /tmp/gmdemo: 1 Manifests written, 0 unchanged, 2 files hashed, 0 reused
 ```
+
+### gpg-wrap
+
+Runs `COMMAND` with `GNUPGHOME` pointing at a temporary keyring that
+holds the `-K` keys, refreshed first. The exit status is the command's,
+or `127` when it cannot be started.
+
+- `-K, --keys KEYS` — the key file to import (required)
+- `-R, -W` — do not refresh the keys, or do not try WKD
+- `- --keyserver, --proxy, --timeout` — how the keys are refreshed
 
 ## OPTIONS
 
@@ -187,8 +200,7 @@ above. `gemato` takes no global flags besides `-h` (and `help`).
 
 ## NOT YET IMPLEMENTED
 
-The `gpg-wrap` command is refused: `gpg-wrap is not implemented`
-(Gentoo behavior unverified).
+None: every command of the usage summary runs.
 
 ## EXAMPLES
 
@@ -215,9 +227,10 @@ every file verified.
 | `-s`, `-k KEY` | supported | signs the Manifest, as in Gentoo (unverified) |
 | `-P`, `-x`, `-q`, `-K KEYS` | supported | skip signatures, one filesystem, quiet, key file, as in Gentoo (unverified) |
 | `-p PROFILE`, `-H HASHES`, `-c N`, `-C FORMAT`, `-f`, `-t`, `-i` | supported | profile, hashes, compression, force, timestamp, incremental, as in Gentoo (unverified) |
-| `-j`, `-R`, `-W`, `--keyserver`, `--proxy`, `--timeout` | different | accepted; currently change nothing (`-K` likewise in `create`, `update`, `hash`; a key file in `verify`, `openpgp-verify`) |
+| `-R`, `-W`, `--keyserver`, `--proxy`, `--timeout` | supported | control the key refresh done with `-K`, as in Gentoo (unverified) |
+| `-j` | different | accepted; currently changes nothing |
 | `--require-secure-hashes`, `--no-require-secure-hashes` | supported | controls insecure hashes, as in Gentoo (unverified) |
-| `gpg-wrap` | missing | refused with `gpg-wrap is not implemented` (Gentoo behavior unverified) |
+| `gpg-wrap` | supported | runs a command under the `-K` keyring, as in Gentoo (unverified) |
 | `-h`, `--help` | supported | prints the usage summary, as in Gentoo |
 
 ## COMMON OPTIONS

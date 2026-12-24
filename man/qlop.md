@@ -28,6 +28,7 @@ something was shown and `1` when nothing matched.
 
 ## OPTIONS
 
+- `-r, --running` — show the merges running now: unfinished starts in the log matched with the sandbox processes under `<root>/proc`
 - `-c, --summary` — average time per package, with a total
 - `-t, --time` — list the time of each merge
 - `-a, --average` — average time across the selection
@@ -49,11 +50,12 @@ something was shown and `1` when nothing matched.
 - `-q, --quiet` — print less (also silences dropped-flag warnings)
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
+- `-V, --version` — print the version and exit
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
 
-- `-r, --running` — needs the running processes and is not implemented yet
+None: every option of the usage line is handled.
 
 ## EXAMPLES
 
@@ -91,10 +93,10 @@ The last example shows the first three unmerge lines.
 | `-v`, `--verbose` | supported | full versions, as in Gentoo (unverified) |
 | `-q`, `--quiet` | supported | quieter output, as in Gentoo (unverified) |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
-| `-r` | missing | rejected with `needs the running processes and is not implemented yet` (Gentoo behavior unverified) |
+| `-r`, `--running` | supported | running merges, as in Gentoo (unverified); the ETA is shown as unknown |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
-| `-V`, `--version` | missing | Gentoo prints its version; sestante rejects `-V` |
+| `-V`, `--version` | different | prints `qlop (sestante) VERSION` |
 
 ## COMMON OPTIONS
 

@@ -93,6 +93,7 @@ the helper itself failed (the database cannot be opened).
 
 ## OPTIONS
 
+- `pquery` — with `[options] <atom>...`: print the visible versions that match, oldest first; `--repo NAME`, `-n` / `--no-version`, `--maintainer-email LIST`, `--orphaned`, `--no-regex` and `--no-filters` narrow or change the list
 - `has_version` — with `<eroot> <atom>`: print nothing; exit `0` iff some installed version satisfies the atom
 - `best_version` — with `<eroot> <atom>`: print the best installed match (empty line if none)
 - `mass_best_version` — with `<eroot> <atom>...`: print one `atom:best` line per atom

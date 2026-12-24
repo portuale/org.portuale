@@ -36,6 +36,13 @@ The build log and elog directory is `PORTUALE_LOGDIR`, else
 `<ROOT>/var/log/portuale`; the environment wins over `make.conf`, and
 an empty value switches build logs off.
 
+Some `FEATURES` values change what portuale does around a build:
+`cgroup` runs each package in its own cgroup and reports the resources it
+used, `observability` publishes the state of the running jobs,
+`fail-clean` removes the build directory of a failed build,
+`buildpkg-proactive` rebuilds an installed package that has no usable
+binary package, and `digest` refreshes the Manifest before it is checked.
+
 ## EXAMPLES
 
 ```

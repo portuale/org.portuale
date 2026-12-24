@@ -116,7 +116,7 @@ exit=2
 | --- | --- | --- |
 | multicall dispatch | different | Gentoo ships one binary per tool; sestante dispatches on the first argument or `argv[0]` |
 | shared options | different | given after the applet name and shared by every applet; a shared option before the applet name fails as an unknown applet |
-| `-V`, `--version` | missing | no version flag; `qlist` and `qfile` reject `-V` (other applets unverified) |
+| `-V`, `--version` | different | the portage-utils applets print `NAME (sestante) VERSION`; `eshowkw` uses `-v` for it |
 
 ## COMMON OPTIONS
 

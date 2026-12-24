@@ -1,16 +1,16 @@
-.TH GEMATO 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH GEMATO 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
-\f(CRgemato\fR verifies a full\-tree Manifest, hashes files, checks OpenPGP signatures, and creates and updates Manifest trees. \f(CRgpg\-wrap\fR is refused.
+\f(CRgemato\fR verifies a full\-tree Manifest, hashes files, checks OpenPGP signatures, and creates and updates Manifest trees. \f(CRgpg\-wrap\fR runs a command with a keyring that holds the given key.
 .SH SYNOPSIS
 .RS
 .nf
 usage: gemato <command> [options] [args]
 commands: verify [\-s] [\-k] [\-K KEYS] [\-P] [\-x] [\-\-require\-secure\-hashes] [PATH...]
-          hash [\-H HASHES] [FILE...]
-          openpgp\-verify [\-K KEYS] [FILE...]
-          openpgp\-verify\-detached [\-K KEYS] SIG DATA
-create|update [\-p PROFILE] [\-H HASHES] [\-s [\-k KEY]] [\-S] [\-c N] [\-f] [\-t] [\-i] [\-x] [PATH...]
-gpg\-wrap is not implemented
+          hash \-H HASHES [FILE...]
+          openpgp\-verify [\-\-no\-require\-all\-good] [\-K KEYS] [FILE...]
+          openpgp\-verify\-detached [\-\-no\-require\-all\-good] [\-K KEYS] SIG DATA
+create|update [\-p PROFILE] [\-H HASHES] [\-j N] [\-s [\-k KEY]] [\-S] [\-c N] [\-C FORMAT] [\-f] [\-t] [\-i] [\-x] [PATH...]
+gpg\-wrap [\-K KEYS] [\-R] [\-W] [\-\-keyserver S] [\-\-proxy P] [\-\-timeout N] \-\- COMMAND...
 .fi
 .RE
 .SH DESCRIPTION
@@ -43,7 +43,7 @@ accepted for compatibility; currently changes nothing
 print nothing; the exit status alone tells whether everything verified
 .TP
 \f(CR\-R, \-W\fR
-accepted for compatibility; currently change nothing
+with \f(CR\-K\fR: do not refresh the imported keys (\f(CR\-R\fR), or do not try WKD (\f(CR\-W\fR)
 .TP
 \f(CR\- \-\-require\-secure\-hashes\fR
 fail when a Manifest uses a hash that is not secure
@@ -52,7 +52,7 @@ fail when a Manifest uses a hash that is not secure
 allow Manifests with hashes that are not secure
 .TP
 \f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
-accepted for compatibility; currently change nothing
+with \f(CR\-K\fR: the keyserver, HTTP proxy and timeout used to refresh the keys
 .TP
 \f(CR\- \-\-debug\fR
 accepted for compatibility; currently changes nothing
@@ -100,10 +100,10 @@ verify against the key file \f(CRKEYS\fR
 accepted for compatibility; currently changes nothing
 .TP
 \f(CR\-R, \-W\fR
-accepted for compatibility; currently change nothing
+with \f(CR\-K\fR: do not refresh the imported keys (\f(CR\-R\fR), or do not try WKD (\f(CR\-W\fR)
 .TP
 \f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
-accepted for compatibility; currently change nothing
+with \f(CR\-K\fR: the keyserver, HTTP proxy and timeout used to refresh the keys
 .TP
 \f(CR\- \-\-debug\fR
 accepted for compatibility; currently changes nothing
@@ -129,10 +129,10 @@ verify against the key file \f(CRKEYS\fR
 accepted for compatibility; currently changes nothing
 .TP
 \f(CR\-R, \-W\fR
-accepted for compatibility; currently change nothing
+with \f(CR\-K\fR: do not refresh the imported keys (\f(CR\-R\fR), or do not try WKD (\f(CR\-W\fR)
 .TP
 \f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
-accepted for compatibility; currently change nothing
+with \f(CR\-K\fR: the keyserver, HTTP proxy and timeout used to refresh the keys
 .TP
 \f(CR\- \-\-debug\fR
 accepted for compatibility; currently changes nothing
@@ -187,8 +187,11 @@ accepted for compatibility; currently changes nothing
 \f(CR\-q\fR
 print nothing on success
 .TP
-\f(CR\-K, \-R, \-W\fR
-accepted for compatibility; currently change nothing
+\f(CR\-K, \-\-keys KEYS\fR
+sign and verify with the keys in \f(CRKEYS\fR
+.TP
+\f(CR\-R, \-W\fR
+with \f(CR\-K\fR: do not refresh the keys, or do not try WKD
 .TP
 \f(CR\- \-\-require\-secure\-hashes\fR
 fail when asked to write with a hash that is not secure
@@ -197,7 +200,7 @@ fail when asked to write with a hash that is not secure
 allow writing with hashes that are not secure
 .TP
 \f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
-accepted for compatibility; currently change nothing
+with \f(CR\-K\fR: the keyserver, HTTP proxy and timeout used to refresh the keys
 .TP
 \f(CR\- \-\-debug\fR
 accepted for compatibility; currently changes nothing
@@ -253,8 +256,11 @@ accepted for compatibility; currently changes nothing
 \f(CR\-q\fR
 print nothing on success
 .TP
-\f(CR\-K, \-R, \-W\fR
-accepted for compatibility; currently change nothing
+\f(CR\-K, \-\-keys KEYS\fR
+sign and verify with the keys in \f(CRKEYS\fR
+.TP
+\f(CR\-R, \-W\fR
+with \f(CR\-K\fR: do not refresh the keys, or do not try WKD
 .TP
 \f(CR\- \-\-require\-secure\-hashes\fR
 fail when asked to write with a hash that is not secure
@@ -263,7 +269,7 @@ fail when asked to write with a hash that is not secure
 allow writing with hashes that are not secure
 .TP
 \f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
-accepted for compatibility; currently change nothing
+with \f(CR\-K\fR: the keyserver, HTTP proxy and timeout used to refresh the keys
 .TP
 \f(CR\- \-\-debug\fR
 accepted for compatibility; currently changes nothing
@@ -276,6 +282,18 @@ $ rm \-rf /tmp/gmdemo && mkdir \-p /tmp/gmdemo && echo "data one" > /tmp/gmdemo/
 /tmp/gmdemo: 1 Manifests written, 0 unchanged, 2 files hashed, 0 reused
 .fi
 .RE
+.SS gpg\-wrap
+.LP
+Runs \f(CRCOMMAND\fR with \f(CRGNUPGHOME\fR pointing at a temporary keyring that holds the \f(CR\-K\fR keys, refreshed first. The exit status is the command's, or \f(CR127\fR when it cannot be started.
+.TP
+\f(CR\-K, \-\-keys KEYS\fR
+the key file to import (required)
+.TP
+\f(CR\-R, \-W\fR
+do not refresh the keys, or do not try WKD
+.TP
+\f(CR\- \-\-keyserver, \-\-proxy, \-\-timeout\fR
+how the keys are refreshed
 .SH OPTIONS
 .TP
 \f(CR\-h, \-\-help\fR
@@ -283,7 +301,7 @@ print the usage summary and exit
 .LP
 Every other flag belongs to one subcommand; see the subsections above. \f(CRgemato\fR takes no global flags besides \f(CR\-h\fR (and \f(CRhelp\fR).
 .SH NOT YET IMPLEMENTED
-The \f(CRgpg\-wrap\fR command is refused: \f(CRgpg\-wrap is not implemented\fR (Gentoo behavior unverified).
+None: every command of the usage summary runs.
 .SH EXAMPLES
 .RS
 .nf
@@ -335,9 +353,14 @@ skip signatures, one filesystem, quiet, key file, as in Gentoo (unverified)
 profile, hashes, compression, force, timestamp, incremental, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-\f(CR\-j\fR, \f(CR\-R\fR, \f(CR\-W\fR, \f(CR\-\-keyserver\fR, \f(CR\-\-proxy\fR, \f(CR\-\-timeout\fR \(em different
+\f(CR\-R\fR, \f(CR\-W\fR, \f(CR\-\-keyserver\fR, \f(CR\-\-proxy\fR, \f(CR\-\-timeout\fR \(em supported
 .RS
-accepted; currently change nothing (\f(CR\-K\fR likewise in \f(CRcreate\fR, \f(CRupdate\fR, \f(CRhash\fR; a key file in \f(CRverify\fR, \f(CRopenpgp\-verify\fR)
+control the key refresh done with \f(CR\-K\fR, as in Gentoo (unverified)
+.RE
+.IP "\(bu" 4
+\f(CR\-j\fR \(em different
+.RS
+accepted; currently changes nothing
 .RE
 .IP "\(bu" 4
 \f(CR\-\-require\-secure\-hashes\fR, \f(CR\-\-no\-require\-secure\-hashes\fR \(em supported
@@ -345,9 +368,9 @@ accepted; currently change nothing (\f(CR\-K\fR likewise in \f(CRcreate\fR, \f(C
 controls insecure hashes, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-\f(CRgpg\-wrap\fR \(em missing
+\f(CRgpg\-wrap\fR \(em supported
 .RS
-refused with \f(CRgpg\-wrap is not implemented\fR (Gentoo behavior unverified)
+runs a command under the \f(CR\-K\fR keyring, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
 \f(CR\-h\fR, \f(CR\-\-help\fR \(em supported

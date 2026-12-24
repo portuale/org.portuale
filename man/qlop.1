@@ -1,4 +1,4 @@
-.TH QLOP 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH QLOP 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRsestante qlop\fR analyses the emerge log: merge times, averages, predictions, syncs and unmerges.
 .SH SYNOPSIS
@@ -12,6 +12,9 @@ usage: qlop [\-ctapHMmuUsElerv] [\-d DATE] [\-f FILE] [\-w FILE] [\-F FORMAT] [\
 .LP
 The optional atoms restrict every view to matching packages; \f(CR\-w\fR reads additional atoms from a file. \f(CR\-d\fR keeps only log entries after a date (give twice for a date range). Exit status is \f(CR0\fR when something was shown and \f(CR1\fR when nothing matched.
 .SH OPTIONS
+.TP
+\f(CR\-r, \-\-running\fR
+show the merges running now: unfinished starts in the log matched with the sandbox processes under \f(CR<root>/proc\fR
 .TP
 \f(CR\-c, \-\-summary\fR
 average time per package, with a total
@@ -76,12 +79,13 @@ do not use color (output is never colored)
 \f(CR\-\-color\fR
 accepted for compatibility; output is never colored
 .TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-r, \-\-running\fR
-needs the running processes and is not implemented yet
+None: every option of the usage line is handled.
 .SH EXAMPLES
 .RS
 .nf
@@ -154,9 +158,9 @@ quieter output, as in Gentoo (unverified)
 accepted; output is never colored
 .RE
 .IP "\(bu" 4
-\f(CR\-r\fR \(em missing
+\f(CR\-r\fR, \f(CR\-\-running\fR \(em supported
 .RS
-rejected with \f(CRneeds the running processes and is not implemented yet\fR (Gentoo behavior unverified)
+running merges, as in Gentoo (unverified); the ETA is shown as unknown
 .RE
 .IP "\(bu" 4
 \f(CR\-\-root\fR \(em different
@@ -169,9 +173,9 @@ Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(
 prints the usage line, as in Gentoo
 .RE
 .IP "\(bu" 4
-\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em different
 .RS
-Gentoo prints its version; sestante rejects \f(CR\-V\fR
+prints \f(CRqlop (sestante) VERSION\fR
 .RE
 .SH COMMON OPTIONS
 Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.

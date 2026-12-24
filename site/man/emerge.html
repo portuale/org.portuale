@@ -131,6 +131,7 @@ emerge &lt;action&gt; [options]                run one of the actions listed bel
 <dl class="man-opts"><dt><code>--merge-wait-scope &lt;deep|system|toolchain|none&gt;</code></dt><dd>which merges wait for idle builders (<code>deep</code> is the default)</dd></dl>
 <dl class="man-opts"><dt><code>--quiet-build[=y|n]</code></dt><dd>redirect a build&#x27;s phase output to <code>${T}/build.log</code> (implied by <code>-j &gt;1</code> and <code>-q</code>)</dd></dl>
 <h3 id="output">Output</h3>
+<dl class="man-opts"><dt><code>--status</code></dt><dd>show the running emerge jobs</dd></dl>
 <dl class="man-opts"><dt><code>-p, --pretend</code></dt><dd>resolve and print the merge list; do nothing</dd></dl>
 <dl class="man-opts"><dt><code>-v, --verbose[=y|n]</code></dt><dd>add the <code>USE=&quot;...&quot;</code> column to each <code>[ebuild ...]</code> line; given twice (<code>-vv</code>), also echo the cgroup resource summary of background builds (needs <code>FEATURES=cgroup</code>)</dd></dl>
 <dl class="man-opts"><dt><code>-q, --quiet[=y|n]</code></dt><dd>verbosity level 1: drop the mask column and the USE line</dd></dl>
@@ -148,6 +149,10 @@ emerge &lt;action&gt; [options]                run one of the actions listed bel
 <dl class="man-opts"><dt><code>--json</code></dt><dd>dump the resolved graph as one JSON line instead of the display</dd></dl>
 <dl class="man-opts"><dt><code>--shell &lt;bash|brush&gt;</code></dt><dd>which real shell runs a merge / unmerge / <code>--config</code> phase chain (default <code>bash</code>)</dd></dl>
 <dl class="man-opts"><dt><code>--solver &lt;solver&gt;</code></dt><dd>which dependency solver resolves the graph: <code>portage</code> (default) or <code>pubgrub</code></dd></dl>
+<h3 id="masked-use-running-jobs-and-events">MASKED_USE, running jobs and events</h3>
+<p>Flags an ebuild masks with <code>MASKED_USE</code> (see <a href="ebuild.5.html">ebuild(5)</a>) are left out of <code>USE</code> and listed in a separate <code>MASKED_USE</code> column. <code>--status</code> shows the jobs running now, for runs started with <code>FEATURES=observability</code>. With <code>PORTUALE_EVENT_FD</code> set to an open file descriptor, a run writes one JSON line per event to it: plan, package start and done, phase, fetch progress, elog, prompts and news.</p>
+<h3 id="plans-removals-and-resume">Plans, removals and resume</h3>
+<p>A plan can contain <code>[uninstall]</code> rows, which are run in order. <code>--resume</code> checks the saved rows again and recomputes the removals.</p>
 <h3 id="build-logs-and-failures">Build logs and failures</h3>
 <p>Build logs go to the first of <code>PORTUALE_LOGDIR</code>, <code>PORTAGE_LOGDIR</code> (or <code>PORT_LOGDIR</code>), else <code>&lt;ROOT&gt;/var/log/portuale</code>; an empty value switches them off. Before the first build, installed dependencies that were built against an outdated pinned version are rebuilt. <code>FEATURES=fail-clean</code> removes the build directory of a failed build. A blocker that cannot be solved refuses every run that would act, not only the ones that print the merge list.</p>
 <h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>

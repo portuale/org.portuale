@@ -26,11 +26,12 @@ package, `clean`, `help`, `nofetch`, standalone `instprep`,
 by default, brush with `--shell brush`). `fetchall` also fetches
 the files of USE-conditional `SRC_URI`.
 
-`digest` and `manifest` (with `--force`) are recognized but not
-done yet: they report that instead of running. `rpm`, `depend`,
-`cleanrm` and `--version` are refused by name with a message
-that says what to use instead (`package` for a binary package,
-`emerge --regen` for the metadata, `clean` for the scratch
+`digest` and `manifest` are the same command: they fetch the
+distfiles that have no usable `Manifest` entry and write the package
+`Manifest`. An existing entry is kept unless `--force` is given.
+`rpm`, `depend`, `cleanrm` and `--version` are refused by name with a
+message that says what to use instead (`package` for a binary
+package, `emerge --regen` for the metadata, `clean` for the scratch
 directory).
 
 Every other Portage ebuild option is recognized by name but not yet
@@ -44,7 +45,7 @@ Exit status is `0` on success and `2` on a usage error.
 
 ## OPTIONS
 
-- `--force` — replace existing Manifest entries (with the digest/manifest commands, which are not done yet)
+- `--force` — with `digest` or `manifest`: hash again and replace the existing entries
 - `--color y|n` — enable or disable color output
 - `--debug` — show debug output (as Portage: sets PORTAGE_DEBUG, so bin/ebuild.sh runs `set -x`)
 - `--ignore-default-opts` — do not use the EBUILD_DEFAULT_OPTS environment variable
@@ -54,11 +55,9 @@ Exit status is `0` on success and `2` on a usage error.
 
 ## NOT YET IMPLEMENTED
 
-`digest` and `manifest` (with `--force`) are recognized and
-reported as not done yet. `rpm`, `depend`, `cleanrm` and
-`--version` are refused by name. Every other Portage
-`bin/ebuild` option is recognized by name and reported as not yet
-implemented.
+`rpm`, `depend`, `cleanrm` and `--version` are refused by name. Every
+other Portage `bin/ebuild` option is recognized by name and reported as
+not yet implemented.
 
 ## EXAMPLES
 
@@ -85,7 +84,7 @@ ebuild: command-line interface to the Portuale package manager
 | --- | --- | --- |
 | phase chain, merge/unmerge/package | supported | run for real, as in Portage (unverified phase by phase) |
 | `clean`, `help`, `nofetch`, `instprep`, `fetch`, `fetchall` | supported | run for real, as in Portage (unverified) |
-| `digest`, `manifest`, `--force` | missing | recognized and reported as not done yet; Gentoo runs them |
+| `digest`, `manifest`, `--force` | supported | fetch what has no entry and write the `Manifest`, as in Portage (unverified) |
 | `rpm`, `depend`, `cleanrm`, `--version` | different | refused by name with what to use instead |
 | other `bin/ebuild` options | different | recognized by name and reported, instead of a generic error |
 | `--shell` | extra | no Gentoo equivalent: pick the phase-execution shell |

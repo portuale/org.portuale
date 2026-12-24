@@ -1,4 +1,4 @@
-.TH QLIST 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH QLIST 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRqlist\fR lists the files an installed package owns, or just the installed package names. It reads the installed\-package database (VDB).
 .SH SYNOPSIS
@@ -10,6 +10,12 @@ usage: qlist [\-I] [\-S[S]] [\-R] [\-e] [\-d] [\-o] [\-s] [\-v] [\-q] [\-\-showd
 .SH DESCRIPTION
 \f(CRqlist\fR matches each package argument against every installed package and prints the files that package installed (from \f(CRCONTENTS\fR), or, with \f(CR\-I\fR, the package names. Without a type filter it prints everything but directories; \f(CR\-d\fR, \f(CR\-o\fR and \f(CR\-s\fR narrow the listing to one entry type. Debug paths under \f(CR/usr/lib/debug\fR and \f(CR/usr/src/debug\fR stay hidden unless \f(CR\-\-showdebug\fR is given.
 .SH OPTIONS
+.TP
+\f(CR\-k, \-\-binpkgs\fR
+with \f(CR\-I\fR, list the packages in \f(CR$PKGDIR\fR instead of the installed ones
+.TP
+\f(CR\-t, \-\-tree\fR
+with \f(CR\-I\fR, list the ebuilds of the repository tree instead of the installed packages
 .TP
 \f(CR\-I, \-\-installed\fR
 just show installed package names, not files
@@ -59,18 +65,21 @@ accepted for compatibility; output is never colored
 \f(CR\-\-showdebug\fR
 also list files under \f(CR/usr/lib/debug\fR and \f(CR/usr/src/debug\fR
 .TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
 .TP
-\f(CR\-k, \-\-binpkgs\fR
-use binpkgs instead of installed packages
+\f(CR\-k, \-\-binpkgs\fR with no name option
+listing the files of a binary package is not implemented yet
 .TP
-\f(CR\-t, \-\-tree\fR
-use available packages in the tree instead of installed ones
+\f(CR\-t, \-\-tree\fR with no name option
+listing the files of an ebuild in the tree is not implemented yet
 .TP
-\f(CR\-D\fR
-rejected as not implemented (no documented long form in the Gentoo help)
+\f(CR\-m, \-\-masks\fR together with \f(CR\-t\fR
+needs the profile masks
 .SH EXAMPLES
 .RS
 .nf
@@ -139,9 +148,9 @@ accepted; currently no visible effect
 accepted; output is never colored
 .RE
 .IP "\(bu" 4
-\f(CR\-k\fR, \f(CR\-t\fR \(em missing
+\f(CR\-k\fR, \f(CR\-t\fR \(em different
 .RS
-rejected with \f(CRnot implemented yet\fR (Gentoo behavior unverified)
+package names with \f(CR\-I\fR; their file listing is not implemented
 .RE
 .IP "\(bu" 4
 \f(CR\-U\fR, \f(CR\-\-umap\fR \(em supported
@@ -166,7 +175,7 @@ accepted; no visible effect without \f(CR\-t\fR
 .IP "\(bu" 4
 \f(CR\-D\fR \(em different
 .RS
-Gentoo prints its usage text; sestante rejects \f(CR\-D\fR with \f(CRnot implemented yet\fR
+Gentoo prints its usage text; sestante rejects \f(CR\-D\fR as unknown
 .RE
 .IP "\(bu" 4
 \f(CR\-\-root\fR \(em different
@@ -179,9 +188,9 @@ Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(
 prints the usage line, as in Gentoo
 .RE
 .IP "\(bu" 4
-\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em different
 .RS
-Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+prints \f(CRqlist (sestante) VERSION\fR
 .RE
 .SH COMMON OPTIONS
 Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.

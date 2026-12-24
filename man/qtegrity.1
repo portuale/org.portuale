@@ -1,4 +1,4 @@
-.TH QTEGRITY 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH QTEGRITY 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRsestante qtegrity\fR checks IMA measurements against known\-good digests.
 .SH SYNOPSIS
@@ -33,6 +33,9 @@ do not use color (output is never colored)
 .TP
 \f(CR\-\-color\fR
 accepted for compatibility; output is never colored
+.TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
 .TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
@@ -106,9 +109,9 @@ Gentoo takes \f(CR\-\-root <arg>\fR on the applet; sestante reads the shared \f(
 prints the usage line, as in Gentoo
 .RE
 .IP "\(bu" 4
-\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em different
 .RS
-Gentoo prints \f(CRportage\-utils\-\fR plus its version; sestante rejects \f(CR\-V\fR
+prints \f(CRqtegrity (sestante) VERSION\fR
 .RE
 .SH COMMON OPTIONS
 Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.

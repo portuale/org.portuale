@@ -1,6 +1,6 @@
-.TH EQUERY 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH EQUERY 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
-\f(CRequery\fR answers one package question per module: which package owns a file, whether installed files are intact, what depends on a package, and the rest. Tree\-dependent options answer that they are not implemented.
+\f(CRequery\fR answers one package question per module: which package owns a file, whether installed files are intact, what depends on a package, and the rest. Some modules and options also read the repository tree.
 .SH SYNOPSIS
 .RS
 .nf
@@ -63,6 +63,9 @@ only \f(CRN\fR indirect levels
 .TP
 \f(CR\-F, \-\-format TEMPLATE\fR
 print each match with the given template
+.TP
+\f(CR\-a, \-\-all\-packages\fR
+search every version in the tree, not only the installed packages
 .TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
@@ -156,6 +159,18 @@ only consider packages matching \f(CRATOM\fR
 \f(CR\-F, \-\-format TEMPLATE\fR
 print each match with the given template
 .TP
+\f(CR\-i, \-\-installed\fR
+search the installed packages
+.TP
+\f(CR\-I, \-\-exclude\-installed\fR
+skip the installed packages
+.TP
+\f(CR\-p, \-\-portage\-tree\fR
+search the repository tree
+.TP
+\f(CR\-o, \-\-overlay\-tree\fR
+search the overlays
+.TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .RS
@@ -170,6 +185,18 @@ Lists installed packages that have the named USE flags. \f(CR\-F\fR prints each 
 .TP
 \f(CR\-F, \-\-format TEMPLATE\fR
 print each match with the given template
+.TP
+\f(CR\-i, \-\-installed\fR
+search the installed packages
+.TP
+\f(CR\-I, \-\-exclude\-installed\fR
+skip the installed packages
+.TP
+\f(CR\-p, \-\-portage\-tree\fR
+search the repository tree
+.TP
+\f(CR\-o, \-\-overlay\-tree\fR
+search the overlays
 .TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
@@ -248,6 +275,9 @@ list the overlay tree instead of installed packages
 \f(CR\-p, \-\-portage\-tree\fR
 list the repository tree instead of installed packages
 .TP
+\f(CR\-b, \-\-binpkgs\-missing\fR
+only packages that have no binary package
+.TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .RS
@@ -263,7 +293,7 @@ app\-shells/quoter\-4.2
 Only the first matches are shown; the full list follows the installed database on this host.
 .SS meta
 .LP
-Shows what the tree knows about a package (maintainers, upstream rows, homepage, keywords, license, USE flags, raw \f(CRmetadata.xml\fR), like \fBepkginfo\fR(1): with no display flag the full report is printed, each flag narrows it to one part, and \f(CR\-r\fR lists the keyword table newest\-first. \f(CR\-\-json\fR is refused by this module.
+Shows what the tree knows about a package (maintainers, upstream rows, homepage, keywords, license, USE flags, raw \f(CRmetadata.xml\fR), like \fBepkginfo\fR(1): with no display flag the full report is printed, each flag narrows it to one part, and \f(CR\-r\fR lists the keyword table newest\-first. \f(CR\-\-json\fR prints the whole report as one JSON object.
 .TP
 \f(CR\-d, \-\-description\fR
 only the short description
@@ -383,29 +413,7 @@ print the version and exit
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-.TP
-\f(CR\-a, \-\-all\-packages\fR
-with \f(CRdepends\fR: needs the repository tree and is not implemented yet
-.TP
-\f(CR\-b, \-\-binpkgs\-missing\fR
-with \f(CRlist\fR: needs the repository tree and is not implemented yet
-.TP
-\f(CR\-I, \-\-exclude\-installed\fR
-with \f(CRhas\fR and \f(CRhasuse\fR: needs the repository tree and is not implemented yet
-.TP
-\f(CR\-o, \-\-overlay\-tree\fR
-with \f(CRhas\fR and \f(CRhasuse\fR: needs the repository tree and is not implemented yet
-.TP
-\f(CR\-p, \-\-portage\-tree\fR
-with \f(CRhas\fR and \f(CRhasuse\fR: needs the repository tree and is not implemented yet
-.TP
-\f(CR\-S, \-\-stablereq\fR
-with \f(CRmeta\fR: needs bug data and is not implemented yet
-.TP
-\f(CR\- \-\-json\fR
-refused by the \f(CRdepgraph\fR and \f(CRmeta\fR modules
-.LP
-Queries starting with \f(CR@\fR are rejected (\f(CRsets are not implemented yet\fR), and the \f(CRconf\fR filter rule of \f(CRfiles \-f\fR answers \f(CRnot implemented yet\fR.
+Queries starting with \f(CR@\fR are rejected (\f(CRsets are not implemented yet\fR).
 .SH EXAMPLES
 .RS
 .nf
@@ -491,14 +499,9 @@ flag report and its flags, as in Gentoo (unverified)
 best ebuild path and its flags, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-tree\-only options and \f(CRsets\fR \(em missing
+\f(CR@set\fR queries \(em missing
 .RS
-rejected with \f(CRneeds the repository tree and is not implemented yet\fR (Gentoo behavior unverified)
-.RE
-.IP "\(bu" 4
-\f(CRfiles \-f conf\fR, \f(CRmeta \-S\fR, \f(CR\-\-json\fR in two modules \(em missing
-.RS
-rejected with \f(CRnot implemented yet\fR (Gentoo behavior unverified)
+rejected with \f(CRsets are not implemented yet\fR
 .RE
 .IP "\(bu" 4
 \f(CR\-C\fR, \f(CR\-\-no\-color\fR, \f(CR\-\-nocolor\fR, \f(CR\-\-debug\fR, \f(CRmeta \-H\fR, \f(CRlist \-i\fR \(em different

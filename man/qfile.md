@@ -33,6 +33,7 @@ is `0` when some argument has an owner and `1` when none has.
 - `-x, --exclude ARG` — skip package `ARG` when listing orphans
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
+- `-V, --version` — print the version and exit
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
@@ -71,7 +72,7 @@ app-shells/bash:0
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
-| `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |
+| `-V`, `--version` | different | prints `qfile (sestante) VERSION` |
 
 ## COMMON OPTIONS
 

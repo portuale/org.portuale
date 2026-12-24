@@ -33,6 +33,12 @@ resolution; the phase functions (`pkg_setup`, `src_unpack`,
 `src_install`, `pkg_preinst`, `pkg_postinst` and the rest) run under
 the real shell.
 
+The experimental `EAPI 10-pre` adds `MASKED_USE`: `USE` flags inside
+conditional groups, such as `!perforce? ( python_single_target_python3_13 )`,
+that are masked when the condition holds. A masked flag is disabled
+whatever the user configured, the flags must be listed in `IUSE`, and
+`REQUIRED_USE` is checked after the masking.
+
 ## EXAMPLES
 
 ```
@@ -52,7 +58,7 @@ sys-apps/portage-3.0.83-r1
 | Option | Status | Notes |
 | --- | --- | --- |
 | atom grammar | supported | full grammar, same matching as Portage (packages/atoms covered by the shared test suite) |
-| EAPI 0–4 and 6 | missing | no longer used in the Gentoo tree; only EAPI 5 and later run |
+| EAPI 0–4 and 6 | missing | no longer used in the Gentoo tree; EAPI 5 and later run, plus the experimental `10-pre` |
 | ebuild phases | supported | the full phase chain over unmodified `bin/*.sh` scripts |
 
 ## SEE ALSO

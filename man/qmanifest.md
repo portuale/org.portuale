@@ -40,6 +40,7 @@ Passing a passphrase with `-p` is refused: sign with a key that
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
 - `-p, --passphrase` — read the signing passphrase from stdin for `-g -s` (ignored in check mode; warns and lets `gpg` ask again on empty input)
+- `-V, --version` — print the version and exit
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
@@ -82,7 +83,7 @@ checked 1 Manifests, 5 files, 0 failures
 | `-p` | supported | passphrase from stdin for `-g -s`, ignored in check mode, as in Gentoo (unverified) |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
-| `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |
+| `-V`, `--version` | different | prints `qmanifest (sestante) VERSION` |
 
 ## COMMON OPTIONS
 

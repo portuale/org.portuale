@@ -22,6 +22,8 @@ Debug paths under `/usr/lib/debug` and `/usr/src/debug` stay hidden unless
 
 ## OPTIONS
 
+- `-k, --binpkgs` — with `-I`, list the packages in `$PKGDIR` instead of the installed ones
+- `-t, --tree` — with `-I`, list the ebuilds of the repository tree instead of the installed packages
 - `-I, --installed` — just show installed package names, not files
 - `-S, --slots` — with `-I`, append the slot (`:0`); give twice for the full slot and subslot (`:0/1`)
 - `-R, --repo` — with `-I`, append the repository (`::gentoo`)
@@ -38,13 +40,14 @@ Debug paths under `/usr/lib/debug` and `/usr/src/debug` stay hidden unless
 - `-C, --nocolor` — do not use color (output is never colored)
 - `--color` — accepted for compatibility; output is never colored
 - `--showdebug` — also list files under `/usr/lib/debug` and `/usr/src/debug`
+- `-V, --version` — print the version and exit
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
 
-- `-k, --binpkgs` — use binpkgs instead of installed packages
-- `-t, --tree` — use available packages in the tree instead of installed ones
-- `-D` — rejected as not implemented (no documented long form in the Gentoo help)
+- `-k, --binpkgs` with no name option — listing the files of a binary package is not implemented yet
+- `-t, --tree` with no name option — listing the files of an ebuild in the tree is not implemented yet
+- `-m, --masks` together with `-t` — needs the profile masks
 
 ## EXAMPLES
 
@@ -78,15 +81,15 @@ $ sestante qlist -s app-shells/bash
 | `-v`, `--verbose` | different | full versions with `-I`; no effect on file listings (Gentoo file-mode elaboration unverified) |
 | `-q`, `--quiet` | different | accepted; currently no visible effect |
 | `-C`, `--nocolor`, `--color` | different | accepted; output is never colored |
-| `-k`, `-t` | missing | rejected with `not implemented yet` (Gentoo behavior unverified) |
+| `-k`, `-t` | different | package names with `-I`; their file listing is not implemented |
 | `-U`, `--umap` | supported | `USE` flags in use appended, as in Gentoo (unverified) |
 | `-c`, `--columns` | supported | column view, as in Gentoo (unverified) |
 | `-m`, `--masks` | different | accepted; no visible effect without `-t` |
 | `-F`, `--format` | supported | `%{X}` placeholders in `-I` mode, as in Gentoo (unverified) |
-| `-D` | different | Gentoo prints its usage text; sestante rejects `-D` with `not implemented yet` |
+| `-D` | different | Gentoo prints its usage text; sestante rejects `-D` as unknown |
 | `--root` | different | Gentoo takes `--root <arg>` on the applet; sestante reads the shared `--root=PATH` (or `$ROOT`) after the applet name |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
-| `-V`, `--version` | missing | Gentoo prints `portage-utils-` plus its version; sestante rejects `-V` |
+| `-V`, `--version` | different | prints `qlist (sestante) VERSION` |
 
 ## COMMON OPTIONS
 

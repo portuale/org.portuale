@@ -47,6 +47,7 @@
 portuale --help                show this message</code></pre>
 <h2 id="description">DESCRIPTION</h2>
 <p><code>portuale</code> is a multicall binary: it behaves as <code>emerge</code>, <code>ebuild</code>, <code>mrg</code>, <code>vdb</code> or <code>portageq</code> depending on <code>argv[0]</code> (a symlink beside it) or on an explicit first argument. <code>emerge</code> resolves dependencies and builds, merges or unmerges packages; <code>ebuild</code> runs individual build phases on one ebuild file; <code>mrg</code> is a relaxed re-take of the emerge option surface driving the same code path; <code>vdb</code> converts or verifies the installed-package database between backends; <code>portageq</code> answers <code>has_version</code> / <code>best_version</code> queries.</p>
+<p>Beside the multicall binary, <a href="portuale-agent.html">portuale-agent(1)</a> is a separate daemon that runs package-manager jobs for a web interface.</p>
 <p><code>emerge --sync</code> is a permanent non-goal: it prints that functionality has moved to <code>emaint sync</code> and exits <code>1</code>. Repository syncing is out of scope for portuale.</p>
 <p>Exit status is <code>0</code> on success and <code>1</code> on failure; see each applet page for the exact codes.</p>
 <h2 id="options">OPTIONS</h2>
@@ -69,7 +70,7 @@ portuale: a multicall binary -- runs as `emerge`, `ebuild`, `mrg`, `vdb`, or `po
 <h2 id="common-options">COMMON OPTIONS</h2>
 <p>Shared options live on each applet, not on the multicall layer: see <a href="emerge.html">emerge(1)</a>, <a href="ebuild.html">ebuild(1)</a>, <a href="mrg.html">mrg(1)</a>, <a href="portuale-vdb.html">portuale-vdb(1)</a> and <a href="portuale-portageq.html">portuale-portageq(1)</a>.</p>
 <h2 id="see-also">SEE ALSO</h2>
-<p><a href="emerge.html">emerge(1)</a>, <a href="ebuild.html">ebuild(1)</a>, <a href="mrg.html">mrg(1)</a>, <a href="portuale-vdb.html">portuale-vdb(1)</a>, <a href="portuale-portageq.html">portuale-portageq(1)</a>, and the <code>emerge</code> tool from Gentoo Portage.</p>
+<p><a href="emerge.html">emerge(1)</a>, <a href="ebuild.html">ebuild(1)</a>, <a href="mrg.html">mrg(1)</a>, <a href="portuale-vdb.html">portuale-vdb(1)</a>, <a href="portuale-portageq.html">portuale-portageq(1)</a>, <a href="portuale-agent.html">portuale-agent(1)</a>, and the <code>emerge</code> tool from Gentoo Portage.</p>
     </div>
   </main>
 

@@ -1,6 +1,6 @@
-.TH EMIRRORDIST 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH EMIRRORDIST 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
-\f(CRsestante emirrordist\fR checks that a distfiles directory holds what the repository Manifests name. Nothing is ever fetched: a missing or damaged distfile is reported, and a real run that would have to fetch stops with exit \f(CR2\fR.
+\f(CRsestante emirrordist\fR mirrors the distfiles of a repository: it checks every file the Manifests name, fetches the missing and damaged ones, and with \f(CR\-\-delete\fR removes the unused ones.
 .SH SYNOPSIS
 .RS
 .nf
@@ -8,16 +8,14 @@ usage: emirrordist \-\-mirror \-\-distfiles DIR [\-\-repo NAME] [\-\-dry\-run] [
 .fi
 .RE
 .SH DESCRIPTION
-\f(CRemirrordist\fR walks the Manifests of \f(CR\-\-repo\fR (default: the main repository) and compares each named distfile with the file under \f(CR\-\-distfiles\fR (required), following \f(CRlayout.conf\fR (flat or hashed layout). With \f(CR\-\-dry\-run\fR (the safe default to reach for first) it only reports; \f(CR\-\-delete\fR also removes the files no Manifest names. Logs record successes, failures and deletions. Nothing is deleted from a tree that can only be read in part.
-.LP
-Exit status is \f(CR0\fR when the directory holds what the Manifests name, \f(CR1\fR when a dry run found a missing or bad distfile, and \f(CR2\fR for a usage error, an I/O error, an unsupported layout, or a real run that would need a fetch.
+\f(CRemirrordist\fR walks the Manifests of \f(CR\-\-repo\fR and compares each named distfile with the file under \f(CR\-\-distfiles\fR (required), following \f(CRlayout.conf\fR (flat, hashed or content\-hash layout). A missing or damaged distfile is fetched, from the filesystem mirrors first and then from the URIs of \f(CRSRC_URI\fR, with \f(CRwget\fR. With \f(CR\-\-dry\-run\fR, the safe option to reach for first, it only reports. \f(CR\-\-delete\fR also removes the files no Manifest names, at once or, with a deletion database and \f(CR\-\-deletion\-delay\fR, after a delay. Nothing is deleted from a tree that can only be read in part.
 .SH OPTIONS
 .TP
 \f(CR\-\-mirror\fR
 the mirroring action, named in the usage line
 .TP
 \f(CR\-\-distfiles DIR\fR
-the distfiles directory to check (required)
+the distfiles directory (required)
 .TP
 \f(CR\-\-repo NAME\fR
 check the Manifests of repository \f(CRNAME\fR
@@ -40,19 +38,52 @@ never delete the files listed in \f(CRFILE\fR
 \f(CR\-\-success\-log F\fR, \f(CR\-\-failure\-log F\fR, \f(CR\-\-deletion\-log F\fR
 write the reports to \f(CRF\fR
 .TP
-\f(CR\-\-changed\-log\fR, \f(CR\-\-scheduled\-deletion\-log\fR, \f(CR\-j\fR, \f(CR\-\-jobs\fR, \f(CR\-\-fetch\-log\-dir\fR, \f(CR\-\-distfiles\-db\fR, \f(CR\-\-distfiles\-local\fR, \f(CR\-\-restrict\-mirror\-exemptions\fR, \f(CR\-\-deletion\-db\fR, \f(CR\-\-deletion\-delay\fR, \f(CR\-\-temp\-dir\fR, \f(CR\-\-recycle\-db\fR, \f(CR\-\-recycle\-deletion\-delay\fR, \f(CR\-\-load\-average\fR, \f(CR\-\-tries\fR
-accepted and ignored: scheduling and database options of the original that change nothing here
+\f(CR\-j, \-\-jobs N\fR
+check the files on \f(CRN\fR threads
 .TP
-\f(CR\-\-ignore\-use\fR, \f(CR\-\-verify\-existing\-digest\fR
+\f(CR\-l, \-\-load\-average N\fR
+use one thread while the load is above \f(CRN\fR
+.TP
+\f(CR\-\-tries N\fR
+attempts per file (default \f(CR10\fR, \f(CR0\fR for no limit)
+.TP
+\f(CR\-\-fetch\-log\-dir DIR\fR, \f(CR\-\-temp\-dir DIR\fR
+where fetch logs and partial downloads go
+.TP
+\f(CR\-\-distfiles\-local DIR\fR
+take files from this directory instead of downloading them
+.TP
+\f(CR\-\-mirror\-overrides FILE\fR, \f(CR\-\-mirror\-skip NAMES\fR
+change or skip entries of the mirror list
+.TP
+\f(CR\-\-restrict\-mirror\-exemptions LICENSES\fR
+mirror restricted files of these exemptions
+.TP
+\f(CR\-\-distfiles\-db FILE\fR, \f(CR\-\-content\-db FILE\fR, \f(CR\-\-deletion\-db FILE\fR, \f(CR\-\-recycle\-db FILE\fR
+the databases of the mirror
+.TP
+\f(CR\-\-deletion\-delay SECONDS\fR, \f(CR\-\-recycle\-deletion\-delay SECONDS\fR
+delay removal of unused and recycled files
+.TP
+\f(CR\-\-scheduled\-deletion\-log FILE\fR
+write what is due to be deleted
+.TP
+\f(CR\-\-strict\-manifests y|n\fR
+how strictly the Manifests are read
+.TP
+\f(CR\-\-ignore\-use\fR, \f(CR\-\-verify\-existing\-digest\fR, \f(CR\-\-changed\-log FILE\fR
 accepted for compatibility; change nothing
 .TP
 \f(CR\-v, \-\-verbose\fR
 verbose output
 .TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.TP
 \f(CR\-h, \-\-help\fR
 print the usage line and exit
 .SH NOT YET IMPLEMENTED
-None parked: fetching is refused by design (a real run that would have to fetch stops with exit \f(CR2\fR), not queued.
+None parked. \f(CR\-\-ignore\-use\fR, \f(CR\-\-verify\-existing\-digest\fR and \f(CR\-\-changed\-log\fR are accepted and change nothing.
 .SH EXAMPLES
 .RS
 .nf
@@ -78,14 +109,14 @@ what and where to check (unverified against Gentoo spellings)
 report, or report and delete, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-fetching \(em missing
+fetching \(em supported
 .RS
-refused: Gentoo fetches missing files; sestante reports them and stops with exit \f(CR2\fR
+missing and damaged files are fetched, as in Gentoo (unverified)
 .RE
 .IP "\(bu" 4
-scheduling/database flags \(em different
+\f(CR\-\-ignore\-use\fR, \f(CR\-\-verify\-existing\-digest\fR, \f(CR\-\-changed\-log\fR \(em different
 .RS
-accepted and ignored; they change nothing here
+accepted and ignored
 .RE
 .IP "\(bu" 4
 \f(CR\-h\fR, \f(CR\-\-help\fR \(em supported

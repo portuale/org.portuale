@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>portuale-agent(1) — run package-manager jobs for a remote interface · portuale</title>
+  <meta name="description" content="Manual page for portuale-agent (1): run package-manager jobs for a remote interface">
+  <link rel="canonical" href="https://portuale.org/man/portuale-agent.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="/ponte.html">ponte</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="portuale-agent">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/portuale-agent.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>portuale-agent(1) — run package-manager jobs for a remote interface</h1>
+<h2 id="name">NAME</h2>
+<p><code>portuale-agent</code> is a root job runner. A client such as the ponte web interface asks it to run <code>emerge</code> and a few other commands, watches their output and answers their prompts.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>portuale-agent [--jobs-dir PATH] [--job-scope none|systemd]
+portuale-agent [--jobs-dir PATH] [--job-scope none|systemd] run [--rows N] [--cols N] -- &lt;command&gt; [args...]</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p>With no subcommand the agent serves a Unix socket, normally the one systemd passes to it (<code>/run/portuale/agent.sock</code>). Jobs run one at a time, oldest first, each in a terminal of its own; a job survives a restart of the agent.</p>
+<p>What a client may run is a closed list: a set of commands, and for each a set of options. Anything else is refused. An allowlist file can only remove from it. A Unix client must be root or have the <code>ponte</code> group.</p>
+<p>A second, optional listener accepts TCP connections over TLS 1.3 and requires a client certificate signed by the configured CA. A client that passes this check can install and remove packages as root, and through the remote <code>mrg</code> jobs it can also run commands over ssh with the agent&#x27;s keys: give certificates only to hosts you trust that far.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>--jobs-dir PATH</code></dt><dd>one directory per job (default <code>/var/lib/portuale-agent/jobs</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--job-scope none|systemd</code></dt><dd>run jobs under the agent or in a transient systemd scope</dd></dl>
+<dl class="man-opts"><dt><code>--keep-jobs N</code></dt><dd>keep at least the newest <code>N</code> finished jobs (default <code>200</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--keep-days D</code></dt><dd>remove older finished jobs after <code>D</code> days (default <code>30</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--socket PATH</code></dt><dd>bind this path instead of using socket activation</dd></dl>
+<dl class="man-opts"><dt><code>--peer-group NAME</code></dt><dd>the group a non-root Unix client must have (default <code>ponte</code>)</dd></dl>
+<dl class="man-opts"><dt><code>--tls-cert PATH, --tls-key PATH, --client-ca PATH</code></dt><dd>certificate, key and client CA of the TCP listener</dd></dl>
+<dl class="man-opts"><dt><code>--allowlist PATH</code></dt><dd>narrow the built-in list (default <code>/etc/portuale-agent/allowlist</code> when it exists)</dd></dl>
+<dl class="man-opts"><dt><code>--allow-root-shell</code></dt><dd>also admit a root shell job, <code>dispatch-conf</code>, <code>etc-update</code> and <code>profile set</code>; off by default</dd></dl>
+<dl class="man-opts"><dt><code>--rows N, --cols N</code></dt><dd>with <code>run</code>: size of the job terminal (default <code>48</code> by <code>160</code>)</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage and exit</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None parked. Certificates are not checked against a revocation list, and the agent has no per-client ownership of jobs: every client sees and controls every job.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code># systemctl enable --now portuale-agent.socket</code></pre>
+<p>The systemd units are in <code>packaging/systemd/</code> in the portuale repository; the <code>ponte</code> group must exist before the socket is started.</p>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>job agent</td><td>extra</td><td>no Gentoo equivalent</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>The <code>sestante</code> shared options do not apply.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="portuale.html">portuale(1)</a>, <a href="emerge.html">emerge(1)</a>, <a href="mrg.html">mrg(1)</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

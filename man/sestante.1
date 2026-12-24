@@ -1,4 +1,4 @@
-.TH SESTANTE 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH SESTANTE 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRsestante\fR is one multicall binary holding an applet for each small Gentoo tool it replaces. The applet is named by the first argument or, when the binary is called through a symlink, by the name it was called as.
 .SH SYNOPSIS
@@ -113,9 +113,9 @@ shared options \(em different
 given after the applet name and shared by every applet; a shared option before the applet name fails as an unknown applet
 .RE
 .IP "\(bu" 4
-\f(CR\-V\fR, \f(CR\-\-version\fR \(em missing
+\f(CR\-V\fR, \f(CR\-\-version\fR \(em different
 .RS
-no version flag; \f(CRqlist\fR and \f(CRqfile\fR reject \f(CR\-V\fR (other applets unverified)
+the portage\-utils applets print \f(CRNAME (sestante) VERSION\fR; \f(CReshowkw\fR uses \f(CR\-v\fR for it
 .RE
 .SH COMMON OPTIONS
 Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. A shared option placed before the applet name is taken as the applet name and fails.

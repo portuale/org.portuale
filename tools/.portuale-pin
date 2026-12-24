@@ -3,5 +3,5 @@
 # every time man/ is re-synced, so the next check can diff from here instead
 # of re-auditing everything.
 # Not deployed (only site/ is published); informational only.
-PORTUALE_COMMIT=a520c2d04b4df18ee51442000d70a39c79077597
-PORTUALE_DATE=2026-11-30
+PORTUALE_COMMIT=02d8050d30fb6104a6176b3ea37af63e849f9f0d
+PORTUALE_DATE=2026-12-23

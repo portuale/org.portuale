@@ -1,11 +1,11 @@
-# equery(1) — gentoolkit's package query tool, installed-package modules only
+# equery(1) — gentoolkit's package query tool
 
 ## NAME
 
 `equery` answers one package question per module: which package
 owns a file, whether installed files are intact, what depends on a
-package, and the rest. Tree-dependent options answer that they are
-not implemented.
+package, and the rest. Some modules and options also read the
+repository tree.
 
 ## SYNOPSIS
 
@@ -70,6 +70,7 @@ depending on a query. `--depth` limits the indirect levels;
 - `-D, --indirect` — also list indirectly depending packages
 - `- --depth=N` — only `N` indirect levels
 - `-F, --format TEMPLATE` — print each match with the given template
+- `-a, --all-packages` — search every version in the tree, not only the installed packages
 - `-h, --help` — print the usage line and exit
 
 ```
@@ -147,6 +148,10 @@ each match with the given `$name`/`${name}` template.
 
 - `- --package ATOM` — only consider packages matching `ATOM`
 - `-F, --format TEMPLATE` — print each match with the given template
+- `-i, --installed` — search the installed packages
+- `-I, --exclude-installed` — skip the installed packages
+- `-p, --portage-tree` — search the repository tree
+- `-o, --overlay-tree` — search the overlays
 - `-h, --help` — print the usage line and exit
 
 ```
@@ -160,6 +165,10 @@ Lists installed packages that have the named USE flags. `-F`
 prints each match with the given `$name`/`${name}` template.
 
 - `-F, --format TEMPLATE` — print each match with the given template
+- `-i, --installed` — search the installed packages
+- `-I, --exclude-installed` — skip the installed packages
+- `-p, --portage-tree` — search the repository tree
+- `-o, --overlay-tree` — search the overlays
 - `-h, --help` — print the usage line and exit
 
 ```
@@ -216,6 +225,7 @@ installed packages in the list.
 - `-I, --exclude-installed` — with the tree flags, skip installed packages
 - `-o, --overlay-tree` — list the overlay tree instead of installed packages
 - `-p, --portage-tree` — list the repository tree instead of installed packages
+- `-b, --binpkgs-missing` — only packages that have no binary package
 - `-h, --help` — print the usage line and exit
 
 ```
@@ -235,7 +245,7 @@ Shows what the tree knows about a package (maintainers, upstream
 rows, homepage, keywords, license, USE flags, raw `metadata.xml`),
 like epkginfo(1): with no display flag the full report is
 printed, each flag narrows it to one part, and `-r` lists the
-keyword table newest-first. `--json` is refused by this module.
+keyword table newest-first. `--json` prints the whole report as one JSON object.
 
 - `-d, --description` — only the short description
 - `-k, --keywords` — only the per-version keyword rows
@@ -320,17 +330,8 @@ $ sestante equery which -e app-shells/bash
 
 ## NOT YET IMPLEMENTED
 
-- `-a, --all-packages` — with `depends`: needs the repository tree and is not implemented yet
-- `-b, --binpkgs-missing` — with `list`: needs the repository tree and is not implemented yet
-- `-I, --exclude-installed` — with `has` and `hasuse`: needs the repository tree and is not implemented yet
-- `-o, --overlay-tree` — with `has` and `hasuse`: needs the repository tree and is not implemented yet
-- `-p, --portage-tree` — with `has` and `hasuse`: needs the repository tree and is not implemented yet
-- `-S, --stablereq` — with `meta`: needs bug data and is not implemented yet
-- `- --json` — refused by the `depgraph` and `meta` modules
-
 Queries starting with `@` are rejected (`sets are not implemented
-yet`), and the `conf` filter rule of `files -f` answers `not
-implemented yet`.
+yet`).
 
 ## EXAMPLES
 
@@ -362,8 +363,7 @@ app-shells/bash-5.3_p20-r1: total(53), inaccessible(0), size(4731596)
 | `size`, `-b`, `-f` | supported | file sizes and its flags, as in Gentoo (unverified) |
 | `uses`, `-a`, `-f`, `-i` | supported | flag report and its flags, as in Gentoo (unverified) |
 | `which`, `-m`, `-e` | supported | best ebuild path and its flags, as in Gentoo (unverified) |
-| tree-only options and `sets` | missing | rejected with `needs the repository tree and is not implemented yet` (Gentoo behavior unverified) |
-| `files -f conf`, `meta -S`, `--json` in two modules | missing | rejected with `not implemented yet` (Gentoo behavior unverified) |
+| `@set` queries | missing | rejected with `sets are not implemented yet` |
 | `-C`, `--no-color`, `--nocolor`, `--debug`, `meta -H`, `list -i` | different | accepted; currently have no visible effect |
 | `-V`, `--version` | supported | prints the version, as in Gentoo (unverified) |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |

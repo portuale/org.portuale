@@ -1,0 +1,70 @@
+.TH PORTUALE-AGENT 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
+.SH NAME
+\f(CRportuale\-agent\fR is a root job runner. A client such as the ponte web interface asks it to run \f(CRemerge\fR and a few other commands, watches their output and answers their prompts.
+.SH SYNOPSIS
+.RS
+.nf
+portuale\-agent [\-\-jobs\-dir PATH] [\-\-job\-scope none|systemd]
+portuale\-agent [\-\-jobs\-dir PATH] [\-\-job\-scope none|systemd] run [\-\-rows N] [\-\-cols N] \-\- <command> [args...]
+.fi
+.RE
+.SH DESCRIPTION
+With no subcommand the agent serves a Unix socket, normally the one systemd passes to it (\f(CR/run/portuale/agent.sock\fR). Jobs run one at a time, oldest first, each in a terminal of its own; a job survives a restart of the agent.
+.LP
+What a client may run is a closed list: a set of commands, and for each a set of options. Anything else is refused. An allowlist file can only remove from it. A Unix client must be root or have the \f(CRponte\fR group.
+.LP
+A second, optional listener accepts TCP connections over TLS 1.3 and requires a client certificate signed by the configured CA. A client that passes this check can install and remove packages as root, and through the remote \f(CRmrg\fR jobs it can also run commands over ssh with the agent's keys: give certificates only to hosts you trust that far.
+.SH OPTIONS
+.TP
+\f(CR\-\-jobs\-dir PATH\fR
+one directory per job (default \f(CR/var/lib/portuale\-agent/jobs\fR)
+.TP
+\f(CR\-\-job\-scope none|systemd\fR
+run jobs under the agent or in a transient systemd scope
+.TP
+\f(CR\-\-keep\-jobs N\fR
+keep at least the newest \f(CRN\fR finished jobs (default \f(CR200\fR)
+.TP
+\f(CR\-\-keep\-days D\fR
+remove older finished jobs after \f(CRD\fR days (default \f(CR30\fR)
+.TP
+\f(CR\-\-socket PATH\fR
+bind this path instead of using socket activation
+.TP
+\f(CR\-\-peer\-group NAME\fR
+the group a non\-root Unix client must have (default \f(CRponte\fR)
+.TP
+\f(CR\-\-tls\-cert PATH, \-\-tls\-key PATH, \-\-client\-ca PATH\fR
+certificate, key and client CA of the TCP listener
+.TP
+\f(CR\-\-allowlist PATH\fR
+narrow the built\-in list (default \f(CR/etc/portuale\-agent/allowlist\fR when it exists)
+.TP
+\f(CR\-\-allow\-root\-shell\fR
+also admit a root shell job, \f(CRdispatch\-conf\fR, \f(CRetc\-update\fR and \f(CRprofile set\fR; off by default
+.TP
+\f(CR\-\-rows N, \-\-cols N\fR
+with \f(CRrun\fR: size of the job terminal (default \f(CR48\fR by \f(CR160\fR)
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage and exit
+.SH NOT YET IMPLEMENTED
+None parked. Certificates are not checked against a revocation list, and the agent has no per\-client ownership of jobs: every client sees and controls every job.
+.SH EXAMPLES
+.RS
+.nf
+# systemctl enable \-\-now portuale\-agent.socket
+.fi
+.RE
+.LP
+The systemd units are in \f(CRpackaging/systemd/\fR in the portuale repository; the \f(CRponte\fR group must exist before the socket is started.
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+job agent \(em extra
+.RS
+no Gentoo equivalent
+.RE
+.SH COMMON OPTIONS
+The \f(CRsestante\fR shared options do not apply.
+.SH SEE ALSO
+.BR portuale "(1), " emerge "(1), " mrg "(1)"

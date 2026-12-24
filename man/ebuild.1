@@ -1,4 +1,4 @@
-.TH EBUILD 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH EBUILD 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRebuild\fR runs individual build phases (unpack, prepare, configure, compile, test, install) and standalone actions on one ebuild file.
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ ebuild \-\-help
 .SH DESCRIPTION
 \f(CRebuild\fR takes an ebuild file and one or more commands. The whole command line is checked before anything runs: an unknown option, a missing argument, an unknown command or a refused command refuses the whole list, and \f(CRconfig\fR cannot be combined with other commands. The actionmap phase chain (unpack, prepare, configure, compile, test, install), the standalone phases (pretend, setup and the rest), merge / qmerge / unmerge / package, \f(CRclean\fR, \f(CRhelp\fR, \f(CRnofetch\fR, standalone \f(CRinstprep\fR, \f(CRfetch\fR and \f(CRfetchall\fR run for real under the real shell (bash by default, brush with \f(CR\-\-shell brush\fR). \f(CRfetchall\fR also fetches the files of USE\-conditional \f(CRSRC_URI\fR.
 .LP
-\f(CRdigest\fR and \f(CRmanifest\fR (with \f(CR\-\-force\fR) are recognized but not done yet: they report that instead of running. \f(CRrpm\fR, \f(CRdepend\fR, \f(CRcleanrm\fR and \f(CR\-\-version\fR are refused by name with a message that says what to use instead (\f(CRpackage\fR for a binary package, \f(CRemerge \-\-regen\fR for the metadata, \f(CRclean\fR for the scratch directory).
+\f(CRdigest\fR and \f(CRmanifest\fR are the same command: they fetch the distfiles that have no usable \f(CRManifest\fR entry and write the package \f(CRManifest\fR. An existing entry is kept unless \f(CR\-\-force\fR is given. \f(CRrpm\fR, \f(CRdepend\fR, \f(CRcleanrm\fR and \f(CR\-\-version\fR are refused by name with a message that says what to use instead (\f(CRpackage\fR for a binary package, \f(CRemerge \-\-regen\fR for the metadata, \f(CRclean\fR for the scratch directory).
 .LP
 Every other Portage ebuild option is recognized by name but not yet implemented: using one reports which option it is, instead of a generic error. \f(CR\-\-skip\-manifest\fR has no meaning with \f(CRdigest\fR/\f(CRmanifest\fR (use \f(CR\-\-force\fR to replace entries); with \f(CRfetch\fR, \f(CRfetchall\fR and the fetching phases it skips the distfile digest verification.
 .LP
@@ -19,7 +19,7 @@ Exit status is \f(CR0\fR on success and \f(CR2\fR on a usage error.
 .SH OPTIONS
 .TP
 \f(CR\-\-force\fR
-replace existing Manifest entries (with the digest/manifest commands, which are not done yet)
+with \f(CRdigest\fR or \f(CRmanifest\fR: hash again and replace the existing entries
 .TP
 \f(CR\-\-color y|n\fR
 enable or disable color output
@@ -39,7 +39,7 @@ real shell backend for phase/hook execution (default: \f(CRbash\fR; portuale ext
 \f(CR\-h, \-\-help\fR
 show the help message and exit
 .SH NOT YET IMPLEMENTED
-\f(CRdigest\fR and \f(CRmanifest\fR (with \f(CR\-\-force\fR) are recognized and reported as not done yet. \f(CRrpm\fR, \f(CRdepend\fR, \f(CRcleanrm\fR and \f(CR\-\-version\fR are refused by name. Every other Portage \f(CRbin/ebuild\fR option is recognized by name and reported as not yet implemented.
+\f(CRrpm\fR, \f(CRdepend\fR, \f(CRcleanrm\fR and \f(CR\-\-version\fR are refused by name. Every other Portage \f(CRbin/ebuild\fR option is recognized by name and reported as not yet implemented.
 .SH EXAMPLES
 .RS
 .nf
@@ -73,9 +73,9 @@ run for real, as in Portage (unverified phase by phase)
 run for real, as in Portage (unverified)
 .RE
 .IP "\(bu" 4
-\f(CRdigest\fR, \f(CRmanifest\fR, \f(CR\-\-force\fR \(em missing
+\f(CRdigest\fR, \f(CRmanifest\fR, \f(CR\-\-force\fR \(em supported
 .RS
-recognized and reported as not done yet; Gentoo runs them
+fetch what has no entry and write the \f(CRManifest\fR, as in Portage (unverified)
 .RE
 .IP "\(bu" 4
 \f(CRrpm\fR, \f(CRdepend\fR, \f(CRcleanrm\fR, \f(CR\-\-version\fR \(em different

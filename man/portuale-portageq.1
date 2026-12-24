@@ -1,4 +1,4 @@
-.TH PORTUALE-PORTAGEQ 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH PORTUALE-PORTAGEQ 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRportuale portageq\fR answers every command of Portage's \f(CRbin/portageq\fR: installed\-package queries, best\-visible tree queries, repository and configuration paths, \f(CRenvvar\fR, and \f(CRjobs\fR. Matching reuses the resolver's own installed\-package matcher; there is no second matcher here.
 .SH SYNOPSIS
@@ -33,6 +33,9 @@ A standalone \f(CRportageq\fR follows make.conf for the backend, as the applets 
 .LP
 Exit status is \f(CR0\fR when the answer is yes (or printed), \f(CR1\fR when no installed version satisfies, \f(CR2\fR for usage errors, and \f(CR4\fR when the helper itself failed (the database cannot be opened).
 .SH OPTIONS
+.TP
+\f(CRpquery\fR
+with \f(CR[options] <atom>...\fR: print the visible versions that match, oldest first; \f(CR\-\-repo NAME\fR, \f(CR\-n\fR / \f(CR\-\-no\-version\fR, \f(CR\-\-maintainer\-email LIST\fR, \f(CR\-\-orphaned\fR, \f(CR\-\-no\-regex\fR and \f(CR\-\-no\-filters\fR narrow or change the list
 .TP
 \f(CRhas_version\fR
 with \f(CR<eroot> <atom>\fR: print nothing; exit \f(CR0\fR iff some installed version satisfies the atom

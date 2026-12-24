@@ -1,37 +1,45 @@
-# crossdev(1) — plan a cross toolchain, without building it
+# crossdev(1) — plan, build and remove a cross toolchain
+
 
 ## NAME
 
 `sestante crossdev` plans a cross-compilation toolchain for a target
-tuple. Building the toolchain is not done: crossdev here only plans,
-and only `--init-overlay` writes anything.
+tuple, builds it with `--execute`, checks it with `--check` and removes it
+with `--clean`.
 
 ## SYNOPSIS
 
 ```
-usage: crossdev -t TUPLE [-S] [-v] [-P OPTS] [-s0..-s4] [--init-target] [--show-target-cfg] [--ex-gcc] [--ex-gdb] [--binutils V] [--gcc V] [--libc V] [--kernel V] [--gdb V] [-O DIR] [--init-overlay]
+usage: crossdev -t TUPLE [-S] [-v] [-P OPTS] [-s0..-s4] [--init-target] [--show-target-cfg] [--ex-gcc] [--ex-gdb] [--binutils V] [--gcc V] [--libc V] [--kernel V] [--gdb V] [-O DIR] [--init-overlay] [--execute] [--check] [--spec PATH] [--with-headers] [--i-know-this-writes-the-live-system]
+crossdev -C TUPLE [--yes] [-O DIR] [--i-know-this-writes-the-live-system]
 ```
 
 ## DESCRIPTION
 
 `crossdev` resolves the target tuple (Linux and bare-metal ELF/EABI
-targets only) and prints the toolchain plan: the stages `-s0` to
-`-s4`, the component versions, and what each stage builds. `-t` is
-required. `--show-target-cfg` prints the target configuration as
-`key=value` lines. `--init-overlay` links the overlay into the tree,
-refusing to touch anything that is already a conflicting file, link
-or directory.
+targets only) and prints the toolchain plan: the stages `-s0` to `-s4`,
+the component versions, and what each stage builds. `--show-target-cfg`
+prints the target configuration as `key=value` lines.
 
-Exit status is `0` when the plan printed (or the overlay linked) and
-`2` for usage errors and refused actions.
+With `--execute` the plan runs: the configuration is written under the
+root, then one `portuale emerge` per step, each verified before the next
+starts. A failed step can be fixed and `--execute` run again, which
+resumes. `--clean TUPLE` unmerges what `--execute` built and removes the
+files it wrote. Writing to the live system is refused unless
+`--i-know-this-writes-the-live-system` is given; otherwise pass `--root`.
+`portuale` must be in `PATH` or named by `$PORTUALE`.
+
+Exit status is `0` on success, `1` when a step or the check fails and `2`
+for usage errors and refused actions.
 
 ## OPTIONS
 
-- `-t, --target TUPLE` — the target tuple (required)
+- `-t, --target TUPLE` — the target tuple (or `TARGET` in the spec file)
 - `-S, --stable` — prefer stable versions
 - `-v, --verbose` — verbose output
 - `-P, --portage OPTS` — pass `OPTS` to the package manager calls the plan describes
-- `-C, --clean` — clean handling
+- `-C, --clean TUPLE` — remove the toolchain `--execute` built for `TUPLE`
+- `--yes` — with `--clean`: confirm the removal
 - `-s, --stage0 .. --stage4` — plan up to (and including) that stage
 - `--init-target` — initialize the target
 - `--show-target-cfg` — print the target configuration as `key=value` lines
@@ -39,14 +47,17 @@ Exit status is `0` when the plan printed (or the overlay linked) and
 - `--ex-gdb` — exclude gdb handling
 - `--binutils V`, `--gcc V`, `--libc V`, `--kernel V`, `--gdb V` — pin one component version
 - `-O, --ov-output, --ov_output DIR` — overlay output directory
-- `--init-overlay` — link the overlay into the tree (the only writing action)
-- `--execute` — accepted for compatibility; the plan is printed, nothing is executed
+- `--init-overlay` — write the overlay skeleton under the root
+- `--execute` — build the planned stages
+- `--check` — report, read-only, whether the toolchain is installed and usable
+- `--spec PATH` — read target, versions and stage from a `KEY=VALUE` file
+- `--with-headers` — build the headers in stage 1 (implied when executing in a disposable root)
+- `--i-know-this-writes-the-live-system` — allow `--execute` and `--clean` on the live root
 - `-h, --help` — print the usage line and exit
 
 ## NOT YET IMPLEMENTED
 
-None parked: building is refused by design (crossdev here only plans),
-not queued.
+None: every option of the usage lines is handled.
 
 ## EXAMPLES
 
@@ -68,8 +79,8 @@ usage: crossdev -t TUPLE [-S] [-v] [-P OPTS] [-s0..-s4] [--init-target] [--show-
 | Option | Status | Notes |
 | --- | --- | --- |
 | `-t`, stages, `--show-target-cfg` | supported | planning and target config (unverified against Gentoo spellings) |
-| build actions | missing | refused: Gentoo's `crossdev` builds the toolchain; sestante only plans |
-| `--init-overlay` | different | links the overlay, refusing conflicts; Gentoo behavior unverified |
+| `--execute`, `--clean`, `--check` | different | builds through `portuale`, only in another root unless told otherwise |
+| `--init-overlay` | different | writes the overlay skeleton under the root; Gentoo behavior unverified |
 | `-h`, `--help` | supported | prints the usage line, as in Gentoo |
 
 ## COMMON OPTIONS

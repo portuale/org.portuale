@@ -1,4 +1,4 @@
-.TH EBUILD 5 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH EBUILD 5 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRebuild\fR files describe how to fetch, build and install one package version; atoms address packages in dependencies and on command lines. Portuale runs the ebuild phases and resolves the full atom grammar; only EAPI 5 and later are supported.
 .SH SYNOPSIS
@@ -11,6 +11,8 @@
 An atom names bounds on a package: an optional operator (\f(CR>\fR, \f(CR>=\fR, \f(CR=\fR, \f(CR<=\fR, \f(CR<\fR, \f(CR~\fR), the \f(CRcategory/package\fR, an optional \f(CR\-version\fR with an optional revision (\f(CR\-r1\fR), an optional \f(CR:SLOT\fR (with sub\-slot and slot operators), an optional \f(CR::repo\fR, and an optional \f(CR[USE]\fR dependency with \f(CR!\fR, \f(CR?\fR, \f(CR=\fR and \f(CR*\fR modifiers, \f(CR||\fR groups and every \f(CR*DEPEND\fR key.
 .SH DESCRIPTION
 The atom grammar covers specificity ranking, slot and sub\-slot dependencies, USE dependencies, blockers (\f(CR!\fR and \f(CR!!\fR), \f(CR||\fR (\f(CRany\-of\fR) groups, \f(CRREQUIRED_USE\fR, \f(CRUSE_EXPAND\fR flags and keyword, license, properties and restrict masking. Ebuild metadata (EAPI, \f(CRDESCRIPTION\fR, \f(CRHOMEPAGE\fR, \f(CRSRC_URI\fR, \f(CRLICENSE\fR, \f(CRSLOT\fR, \f(CRKEYWORDS\fR, \f(CRIUSE\fR, \f(CRDEPEND\fR/\f(CRRDEPEND\fR/\f(CRBDEPEND\fR/\f(CRPDEPEND\fR/\f(CRIDEPEND\fR) drives resolution; the phase functions (\f(CRpkg_setup\fR, \f(CRsrc_unpack\fR, \f(CRsrc_prepare\fR, \f(CRsrc_configure\fR, \f(CRsrc_compile\fR, \f(CRsrc_test\fR, \f(CRsrc_install\fR, \f(CRpkg_preinst\fR, \f(CRpkg_postinst\fR and the rest) run under the real shell.
+.LP
+The experimental \f(CREAPI 10\-pre\fR adds \f(CRMASKED_USE\fR: \f(CRUSE\fR flags inside conditional groups, such as \f(CR!perforce? ( python_single_target_python3_13 )\fR, that are masked when the condition holds. A masked flag is disabled whatever the user configured, the flags must be listed in \f(CRIUSE\fR, and \f(CRREQUIRED_USE\fR is checked after the masking.
 .SH EXAMPLES
 .RS
 .nf
@@ -35,7 +37,7 @@ full grammar, same matching as Portage (packages/atoms covered by the shared tes
 .IP "\(bu" 4
 EAPI 0–4 and 6 \(em missing
 .RS
-no longer used in the Gentoo tree; only EAPI 5 and later run
+no longer used in the Gentoo tree; EAPI 5 and later run, plus the experimental \f(CR10\-pre\fR
 .RE
 .IP "\(bu" 4
 ebuild phases \(em supported

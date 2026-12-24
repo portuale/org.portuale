@@ -1,4 +1,4 @@
-.TH PORTUALE 1 "2026-12-23" "Portuale portage-3.0.83.0-1007-gbc8e24505" "User Commands"
+.TH PORTUALE 1 "2026-12-24" "Portuale portage-3.0.83.0-1011-g02d8050d" "User Commands"
 .SH NAME
 \f(CRportuale\fR is a drop\-in Rust reimplementation of Gentoo's Portage package manager: the same behaviour, one static binary, checked against the Python original by a shared black\-box test suite.
 .SH SYNOPSIS
@@ -11,6 +11,8 @@ portuale \-\-help                show this message
 .RE
 .SH DESCRIPTION
 \f(CRportuale\fR is a multicall binary: it behaves as \f(CRemerge\fR, \f(CRebuild\fR, \f(CRmrg\fR, \f(CRvdb\fR or \f(CRportageq\fR depending on \f(CRargv[0]\fR (a symlink beside it) or on an explicit first argument. \f(CRemerge\fR resolves dependencies and builds, merges or unmerges packages; \f(CRebuild\fR runs individual build phases on one ebuild file; \f(CRmrg\fR is a relaxed re\-take of the emerge option surface driving the same code path; \f(CRvdb\fR converts or verifies the installed\-package database between backends; \f(CRportageq\fR answers \f(CRhas_version\fR / \f(CRbest_version\fR queries.
+.LP
+Beside the multicall binary, \fBportuale\-agent\fR(1) is a separate daemon that runs package\-manager jobs for a web interface.
 .LP
 \f(CRemerge \-\-sync\fR is a permanent non\-goal: it prints that functionality has moved to \f(CRemaint sync\fR and exits \f(CR1\fR. Repository syncing is out of scope for portuale.
 .LP
@@ -54,4 +56,4 @@ prints that functionality moved to \f(CRemaint sync\fR; exits \f(CR1\fR
 .SH COMMON OPTIONS
 Shared options live on each applet, not on the multicall layer: see \fBemerge\fR(1), \fBebuild\fR(1), \fBmrg\fR(1), \fBportuale\-vdb\fR(1) and \fBportuale\-portageq\fR(1).
 .SH SEE ALSO
-.BR emerge "(1), " ebuild "(1), " mrg "(1), " portuale-vdb "(1), " portuale-portageq "(1)"
+.BR emerge "(1), " ebuild "(1), " mrg "(1), " portuale-vdb "(1), " portuale-portageq "(1), " portuale-agent "(1)"
