@@ -1,0 +1,111 @@
+.TH FREEZE 1 "2026-12-31" "Portuale portage-3.0.83.0-1330-g8ba24fe56" "User Commands"
+.SH NAME
+\f(CRsestante freeze\fR records the installed packages, versions and USE flags of one Gentoo system as \f(CR/etc/portage\fR files for another system.
+.SH SYNOPSIS
+.RS
+.nf
+usage: freeze \-\-output DIR [\-\-with\-bdeps] <@set|atom>...
+.fi
+.RE
+.SH DESCRIPTION
+\fBNot released yet.\fR \f(CRfreeze\fR is implemented and tested, but it is not in the public repository or in any release. A build made from the public repository does not have it.
+.LP
+The intended use: a build container compiles the packages and publishes binary packages, and a second system installs those binaries. The container is updated less often than the second system syncs its repositories. With the files in place, a sync does not move the frozen packages to versions or flags for which there is no binary, so they are not rebuilt from source.
+.LP
+The named packages are frozen together with their installed runtime dependencies (\f(CRRDEPEND\fR, \f(CRPDEPEND\fR, \f(CRIDEPEND\fR). An atom that is not installed is reported on standard error and skipped.
+.LP
+\f(CRfreeze\fR reads the installed\-package database and writes only below \f(CR\-\-output\fR. Exit status is \f(CR0\fR when the files were written, \f(CR1\fR when nothing named is installed, and \f(CR2\fR on a usage, set, database or write error.
+.SS Output files
+.LP
+\f(CRDIR\fR is laid out like \f(CR/etc/portage\fR and holds one file, \f(CRzz\-freeze\fR, in each of four directories. Every file is rewritten on each run. The files are sorted and carry no date, so \f(CRdiff\fR between two runs shows only real changes.
+.TP
+\f(CRpackage.use/zz\-freeze\fR
+one \f(CR=cat/pkg\-ver \-* flag...\fR line per installed version that has \f(CRIUSE\fR, listing the \f(CRIUSE\fR flags that are on, \f(CRUSE_EXPAND\fR flags included
+.TP
+\f(CRpackage.mask/zz\-freeze\fR
+one \f(CRcat/pkg\fR line per package name
+.TP
+\f(CRpackage.unmask/zz\-freeze\fR
+one \f(CR=cat/pkg\-ver\fR line per installed version
+.TP
+\f(CRpackage.accept_keywords/zz\-freeze\fR
+one \f(CR=cat/pkg\-ver **\fR line per installed version without the stable keyword of \f(CRARCH\fR
+.LP
+Masking the whole name and unmasking the installed versions works for packages installed in several slots, and also keeps out slots that are not installed yet. When a name is frozen, all its installed versions are unmasked and frozen.
+.SS Installing on the consumer
+.LP
+Copy the four files into the same directories below \f(CR/etc/portage\fR:
+.RS
+.nf
+for d in package.use package.mask package.unmask package.accept_keywords; do
+    mkdir \-p /etc/portage/$d
+    cp /var/tmp/freeze/$d/zz\-freeze /etc/portage/$d/
+done
+.fi
+.RE
+.LP
+If \f(CR/etc/portage/package.mask\fR (or one of the others) is a plain file, move it into a directory of the same name first:
+.RS
+.nf
+mv /etc/portage/package.mask /etc/portage/package.mask.old
+mkdir /etc/portage/package.mask
+mv /etc/portage/package.mask.old /etc/portage/package.mask/00\-local
+.fi
+.RE
+.LP
+To update: rebuild in the container, run \f(CRfreeze\fR again, copy the files again.
+.SS Limits
+.LP
+Only versions and USE flags are pinned. \f(CRCHOST\fR, \f(CRCFLAGS\fR and the profile of the consumer must stay compatible with those of the container.
+.LP
+A package that is not frozen and needs a newer version of a frozen one stops the merge with a conflict. Update the container, or remove that name from the \f(CRpackage.mask\fR, \f(CRpackage.unmask\fR and \f(CRpackage.use\fR files.
+.LP
+\f(CRpackage.unmask\fR also lifts masks added later by the repository for the frozen version, for example a security mask. Watch GLSAs separately.
+.LP
+\f(CRemerge \-\-pretend\fR on the consumer marks frozen packages with \f(CR#\fR: masked, then unmasked.
+.SH OPTIONS
+.TP
+\f(CR\-\-output DIR\fR
+where to write; required
+.TP
+\f(CR\-\-with\-bdeps\fR
+also follow \f(CRDEPEND\fR and \f(CRBDEPEND\fR
+.TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.TP
+\f(CR\-h, \-\-help\fR
+print the usage line and exit
+.TP
+\f(CR@set\fR
+a set to freeze, for example \f(CR@system\fR, \f(CR@world\fR or a custom set
+.TP
+\f(CRatom\fR
+a package to freeze, for example \f(CRdev\-lang/rust\fR; sets and atoms can be mixed
+.SH NOT YET IMPLEMENTED
+None: every flag the applet accepts is handled.
+.SH EXAMPLES
+Run it in the build container:
+.RS
+.nf
+$ sestante freeze \-\-output /var/tmp/freeze @system
+freeze: 540 packages written to /var/tmp/freeze
+.fi
+.RE
+.RS
+.nf
+$ sestante freeze \-\-output /var/tmp/freeze nosuchpkg\-xyz; echo "exit=$?"
+freeze: nosuchpkg\-xyz is not installed
+exit=1
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+the whole applet \(em different
+.RS
+specific to sestante; it has no Gentoo original
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. \f(CRfreeze\fR uses \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) and \f(CR\-\-vdb\fR as the other applets do.
+.SH SEE ALSO
+.BR sestante "(1), " portage "(5)"

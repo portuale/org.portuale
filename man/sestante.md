@@ -46,6 +46,7 @@ qtbz2
 qxpak
 qpkg
 quickpkg
+freeze
 enalyze
 eix-update
 eix
@@ -70,7 +71,8 @@ qwhich
 ```
 
 Each applet documents its own options on its page; qlist(1) and qfile(1)
-are complete examples.
+are complete examples. freeze(1) is not released yet:
+it is not in the public repository or in any release.
 
 ## OPTIONS
 
@@ -97,7 +99,7 @@ $ sestante qlist --json -I app-shells/bash
 ```
 $ sestante
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] <applet> [args]
-applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg freeze enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 ```
 
 ```
@@ -106,7 +108,7 @@ exit=1
 $ sestante frobnicate; echo "exit=$?"
 sestante: unknown applet "frobnicate"
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] <applet> [args]
-applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg freeze enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 exit=2
 ```
 

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>freeze(1) — pin installed packages · portuale</title>
+  <meta name="description" content="Manual page for freeze (1): pin installed packages">
+  <link rel="canonical" href="https://portuale.org/man/freeze.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="/ponte.html">ponte</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="freeze">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/freeze.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>freeze(1) — pin installed packages</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante freeze</code> records the installed packages, versions and USE flags of one Gentoo system as <code>/etc/portage</code> files for another system.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: freeze --output DIR [--with-bdeps] &lt;@set|atom&gt;...</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><strong>Not released yet.</strong> <code>freeze</code> is implemented and tested, but it is not in the public repository or in any release. A build made from the public repository does not have it.</p>
+<p>The intended use: a build container compiles the packages and publishes binary packages, and a second system installs those binaries. The container is updated less often than the second system syncs its repositories. With the files in place, a sync does not move the frozen packages to versions or flags for which there is no binary, so they are not rebuilt from source.</p>
+<p>The named packages are frozen together with their installed runtime dependencies (<code>RDEPEND</code>, <code>PDEPEND</code>, <code>IDEPEND</code>). An atom that is not installed is reported on standard error and skipped.</p>
+<p><code>freeze</code> reads the installed-package database and writes only below <code>--output</code>. Exit status is <code>0</code> when the files were written, <code>1</code> when nothing named is installed, and <code>2</code> on a usage, set, database or write error.</p>
+<h3 id="output-files">Output files</h3>
+<p><code>DIR</code> is laid out like <code>/etc/portage</code> and holds one file, <code>zz-freeze</code>, in each of four directories. Every file is rewritten on each run. The files are sorted and carry no date, so <code>diff</code> between two runs shows only real changes.</p>
+<dl class="man-opts"><dt><code>package.use/zz-freeze</code></dt><dd>one <code>=cat/pkg-ver -* flag...</code> line per installed version that has <code>IUSE</code>, listing the <code>IUSE</code> flags that are on, <code>USE_EXPAND</code> flags included</dd></dl>
+<dl class="man-opts"><dt><code>package.mask/zz-freeze</code></dt><dd>one <code>cat/pkg</code> line per package name</dd></dl>
+<dl class="man-opts"><dt><code>package.unmask/zz-freeze</code></dt><dd>one <code>=cat/pkg-ver</code> line per installed version</dd></dl>
+<dl class="man-opts"><dt><code>package.accept_keywords/zz-freeze</code></dt><dd>one <code>=cat/pkg-ver **</code> line per installed version without the stable keyword of <code>ARCH</code></dd></dl>
+<p>Masking the whole name and unmasking the installed versions works for packages installed in several slots, and also keeps out slots that are not installed yet. When a name is frozen, all its installed versions are unmasked and frozen.</p>
+<h3 id="installing-on-the-consumer">Installing on the consumer</h3>
+<p>Copy the four files into the same directories below <code>/etc/portage</code>:</p>
+<pre><code>for d in package.use package.mask package.unmask package.accept_keywords; do
+    mkdir -p /etc/portage/$d
+    cp /var/tmp/freeze/$d/zz-freeze /etc/portage/$d/
+done</code></pre>
+<p>If <code>/etc/portage/package.mask</code> (or one of the others) is a plain file, move it into a directory of the same name first:</p>
+<pre><code>mv /etc/portage/package.mask /etc/portage/package.mask.old
+mkdir /etc/portage/package.mask
+mv /etc/portage/package.mask.old /etc/portage/package.mask/00-local</code></pre>
+<p>To update: rebuild in the container, run <code>freeze</code> again, copy the files again.</p>
+<h3 id="limits">Limits</h3>
+<p>Only versions and USE flags are pinned. <code>CHOST</code>, <code>CFLAGS</code> and the profile of the consumer must stay compatible with those of the container.</p>
+<p>A package that is not frozen and needs a newer version of a frozen one stops the merge with a conflict. Update the container, or remove that name from the <code>package.mask</code>, <code>package.unmask</code> and <code>package.use</code> files.</p>
+<p><code>package.unmask</code> also lifts masks added later by the repository for the frozen version, for example a security mask. Watch GLSAs separately.</p>
+<p><code>emerge --pretend</code> on the consumer marks frozen packages with <code>#</code>: masked, then unmasked.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>--output DIR</code></dt><dd>where to write; required</dd></dl>
+<dl class="man-opts"><dt><code>--with-bdeps</code></dt><dd>also follow <code>DEPEND</code> and <code>BDEPEND</code></dd></dl>
+<dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the usage line and exit</dd></dl>
+<dl class="man-opts"><dt><code>@set</code></dt><dd>a set to freeze, for example <code>@system</code>, <code>@world</code> or a custom set</dd></dl>
+<dl class="man-opts"><dt><code>atom</code></dt><dd>a package to freeze, for example <code>dev-lang/rust</code>; sets and atoms can be mixed</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None: every flag the applet accepts is handled.</p>
+<h2 id="examples">EXAMPLES</h2>
+<p>Run it in the build container:</p>
+<pre><code>$ sestante freeze --output /var/tmp/freeze @system
+freeze: 540 packages written to /var/tmp/freeze</code></pre>
+<pre><code>$ sestante freeze --output /var/tmp/freeze nosuchpkg-xyz; echo &quot;exit=$?&quot;
+freeze: nosuchpkg-xyz is not installed
+exit=1</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>the whole applet</td><td>different</td><td>specific to sestante; it has no Gentoo original</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. <code>freeze</code> uses <code>--root=PATH</code> (or <code>$ROOT</code>) and <code>--vdb</code> as the other applets do.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="portage.5.html">portage(5)</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>
