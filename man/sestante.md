@@ -71,8 +71,8 @@ qwhich
 ```
 
 Each applet documents its own options on its page; qlist(1) and qfile(1)
-are complete examples. freeze(1) is not released yet:
-it is not in the public repository or in any release.
+are complete examples. freeze(1) is not in a tagged release yet:
+it is on the `main` branch of the public repository.
 
 ## OPTIONS
 

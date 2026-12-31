@@ -13,9 +13,8 @@ usage: freeze --output DIR [--with-bdeps] <@set|atom>...
 
 ## DESCRIPTION
 
-**Not released yet.** `freeze` is implemented and tested, but it is not in
-the public repository or in any release. A build made from the public
-repository does not have it.
+**Not in a tagged release yet.** `freeze` is on the `main` branch of the
+public repository. Build portuale from `main` to get it.
 
 The intended use: a build container compiles the packages and publishes
 binary packages, and a second system installs those binaries. The container

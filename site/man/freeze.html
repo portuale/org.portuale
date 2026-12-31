@@ -44,7 +44,7 @@
 <h2 id="synopsis">SYNOPSIS</h2>
 <pre><code>usage: freeze --output DIR [--with-bdeps] &lt;@set|atom&gt;...</code></pre>
 <h2 id="description">DESCRIPTION</h2>
-<p><strong>Not released yet.</strong> <code>freeze</code> is implemented and tested, but it is not in the public repository or in any release. A build made from the public repository does not have it.</p>
+<p><strong>Not in a tagged release yet.</strong> <code>freeze</code> is on the <code>main</code> branch of the public repository. Build portuale from <code>main</code> to get it.</p>
 <p>The intended use: a build container compiles the packages and publishes binary packages, and a second system installs those binaries. The container is updated less often than the second system syncs its repositories. With the files in place, a sync does not move the frozen packages to versions or flags for which there is no binary, so they are not rebuilt from source.</p>
 <p>The named packages are frozen together with their installed runtime dependencies (<code>RDEPEND</code>, <code>PDEPEND</code>, <code>IDEPEND</code>). An atom that is not installed is reported on standard error and skipped.</p>
 <p><code>freeze</code> reads the installed-package database and writes only below <code>--output</code>. Exit status is <code>0</code> when the files were written, <code>1</code> when nothing named is installed, and <code>2</code> on a usage, set, database or write error.</p>
