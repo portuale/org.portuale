@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>overlay-prune(1) — remove overtaken overlay packages · portuale</title>
+  <meta name="description" content="Manual page for overlay-prune (1): remove overtaken overlay packages">
+  <link rel="canonical" href="https://portuale.org/man/overlay-prune.html">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>try{var t=localStorage.getItem("portuale-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="40" height="40">portuale</a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/compare.html">vs Portage</a></li>
+            <li><a href="/benchmarks.html">Benchmarks</a></li>
+            <li><a href="/architecture.html">How it works</a></li>
+            <li><a href="/docs.html">Docs</a></li>
+            <li><a href="/man.html" aria-current="page">Man pages</a></li>
+            <li><a href="/ponte.html">ponte</a></li>
+            <li><a href="https://github.com/portuale/portuale">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" data-man-search data-man-name="overlay-prune">
+    <div class="container">
+      <p class="man-generated">Generated from <code>man/overlay-prune.md</code>. <a href="/man.html">All man pages</a>.</p>
+      <h1>overlay-prune(1) — remove overtaken overlay packages</h1>
+<h2 id="name">NAME</h2>
+<p><code>sestante overlay-prune</code> lists the packages of an overlay that the main repository has caught up with, and deletes them when asked.</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>usage: overlay-prune [options] &lt;repository&gt;  : remove what the primary repository has overtaken</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><strong>Not in a tagged release yet.</strong> <code>overlay-prune</code> is on the <code>main</code> branch of the public repository. Build portuale from <code>main</code> to get it.</p>
+<p>An overlay often starts as a copy of a few ebuilds from the main repository, revbumped to get ahead of it. Later the main repository catches up and the copies are only noise. Without <code>--delete</code> or <code>--ask</code>, <code>overlay-prune</code> only lists them.</p>
+<p>Only packages that both repositories have are listed. Exit status is <code>0</code> when the list was made (and applied), and <code>2</code> on a usage, repository, read or delete error.</p>
+<h3 id="when-a-package-is-removed">When a package is removed</h3>
+<p>The package is the unit: it goes as a whole, or stays with all its versions. It goes when every ebuild of it has a replacement in the primary repository. A replacement has the same or a higher version, revision included, is keyworded at least as well on every architecture the overlay ebuild has, is not live, and is not masked in the primary&#x27;s <code>profiles/package.mask</code>.</p>
+<h3 id="when-a-package-is-kept">When a package is kept</h3>
+<p>A package stays when its directory has a <code>.keep</code> file.</p>
+<p>It also stays when one of its ebuilds is live, has no keyword, or has no current <code>metadata/md5-cache</code> entry. Refresh the overlay&#x27;s cache first, for example with <code>egencache --repo my-overlay --update</code>.</p>
+<p>It stays when an overlay ebuild that is staying needs a version of it that the primary does not have.</p>
+<p>It stays when git shows changed, untracked or ignored files in it, or cannot answer. <code>--no-git</code> skips this last check.</p>
+<h3 id="reading-the-list">Reading the list</h3>
+<p>Each line starts with <code>remove</code> or <code>keep</code>. A <code>remove</code> line shows which version replaces which, and a <code>keep</code> line gives the reason.</p>
+<p><code>(differs)</code> marks a same-version ebuild whose text is not the primary&#x27;s: it may hold local changes. Add <code>.keep</code> to keep it. <code>[...]</code> notes that a version is installed from the overlay, or that a setting names the package.</p>
+<h3 id="what-is-deleted">What is deleted</h3>
+<p>The package directory, its <code>metadata/md5-cache</code> entries and a category left empty. Eclasses are never touched, and nothing is committed.</p>
+<h2 id="options">OPTIONS</h2>
+<dl class="man-opts"><dt><code>--against REPO</code></dt><dd>the primary repository; default: the main one</dd></dl>
+<dl class="man-opts"><dt><code>--by-slot</code></dt><dd>compare versions within the same slot only</dd></dl>
+<dl class="man-opts"><dt><code>--delete</code></dt><dd>delete the packages listed as <code>remove</code></dd></dl>
+<dl class="man-opts"><dt><code>--ask</code></dt><dd>list, then ask before deleting</dd></dl>
+<dl class="man-opts"><dt><code>--no-git</code></dt><dd>delete even where git cannot bring the files back</dd></dl>
+<dl class="man-opts"><dt><code>-V, --version</code></dt><dd>print the version and exit</dd></dl>
+<dl class="man-opts"><dt><code>-h, --help</code></dt><dd>print the help and exit</dd></dl>
+<dl class="man-opts"><dt><code>repository</code></dt><dd>the secondary repository, by <code>repos.conf</code> name or path</dd></dl>
+<h2 id="not-yet-implemented">NOT YET IMPLEMENTED</h2>
+<p>None: every flag the applet accepts is handled.</p>
+<h2 id="examples">EXAMPLES</h2>
+<p>List only. Here <code>app-misc/bar</code> has the same version in both repositories with different text, and <code>dev-libs/baz</code> is newer in the overlay:</p>
+<pre><code>$ sestante overlay-prune my-overlay
+remove app-misc/bar: 2.0 &lt;= 2.0 (differs)
+remove app-misc/foo: 1.2-r1 &lt;= 1.3
+keep dev-libs/baz: nothing in gentoo replaces 3.1</code></pre>
+<p>List and delete:</p>
+<pre><code>$ sestante overlay-prune my-overlay --delete
+remove app-misc/bar: 2.0 &lt;= 2.0 (differs)
+remove app-misc/foo: 1.2-r1 &lt;= 1.3
+keep dev-libs/baz: nothing in gentoo replaces 3.1
+overlay-prune: 2 packages removed</code></pre>
+<h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>the whole applet</td><td>different</td><td>specific to sestante; it has no Gentoo original</td></tr></tbody></table></div>
+<h2 id="common-options">COMMON OPTIONS</h2>
+<p>Every <code>sestante</code> applet accepts the same shared options, given after the applet name: <code>sestante &lt;applet&gt; [shared] [applet args]</code>. <code>overlay-prune</code> uses <code>--root=PATH</code> (or <code>$ROOT</code>) and <code>--vdb</code> as the other applets do.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><a href="sestante.html">sestante(1)</a>, <a href="portage.5.html">portage(5)</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>portuale · MIT License · © 2026 Francesco Riosa</p>
+      <p><a href="https://github.com/portuale/portuale">Source</a> · <a href="/docs.html">Docs</a> · <a href="https://wiki.gentoo.org/wiki/Project:Portage">Gentoo Portage</a></p>
+    </div>
+  </footer>
+</body>
+</html>

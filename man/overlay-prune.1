@@ -1,0 +1,93 @@
+.TH OVERLAY-PRUNE 1 "2026-12-31" "Portuale portage-3.0.83.0-1331-g349bcc931" "User Commands"
+.SH NAME
+\f(CRsestante overlay\-prune\fR lists the packages of an overlay that the main repository has caught up with, and deletes them when asked.
+.SH SYNOPSIS
+.RS
+.nf
+usage: overlay\-prune [options] <repository>  : remove what the primary repository has overtaken
+.fi
+.RE
+.SH DESCRIPTION
+\fBNot in a tagged release yet.\fR \f(CRoverlay\-prune\fR is on the \f(CRmain\fR branch of the public repository. Build portuale from \f(CRmain\fR to get it.
+.LP
+An overlay often starts as a copy of a few ebuilds from the main repository, revbumped to get ahead of it. Later the main repository catches up and the copies are only noise. Without \f(CR\-\-delete\fR or \f(CR\-\-ask\fR, \f(CRoverlay\-prune\fR only lists them.
+.LP
+Only packages that both repositories have are listed. Exit status is \f(CR0\fR when the list was made (and applied), and \f(CR2\fR on a usage, repository, read or delete error.
+.SS When a package is removed
+.LP
+The package is the unit: it goes as a whole, or stays with all its versions. It goes when every ebuild of it has a replacement in the primary repository. A replacement has the same or a higher version, revision included, is keyworded at least as well on every architecture the overlay ebuild has, is not live, and is not masked in the primary's \f(CRprofiles/package.mask\fR.
+.SS When a package is kept
+.LP
+A package stays when its directory has a \f(CR.keep\fR file.
+.LP
+It also stays when one of its ebuilds is live, has no keyword, or has no current \f(CRmetadata/md5\-cache\fR entry. Refresh the overlay's cache first, for example with \f(CRegencache \-\-repo my\-overlay \-\-update\fR.
+.LP
+It stays when an overlay ebuild that is staying needs a version of it that the primary does not have.
+.LP
+It stays when git shows changed, untracked or ignored files in it, or cannot answer. \f(CR\-\-no\-git\fR skips this last check.
+.SS Reading the list
+.LP
+Each line starts with \f(CRremove\fR or \f(CRkeep\fR. A \f(CRremove\fR line shows which version replaces which, and a \f(CRkeep\fR line gives the reason.
+.LP
+\f(CR(differs)\fR marks a same\-version ebuild whose text is not the primary's: it may hold local changes. Add \f(CR.keep\fR to keep it. \f(CR[...]\fR notes that a version is installed from the overlay, or that a setting names the package.
+.SS What is deleted
+.LP
+The package directory, its \f(CRmetadata/md5\-cache\fR entries and a category left empty. Eclasses are never touched, and nothing is committed.
+.SH OPTIONS
+.TP
+\f(CR\-\-against REPO\fR
+the primary repository; default: the main one
+.TP
+\f(CR\-\-by\-slot\fR
+compare versions within the same slot only
+.TP
+\f(CR\-\-delete\fR
+delete the packages listed as \f(CRremove\fR
+.TP
+\f(CR\-\-ask\fR
+list, then ask before deleting
+.TP
+\f(CR\-\-no\-git\fR
+delete even where git cannot bring the files back
+.TP
+\f(CR\-V, \-\-version\fR
+print the version and exit
+.TP
+\f(CR\-h, \-\-help\fR
+print the help and exit
+.TP
+\f(CRrepository\fR
+the secondary repository, by \f(CRrepos.conf\fR name or path
+.SH NOT YET IMPLEMENTED
+None: every flag the applet accepts is handled.
+.SH EXAMPLES
+List only. Here \f(CRapp\-misc/bar\fR has the same version in both repositories with different text, and \f(CRdev\-libs/baz\fR is newer in the overlay:
+.RS
+.nf
+$ sestante overlay\-prune my\-overlay
+remove app\-misc/bar: 2.0 <= 2.0 (differs)
+remove app\-misc/foo: 1.2\-r1 <= 1.3
+keep dev\-libs/baz: nothing in gentoo replaces 3.1
+.fi
+.RE
+.LP
+List and delete:
+.RS
+.nf
+$ sestante overlay\-prune my\-overlay \-\-delete
+remove app\-misc/bar: 2.0 <= 2.0 (differs)
+remove app\-misc/foo: 1.2\-r1 <= 1.3
+keep dev\-libs/baz: nothing in gentoo replaces 3.1
+overlay\-prune: 2 packages removed
+.fi
+.RE
+.SH DIFFERENCES FROM GENTOO
+.IP "\(bu" 4
+the whole applet \(em different
+.RS
+specific to sestante; it has no Gentoo original
+.RE
+.SH COMMON OPTIONS
+Every \f(CRsestante\fR applet accepts the same shared options, given after the applet name: \f(CRsestante <applet> [shared] [applet args]\fR. \f(CRoverlay\-prune\fR uses \f(CR\-\-root=PATH\fR (or \f(CR$ROOT\fR) and \f(CR\-\-vdb\fR as the other applets do.
+.SH SEE ALSO
+.BR sestante "(1), " portage "(5)"

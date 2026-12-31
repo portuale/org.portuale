@@ -1,4 +1,4 @@
-.TH SESTANTE 1 "2026-12-31" "Portuale portage-3.0.83.0-1330-g8ba24fe56" "User Commands"
+.TH SESTANTE 1 "2026-12-31" "Portuale portage-3.0.83.0-1331-g349bcc931" "User Commands"
 .SH NAME
 \f(CRsestante\fR is one multicall binary holding an applet for each small Gentoo tool it replaces. The applet is named by the first argument or, when the binary is called through a symlink, by the name it was called as.
 .SH SYNOPSIS
@@ -34,6 +34,7 @@ qtbz2
 qxpak
 qpkg
 quickpkg
+overlay\-prune
 freeze
 enalyze
 eix\-update
@@ -59,7 +60,7 @@ qwhich
 .fi
 .RE
 .LP
-Each applet documents its own options on its page; \fBqlist\fR(1) and \fBqfile\fR(1) are complete examples. \fBfreeze\fR(1) is not in a tagged release yet: it is on the \f(CRmain\fR branch of the public repository.
+Each applet documents its own options on its page; \fBqlist\fR(1) and \fBqfile\fR(1) are complete examples. \fBfreeze\fR(1) and \fBoverlay\-prune\fR(1) are not in a tagged release yet: they are on the \f(CRmain\fR branch of the public repository.
 .SH OPTIONS
 .TP
 \f(CR\-\-vdb=files|sqlite:PATH|redb:PATH\fR
@@ -88,7 +89,7 @@ $ sestante qlist \-\-json \-I app\-shells/bash
 .nf
 $ sestante
 usage: sestante [\-\-vdb=files|sqlite:PATH|redb:PATH] [\-\-host=NAME] [\-\-json] [\-\-root=PATH] <applet> [args]
-applets: etc\-update dispatch\-conf eclean\-dist eclean\-pkg profile eread elogv revdep\-rebuild env\-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg freeze enalyze eix\-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc\-update dispatch\-conf eclean\-dist eclean\-pkg profile eread elogv revdep\-rebuild env\-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg overlay\-prune freeze enalyze eix\-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 .fi
 .RE
 .RS
@@ -98,7 +99,7 @@ exit=1
 $ sestante frobnicate; echo "exit=$?"
 sestante: unknown applet "frobnicate"
 usage: sestante [\-\-vdb=files|sqlite:PATH|redb:PATH] [\-\-host=NAME] [\-\-json] [\-\-root=PATH] <applet> [args]
-applets: etc\-update dispatch\-conf eclean\-dist eclean\-pkg profile eread elogv revdep\-rebuild env\-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg freeze enalyze eix\-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc\-update dispatch\-conf eclean\-dist eclean\-pkg profile eread elogv revdep\-rebuild env\-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg overlay\-prune freeze enalyze eix\-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 exit=2
 .fi
 .RE

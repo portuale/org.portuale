@@ -67,6 +67,7 @@ qtbz2
 qxpak
 qpkg
 quickpkg
+overlay-prune
 freeze
 enalyze
 eix-update
@@ -89,7 +90,7 @@ qlop
 qsize
 quse
 qwhich</code></pre>
-<p>Each applet documents its own options on its page; <a href="qlist.html">qlist(1)</a> and <a href="qfile.html">qfile(1)</a> are complete examples. <a href="freeze.html">freeze(1)</a> is not in a tagged release yet: it is on the <code>main</code> branch of the public repository.</p>
+<p>Each applet documents its own options on its page; <a href="qlist.html">qlist(1)</a> and <a href="qfile.html">qfile(1)</a> are complete examples. <a href="freeze.html">freeze(1)</a> and <a href="overlay-prune.html">overlay-prune(1)</a> are not in a tagged release yet: they are on the <code>main</code> branch of the public repository.</p>
 <h2 id="options">OPTIONS</h2>
 <dl class="man-opts"><dt><code>--vdb=files|sqlite:PATH|redb:PATH</code></dt><dd>which installed-package database to read (default <code>files</code>)</dd></dl>
 <dl class="man-opts"><dt><code>--host=NAME</code></dt><dd>run the applet on another machine over SSH and relay its output</dd></dl>
@@ -103,13 +104,13 @@ qwhich</code></pre>
 {&quot;cpv&quot;:&quot;app-shells/bash-5.3_p20-r1&quot;,&quot;slot&quot;:&quot;0&quot;,&quot;repo&quot;:&quot;gentoo&quot;}</code></pre>
 <pre><code>$ sestante
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] &lt;applet&gt; [args]
-applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg freeze enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich</code></pre>
+applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg overlay-prune freeze enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich</code></pre>
 <pre><code>$ sestante qlist nosuchpkg-xyz; echo &quot;exit=$?&quot;
 exit=1
 $ sestante frobnicate; echo &quot;exit=$?&quot;
 sestante: unknown applet &quot;frobnicate&quot;
 usage: sestante [--vdb=files|sqlite:PATH|redb:PATH] [--host=NAME] [--json] [--root=PATH] &lt;applet&gt; [args]
-applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg freeze enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
+applets: etc-update dispatch-conf eclean-dist eclean-pkg profile eread elogv revdep-rebuild env-update catalyst crossdev mirrorselect emaint emirrordist gemato qtegrity qmanifest qtbz2 qxpak qpkg quickpkg overlay-prune freeze enalyze eix-update eix euse epkginfo imlate eshowkw qkeyword qsearch equery genlop qatom qcheck qdepends qfile qgrep qlist qlop qsize quse qwhich
 exit=2</code></pre>
 <h2 id="differences-from-gentoo">DIFFERENCES FROM GENTOO</h2>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>multicall dispatch</td><td>different</td><td>Gentoo ships one binary per tool; sestante dispatches on the first argument or <code>argv[0]</code></td></tr><tr><td>shared options</td><td>different</td><td>given after the applet name and shared by every applet; a shared option before the applet name fails as an unknown applet</td></tr><tr><td><code>-V</code>, <code>--version</code></td><td>different</td><td>the portage-utils applets print <code>NAME (sestante) VERSION</code>; <code>eshowkw</code> uses <code>-v</code> for it</td></tr></tbody></table></div>
